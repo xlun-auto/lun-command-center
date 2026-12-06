@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>룬(LUN) 커맨드 센터 v1.8.5 — 실시간 ETA 카운트다운 &amp; 24시간 AI</title>
+  <title>룬(LUN) 커맨드 센터 v1.8.6 — 임원 보고서 뷰어 &amp; 24시간 AI</title>
   <style>
     :root {
       --bg-void: #0B0D12;
@@ -379,6 +379,86 @@
     .msg-time { font-family: var(--mono); font-size: 10.5px; color: var(--text-muted); font-weight: 500; }
     .msg-body { font-size: 13.5px; color: var(--text-primary); white-space: pre-wrap; word-break: keep-all; }
 
+    /* Executive Formatted Report Typography (Replaces raw Markdown symbols!) */
+    .report-rich {
+      white-space: normal;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .report-rich h1, .report-rich h2, .report-rich h3 {
+      color: var(--gold-bright);
+      font-weight: 800;
+      margin-top: 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.28);
+    }
+    .report-rich h1 { font-size: 16.5px; }
+    .report-rich h2 { font-size: 15px; }
+    .report-rich h3 { font-size: 14px; border-bottom: none; padding-bottom: 0; }
+    .report-rich strong { color: #FFF5D6; font-weight: 800; }
+    .report-rich ul, .report-rich ol { padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+    .report-rich li::marker { color: var(--gold-bright); font-weight: 700; }
+    .report-rich blockquote {
+      background: rgba(212, 175, 55, 0.1);
+      border-left: 3px solid var(--gold);
+      border-radius: 6px;
+      padding: 8px 11px;
+      color: var(--text-primary);
+    }
+    .report-rich hr { border: none; border-top: 1px solid var(--border-slate); margin: 4px 0; }
+    .report-rich code {
+      font-family: var(--mono);
+      font-size: 12px;
+      background: rgba(11, 13, 18, 0.85);
+      border: 1px solid var(--border-slate);
+      color: var(--gold-bright);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    .report-rich table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      margin: 4px 0;
+      background: rgba(11, 13, 18, 0.65);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .report-rich th, .report-rich td {
+      border: 1px solid var(--border-slate);
+      padding: 6px 8px;
+      text-align: left;
+    }
+    .report-rich th {
+      background: rgba(212, 175, 55, 0.16);
+      color: var(--gold-bright);
+      font-weight: 700;
+    }
+    .report-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border-soft);
+    }
+    .mini-act-btn {
+      background: rgba(16, 19, 27, 0.9);
+      border: 1px solid var(--border-slate);
+      color: var(--text-secondary);
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .mini-act-btn:hover { border-color: var(--gold); color: var(--gold-bright); }
+
     /* Quick Command Suggestion Chips + Input Footer */
     .master-footer {
       padding: 11px 14px 13px;
@@ -538,6 +618,20 @@
     </div>
   </div>
 
+  <!-- 2.5 전용 임원 보고서 크게 보기 모달 -->
+  <div id="report-viewer-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="rv-title">
+    <div class="modal" style="max-width:780px;">
+      <div class="modal-head">
+        <h2 id="rv-title">📄 룬(LUN) 임원 보고서</h2>
+        <div style="display:flex;gap:6px;">
+          <button class="btn" id="btn-rv-copy" type="button" style="padding:5px 11px;">📋 복사</button>
+          <button class="btn btn-gold" id="btn-rv-close" type="button" style="padding:5px 11px;">닫기</button>
+        </div>
+      </div>
+      <div id="rv-body" class="report-rich" style="font-size:14.5px;padding:4px 2px;"></div>
+    </div>
+  </div>
+
   <!-- 3. PIN 잠금 모달 -->
   <div id="pin-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="pin-title">
     <div class="modal" style="max-width:410px;">
@@ -592,7 +686,7 @@
       <div class="stage-top-left">
         <div class="stage-title-bar">
           <div class="stage-title-text"><span>룬(LUN)</span> 커맨드 센터</div>
-          <span class="stage-ver">v1.8.5</span>
+          <span class="stage-ver">v1.8.6</span>
         </div>
         <button id="btn-open-guide" class="pill-btn gold" type="button" data-tt-title="사용법 가이드" data-tt-body="30초 만에 릴레이 작동 방식을 확인합니다." data-tt-hint="클릭하여 열기">❓ 사용법</button>
         <div class="stage-tag"><span id="stage-dot" class="gold-dot"></span><span id="stage-mode-text">마스터룸 대기 중 · 지시를 기다리고 있습니다</span></div>
@@ -846,17 +940,115 @@
       if (savedHist) streamHistory = JSON.parse(savedHist);
     } catch { streamHistory = []; }
 
+    // Safe Executive Report Formatter (XSS-safe Markdown -> Styled HTML Report)
+    function formatInlineMd(escapedLine) {
+      return escapedLine
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/\*([^*]+)\*/g, "<em>$1</em>");
+    }
+
+    function renderExecutiveReport(rawText) {
+      const lines = escapeHtml(String(rawText || "")).replace(/\r\n/g, "\n").split("\n");
+      let html = "";
+      let inUl = false, inOl = false, inTable = false, tableHeaderDone = false;
+
+      function closeLists() {
+        if (inUl) { html += "</ul>"; inUl = false; }
+        if (inOl) { html += "</ol>"; inOl = false; }
+      }
+      function closeTable() {
+        if (inTable) { html += "</tbody></table>"; inTable = false; tableHeaderDone = false; }
+      }
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line) { closeLists(); closeTable(); continue; }
+
+        // Markdown Table row
+        if (line.startsWith("|") && line.endsWith("|")) {
+          closeLists();
+          const cells = line.slice(1, -1).split("|").map(c => c.trim());
+          if (cells.every(c => /^[-:\s]+$/.test(c))) continue;
+          if (!inTable) {
+            html += "<table><thead><tr>" + cells.map(c => `<th>${formatInlineMd(c)}</th>`).join("") + "</tr></thead><tbody>";
+            inTable = true; tableHeaderDone = true;
+          } else {
+            html += "<tr>" + cells.map(c => `<td>${formatInlineMd(c)}</td>`).join("") + "</tr>";
+          }
+          continue;
+        }
+        closeTable();
+
+        if (/^---+$/.test(line)) { closeLists(); html += "<hr />"; continue; }
+        if (line.startsWith("### ")) { closeLists(); html += `<h3>${formatInlineMd(line.slice(4))}</h3>`; continue; }
+        if (line.startsWith("## ")) { closeLists(); html += `<h2>${formatInlineMd(line.slice(3))}</h2>`; continue; }
+        if (line.startsWith("# ")) { closeLists(); html += `<h1>${formatInlineMd(line.slice(2))}</h1>`; continue; }
+        if (line.startsWith("&gt; ")) { closeLists(); html += `<blockquote>${formatInlineMd(line.slice(5))}</blockquote>`; continue; }
+
+        const ulMatch = line.match(/^[-*•]\s+(.*)$/);
+        if (ulMatch) {
+          if (inOl) { html += "</ol>"; inOl = false; }
+          if (!inUl) { html += "<ul>"; inUl = true; }
+          html += `<li>${formatInlineMd(ulMatch[1])}</li>`;
+          continue;
+        }
+
+        const olMatch = line.match(/^\d+\.\s+(.*)$/);
+        if (olMatch) {
+          if (inUl) { html += "</ul>"; inUl = false; }
+          if (!inOl) { html += "<ol>"; inOl = true; }
+          html += `<li>${formatInlineMd(olMatch[1])}</li>`;
+          continue;
+        }
+
+        closeLists();
+        html += `<p>${formatInlineMd(line)}</p>`;
+      }
+      closeLists();
+      closeTable();
+      return html;
+    }
+
+    let currentViewerRawText = "";
+    function openReportViewer(title, rawText) {
+      currentViewerRawText = rawText;
+      document.getElementById("rv-title").textContent = title;
+      document.getElementById("rv-body").innerHTML = renderExecutiveReport(rawText);
+      document.getElementById("report-viewer-overlay").classList.add("open");
+    }
+
+    document.getElementById("btn-rv-close").addEventListener("click", () => {
+      document.getElementById("report-viewer-overlay").classList.remove("open");
+    });
+    document.getElementById("btn-rv-copy").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(currentViewerRawText);
+        showToast("📋 보고서 내용이 클립보드에 복사되었습니다!");
+      } catch { showToast("복사 권한이 필요합니다."); }
+    });
+
     function renderStreamItem(item) {
       const stream = document.getElementById("report-stream");
       const div = document.createElement("div");
       div.className = `msg ${item.senderType}`;
+      const isRichResult = String(item.senderType || "").includes("result");
+
       div.innerHTML = `
         <div class="msg-head">
           <span>${escapeHtml(item.speaker)}</span>
           <span class="msg-time">${escapeHtml(item.time)}</span>
         </div>
-        <div class="msg-body">${escapeHtml(item.body)}</div>
+        <div class="${isRichResult ? 'report-rich' : 'msg-body'}">${isRichResult ? renderExecutiveReport(item.body) : escapeHtml(item.body)}</div>
+        ${isRichResult ? `<div class="report-actions"><button class="mini-act-btn btn-expand-rv" type="button">📄 크게 보기</button><button class="mini-act-btn btn-copy-rv" type="button">📋 복사</button></div>` : ""}
       `;
+
+      if (isRichResult) {
+        div.querySelector(".btn-expand-rv").addEventListener("click", () => openReportViewer(item.speaker, item.body));
+        div.querySelector(".btn-copy-rv").addEventListener("click", async () => {
+          try { await navigator.clipboard.writeText(item.body); showToast("📋 보고서가 복사되었습니다!"); } catch {}
+        });
+      }
       stream.appendChild(div);
       stream.scrollTop = stream.scrollHeight;
     }
