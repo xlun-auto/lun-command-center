@@ -185,6 +185,10 @@ function doPost(e) {
       return handleUpdateCommand_(body);
     }
 
+    if (action === 'youtube_update') {
+      return handleYouTubeUpdate_(body);
+    }
+
     return jsonResponse_({ ok: false, error: 'UNKNOWN_ACTION: ' + action });
   } catch (err) {
     return jsonResponse_({ ok: false, error: String(err) });
@@ -478,6 +482,77 @@ function handleUpdateCommand_(body) {
     }
   }
   return jsonResponse_({ ok: false, error: 'COMMAND_NOT_FOUND: ' + cmdId });
+}
+
+/**
+ * YouTube Data API v3 권한 1회 승인 및 연결 테스트용 함수 (Apps Script 에디터에서 1회 실행)
+ */
+function testYouTubeAuth() {
+  const res = YouTube.Channels.list('snippet,statistics', { mine: true });
+  const ch = res && res.items && res.items[0];
+  const info = ch
+    ? (ch.snippet.title + ' | views=' + ch.statistics.viewCount + ' | videos=' + ch.statistics.videoCount)
+    : 'NO_CHANNEL_FOUND';
+  Logger.log('YOUTUBE_AUTH_OK: ' + info);
+  return info;
+}
+
+/**
+ * XLUN 유튜브 영상 제목·설명·태그·썸네일 자동 교체 (헌법 제9조: 승인된 요청 전용)
+ * body: { token, action: 'youtube_update', video_id, title?, description?, tags?, category_id?, thumbnail_url? }
+ */
+function handleYouTubeUpdate_(body) {
+  const videoId = String(body.video_id || '').trim();
+  if (!videoId) {
+    return jsonResponse_({ ok: false, error: 'MISSING_VIDEO_ID' });
+  }
+
+  const listRes = YouTube.Videos.list('snippet', { id: videoId });
+  if (!listRes || !listRes.items || listRes.items.length === 0) {
+    return jsonResponse_({ ok: false, error: 'VIDEO_NOT_FOUND: ' + videoId });
+  }
+
+  const snippet = listRes.items[0].snippet;
+  let metaUpdated = false;
+
+  if (body.title || body.description || Array.isArray(body.tags)) {
+    const newSnippet = {
+      title: body.title ? String(body.title) : snippet.title,
+      description: (body.description !== undefined && body.description !== null)
+        ? String(body.description)
+        : snippet.description,
+      categoryId: body.category_id ? String(body.category_id) : (snippet.categoryId || '22'),
+      tags: Array.isArray(body.tags) ? body.tags.map(String) : (snippet.tags || [])
+    };
+    YouTube.Videos.update({ id: videoId, snippet: newSnippet }, 'snippet');
+    metaUpdated = true;
+  }
+
+  let thumbUpdated = false;
+  let thumbError = '';
+  if (body.thumbnail_url) {
+    try {
+      const resp = UrlFetchApp.fetch(String(body.thumbnail_url), { muteHttpExceptions: true });
+      if (resp.getResponseCode() === 200) {
+        const blob = resp.getBlob().setContentType('image/jpeg');
+        YouTube.Thumbnails.set(videoId, blob);
+        thumbUpdated = true;
+      } else {
+        thumbError = 'THUMB_HTTP_' + resp.getResponseCode();
+      }
+    } catch (e) {
+      thumbError = String(e);
+    }
+  }
+
+  return jsonResponse_({
+    ok: true,
+    video_id: videoId,
+    meta_updated: metaUpdated,
+    thumbnail_updated: thumbUpdated,
+    thumbnail_error: thumbError,
+    updated_at: nowIso_(),
+  });
 }
 
 // ============================================================================
