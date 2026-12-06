@@ -151,9 +151,9 @@ while ($true) {
     $stateUrl = "${BridgeUrl}?action=state&token=$([uri]::EscapeDataString($SecretToken))"
     $res = Invoke-RestMethod -Uri $stateUrl -Method Get -TimeoutSec 20
     if ($res.ok -and $res.command_queue) {
-      # PENDING_LOCAL 또는 집PC 복귀 대기(WAITING_HOME_PC) 항목 중 미처리 건 탐색
+      # PENDING_LOCAL, WAITING_HOME_PC, 또는 Gemini API 지연 폴백(CLOUD_QUEUED) 항목 중 미처리 건 탐색
       $targets = @($res.command_queue | Where-Object {
-        ($_.status -eq 'PENDING_LOCAL' -or $_.status -eq 'WAITING_HOME_PC') -and
+        ($_.status -eq 'PENDING_LOCAL' -or $_.status -eq 'WAITING_HOME_PC' -or $_.status -eq 'CLOUD_QUEUED') -and
         (-not $seenIds.ContainsKey([string]$_.command_id))
       })
       foreach ($t in $targets) {
