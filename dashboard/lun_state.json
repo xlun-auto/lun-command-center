@@ -1,14 +1,14 @@
 {
   "system": {
     "name": "LUN (룬) 커맨드 센터",
-    "version": "v1.7 Live Relay & Master Console",
+    "version": "v2.0 Production Optimized",
     "constitution": "CONST-LUN-OS-01 v2.3",
     "commander": "문대표님",
     "brand": "XLUN",
     "status": "STANDBY",
     "active_tier": "STANDBY",
     "architecture": "Cloud-First Hybrid (Drive + GitHub Pages + Sheets/Apps Script)",
-    "last_updated": "2026-12-06T11:57:00+09:00"
+    "last_updated": "2026-12-06T14:43:00+09:00"
   },
   "kpis": {
     "reclaimed_leisure_hours": "14.0h / 주",

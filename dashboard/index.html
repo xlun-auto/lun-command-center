@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>룬(LUN) 커맨드 센터 v1.9.2 — API 비용 감시 &amp; 인라인 결재</title>
+  <title>룬(LUN) 커맨드 센터 v2.0 — 프로덕션 최적화 &amp; 24시간 AI</title>
   <style>
     :root {
       --bg-void: #0B0D12;
@@ -419,6 +419,29 @@
       padding: 1px 5px;
       border-radius: 4px;
     }
+    .report-rich pre {
+      background: rgba(9, 10, 14, 0.92);
+      border: 1px solid var(--border-slate);
+      border-radius: 7px;
+      padding: 9px 11px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--gold-bright);
+    }
+    .report-rich pre code {
+      background: transparent;
+      border: none;
+      padding: 0;
+      color: inherit;
+    }
+    .btn.voice-live {
+      border-color: var(--gold-bright);
+      background: var(--gold-soft);
+      color: var(--gold-bright);
+      box-shadow: var(--gold-glow);
+    }
     .report-rich table {
       width: 100%;
       border-collapse: collapse;
@@ -664,6 +687,30 @@
     </div>
   </div>
 
+  <!-- 2.6 전용 재기획 요청 모달 (네이티브 prompt() 대체) -->
+  <div id="replan-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="replan-title">
+    <div class="modal" style="max-width:500px;">
+      <div class="modal-head">
+        <h2 id="replan-title">📝 재기획 요청</h2>
+        <button class="btn" id="btn-replan-close" type="button" style="padding:5px 10px;">닫기</button>
+      </div>
+      <p id="replan-target-label">선택한 보고서를 어떤 방향으로 보완할지 입력해 주세요.</p>
+      <div class="quick-prompts">
+        <button class="qp-chip rp-chip" type="button" data-rp="더 구체적인 실행 단계와 수치 중심으로 보완해줘">💡 구체적 실행안</button>
+        <button class="qp-chip rp-chip" type="button" data-rp="추가 비용 0원과 주간 1시간 이하 조건으로 단순화해줘">💰 0원·단순화</button>
+        <button class="qp-chip rp-chip" type="button" data-rp="핵심만 3줄 임원 요약으로 압축해줘">⚡ 3줄 핵심 요약</button>
+      </div>
+      <div class="field">
+        <label for="replan-input">보완 요청사항 (선택 — 비워두면 전반적 고도화 진행)</label>
+        <input id="replan-input" type="text" placeholder="예: '타겟을 직장인 부업러로 좁히고 가격표를 추가해줘'" />
+      </div>
+      <div class="modal-foot" style="justify-content:flex-end;">
+        <button class="btn" id="btn-replan-cancel" type="button">취소</button>
+        <button class="btn btn-gold" id="btn-replan-submit" type="button">🚀 재기획 실행</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 3. PIN 잠금 모달 -->
   <div id="pin-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="pin-title">
     <div class="modal" style="max-width:410px;">
@@ -691,6 +738,7 @@
       <div class="field"><label for="cfg-drive-url">구글 드라이브 결과물 폴더 URL</label><input id="cfg-drive-url" type="url" placeholder="https://drive.google.com/drive/folders/..." /></div>
       <div class="field"><label for="cfg-sheet-url">구글 시트 DB URL</label><input id="cfg-sheet-url" type="url" placeholder="https://docs.google.com/spreadsheets/d/..." /></div>
       <div class="field"><label for="cfg-new-pin">새 PIN 변경 (선택 · 4~12자리)</label><input id="cfg-new-pin" type="password" inputmode="numeric" maxlength="12" placeholder="변경할 때만 입력" /></div>
+      <div id="cfg-err" class="err-msg"></div>
       <div class="modal-foot">
         <label class="btn" style="cursor:pointer;">📂 로컬 JSON 불러오기<input id="file-input" type="file" accept=".json" style="display:none;" /></label>
         <button id="btn-cfg-save" class="btn btn-gold" type="button">설정 저장</button>
@@ -703,7 +751,7 @@
     <!-- 1. Left Slim Icon Rail -->
     <nav class="icon-rail" aria-label="주요 메뉴">
       <div class="rail-group">
-        <div class="rail-logo" data-tt-title="룬(LUN) 커맨드 센터 v1.7" data-tt-body="지시가 내려올 때만 부서를 가동하고 일감 흐름을 실시간 시각화합니다." data-tt-hint="운영 헌법 v2.3 적용 중">LUN</div>
+        <div class="rail-logo" data-tt-title="룬(LUN) 커맨드 센터 v2.0" data-tt-body="지시가 내려올 때만 부서를 가동하고 일감 흐름을 실시간 시각화합니다." data-tt-hint="운영 헌법 v2.3 적용 중">LUN</div>
         <button class="rail-btn active" type="button" data-tt-title="3D 오피스 뷰" data-tt-body="마스터룸과 4개 부서의 실시간 업무 릴레이를 한눈에 봅니다." data-tt-hint="현재 활성 화면">🏢</button>
         <button class="rail-btn" id="rail-guide" type="button" data-tt-title="30초 사용법 가이드" data-tt-body="실시간 업무 릴레이와 결재 팝업 사용법을 다시 봅니다." data-tt-hint="클릭하여 가이드 열기">❓</button>
         <button class="rail-btn" id="rail-sync" type="button" data-tt-title="최신 상태 동기화" data-tt-body="lun_state.json에서 최신 데이터를 다시 불러옵니다." data-tt-hint="클릭하여 새로고침">🔄</button>
@@ -718,7 +766,7 @@
       <div class="stage-top-left">
         <div class="stage-title-bar">
           <div class="stage-title-text"><span>룬(LUN)</span> 커맨드 센터</div>
-          <span class="stage-ver">v1.9.2</span>
+          <span class="stage-ver">v2.0</span>
         </div>
         <button id="btn-open-guide" class="pill-btn gold" type="button" data-tt-title="사용법 가이드" data-tt-body="30초 만에 릴레이 작동 방식을 확인합니다." data-tt-hint="클릭하여 열기">❓ 사용법</button>
         <div class="stage-tag"><span id="stage-dot" class="gold-dot"></span><span id="stage-mode-text">마스터룸 대기 중 · 지시를 기다리고 있습니다</span></div>
@@ -799,7 +847,10 @@
           <div class="master-meta">
             <div class="master-title-row">
               <div class="master-name">룬 (LUN) · 총괄 마스터</div>
-              <span class="badge" id="hero-tier-badge">STANDBY</span>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <button id="btn-clear-stream" class="qtool" type="button" style="padding:2px 7px;font-size:11px;" data-tt-title="대화 기록 비우기" data-tt-body="화면의 대화·보고 기록만 깔끔하게 비웁니다. (구글 시트 및 보류함 기록은 안전하게 유지됩니다)" data-tt-hint="클릭하여 화면 정리">🧹</button>
+                <span class="badge" id="hero-tier-badge">STANDBY</span>
+              </div>
             </div>
             <div class="master-sub">문대표님(XLUN) 전담 업무 보고 · 지시 총괄</div>
             <div class="master-live-status" style="width:100%;">
@@ -834,6 +885,7 @@
     const GUIDE_HIDE_KEY = "LUN_V17_HIDE_GUIDE";
     const HISTORY_KEY = "LUN_V18_STREAM_HISTORY";
     const HOLD_BOX_KEY = "LUN_V19_HOLD_BOX";
+    const SHOWN_IDS_KEY = "LUN_V20_SHOWN_IDS";
 
     function escapeHtml(s) {
       return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
@@ -883,10 +935,15 @@
     let relayTimers = [];
     let isRunningRelay = false;
     let activePackets = [];
-    let pendingApproval = null;
+    let rafId = null;
     let toastTimer = null;
     let etaInterval = null;
     let etaStartMs = 0;
+    let inFlightCount = 0;
+    let currentDailyApiCalls = 0;
+    let isPolling = false;
+    let activeRecognition = null;
+    let pendingReplanItem = null;
 
     function estimateSeconds(commandText, tier) {
       const base = tier === "Tier 2" ? 9 : 5;
@@ -984,18 +1041,29 @@
     function renderExecutiveReport(rawText) {
       const lines = escapeHtml(String(rawText || "")).replace(/\r\n/g, "\n").split("\n");
       let html = "";
-      let inUl = false, inOl = false, inTable = false, tableHeaderDone = false;
+      let inUl = false, inOl = false, inTable = false, inCode = false, codeBuf = [];
 
       function closeLists() {
         if (inUl) { html += "</ul>"; inUl = false; }
         if (inOl) { html += "</ol>"; inOl = false; }
       }
       function closeTable() {
-        if (inTable) { html += "</tbody></table>"; inTable = false; tableHeaderDone = false; }
+        if (inTable) { html += "</tbody></table>"; inTable = false; }
       }
 
       for (let i = 0; i < lines.length; i++) {
-        const line = lines[i].trim();
+        const rawLine = lines[i];
+        const line = rawLine.trim();
+
+        // Fenced code blocks (```)
+        if (line.startsWith("```")) {
+          closeLists(); closeTable();
+          if (!inCode) { inCode = true; codeBuf = []; }
+          else { html += `<pre><code>${codeBuf.join("\n")}</code></pre>`; inCode = false; codeBuf = []; }
+          continue;
+        }
+        if (inCode) { codeBuf.push(rawLine); continue; }
+
         if (!line) { closeLists(); closeTable(); continue; }
 
         // Markdown Table row
@@ -1005,7 +1073,7 @@
           if (cells.every(c => /^[-:\s]+$/.test(c))) continue;
           if (!inTable) {
             html += "<table><thead><tr>" + cells.map(c => `<th>${formatInlineMd(c)}</th>`).join("") + "</tr></thead><tbody>";
-            inTable = true; tableHeaderDone = true;
+            inTable = true;
           } else {
             html += "<tr>" + cells.map(c => `<td>${formatInlineMd(c)}</td>`).join("") + "</tr>";
           }
@@ -1038,6 +1106,7 @@
         closeLists();
         html += `<p>${formatInlineMd(line)}</p>`;
       }
+      if (inCode && codeBuf.length > 0) html += `<pre><code>${codeBuf.join("\n")}</code></pre>`;
       closeLists();
       closeTable();
       return html;
@@ -1073,65 +1142,120 @@
       document.getElementById("report-viewer-overlay").classList.add("open");
     }
 
+    function normalizeReportTitle(raw) {
+      let s = String(raw || "기획안").trim();
+      for (let i = 0; i < 4; i++) {
+        s = s
+          .replace(/^📄\s*/, "")
+          .replace(/^(룬 AI 즉시 답변|결과물 자동 도착)\s*·\s*/, "")
+          .replace(/^\[재기획\]\s*/, "")
+          .replace(/^\[(.*)\]$/, "$1")
+          .replace(/^"(.*)"$/, "$1")
+          .trim();
+      }
+      return s.length > 60 ? s.slice(0, 60) + "…" : (s || "기획안");
+    }
+
+    function syncStreamDecision(targetId, decisionText) {
+      if (!targetId) return;
+      for (const m of streamHistory) {
+        if (m.resultId === targetId || m.id === targetId) {
+          m.decision = decisionText;
+        }
+      }
+      try { localStorage.setItem(HISTORY_KEY, JSON.stringify(streamHistory)); } catch {}
+    }
+
+    function openReplanModal(item) {
+      pendingReplanItem = item;
+      const title = normalizeReportTitle(item.speaker || item.title);
+      document.getElementById("replan-target-label").textContent = `"${title}" 보고서를 어떤 방향으로 보완할까요?`;
+      document.getElementById("replan-input").value = "";
+      document.getElementById("replan-overlay").classList.add("open");
+      document.getElementById("replan-input").focus();
+    }
+
     async function handleReportDecision(item, decisionType) {
-      const cleanTitle = String(item.speaker || item.title || "기획안").replace(/^📄\s*/, "");
+      const cleanTitle = normalizeReportTitle(item.speaker || item.title);
+      const targetId = item.resultId || item.id || "";
+
       if (decisionType === "APPROVE") {
+        const prevDecision = item.decision || "";
         item.decision = "승인 완료";
-        holdItems = holdItems.filter(h => h.id !== (item.resultId || item.id));
+        syncStreamDecision(targetId, "승인 완료");
+        holdItems = holdItems.filter(h => h.id !== targetId);
         saveHoldItems();
-        try { localStorage.setItem(HISTORY_KEY, JSON.stringify(streamHistory)); } catch {}
         reRenderAllStream();
         addStreamMessage("lun", "룬 (LUN) · 승인 접수", `문대표님, [${cleanTitle}] 보고서를 승인(APPROVE) 처리했습니다. 구글 시트에 기록 중입니다...`);
         showToast("✅ 보고서 승인 완료");
 
         if (safeHttpUrl(config.bridgeUrl) && config.token) {
           try {
-            const res = await fetch(config.bridgeUrl, {
+            const opts = {
               method: "POST",
               headers: { "Content-Type": "text/plain;charset=utf-8" },
               body: JSON.stringify({
                 action: "approve",
                 token: config.token,
-                command_id: item.resultId || item.id || "",
+                command_id: targetId,
                 title: cleanTitle,
                 body: item.body || ""
               })
-            });
+            };
+            if (typeof AbortSignal !== "undefined" && AbortSignal.timeout) opts.signal = AbortSignal.timeout(20000);
+            const res = await fetch(config.bridgeUrl, opts);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
-            if (data.ok) {
-              if (data.mail_sent) {
-                addStreamMessage("lun", "룬 (LUN) · 메일 발송 완료", `📧 구글 시트에 [APPROVED] 기록 완료! 문대표님 본인 메일(${data.mail_target})로 테스트 메일을 발송했습니다.`);
-                showToast(`📧 ${data.mail_target}로 메일 발송 완료!`);
-              } else {
-                addStreamMessage("lun", "룬 (LUN) · 시트 기록 완료", `구글 시트(Command_Queue)에 [APPROVED] 상태로 정상 기록되었습니다.`);
-              }
+            if (!data.ok) throw new Error(data.error || "브릿지 승인 거부");
+            if (data.mail_sent) {
+              addStreamMessage("lun", "룬 (LUN) · 메일 발송 완료", `📧 구글 시트에 [APPROVED] 기록 완료! 문대표님 본인 메일(${data.mail_target})로 테스트 메일을 발송했습니다.`);
+              showToast(`📧 ${data.mail_target}로 메일 발송 완료!`);
+            } else {
+              addStreamMessage("lun", "룬 (LUN) · 시트 기록 완료", `구글 시트(Command_Queue)에 [APPROVED] 상태로 정상 기록되었습니다.`);
             }
-          } catch {}
+          } catch (err) {
+            item.decision = prevDecision;
+            syncStreamDecision(targetId, prevDecision);
+            reRenderAllStream();
+            addStreamMessage("lun", "룬 (LUN) · 승인 전송 오류", `⚠️ 시트 승인 기록 중 오류가 발생했습니다 (${err.message || "네트워크 오류"}). 잠시 후 다시 시도해 주세요.`);
+            showToast("⚠️ 승인 전송 실패 — 다시 시도해 주세요");
+          }
         }
       } else if (decisionType === "HOLD") {
+        const hid = targetId || ("HOLD-" + Date.now());
         item.decision = "보류함 저장됨";
-        const hid = item.resultId || item.id || ("HOLD-" + Date.now());
+        syncStreamDecision(hid, "보류함 저장됨");
         if (!holdItems.some(h => h.id === hid)) {
           holdItems.unshift({ id: hid, title: cleanTitle, body: item.body, time: item.time || nowTimeStr() });
         }
         saveHoldItems();
-        try { localStorage.setItem(HISTORY_KEY, JSON.stringify(streamHistory)); } catch {}
         reRenderAllStream();
         addStreamMessage("lun", "룬 (LUN) · 보류함 보관", `[${cleanTitle}] 보고서를 📦 보류함에 보관했습니다. 상단 '보류함'에서 언제든 승인·재기획·삭제하실 수 있습니다.`);
         showToast("⏸️ 보류함에 보관되었습니다");
       } else if (decisionType === "REPLAN") {
-        const memo = prompt("재기획 시 반영할 요청사항을 입력해 주세요 (취소 시 보완 재기획 진행):", "");
-        if (memo === null) return;
-        item.decision = "재기획 요청됨";
-        holdItems = holdItems.filter(h => h.id !== (item.resultId || item.id));
-        saveHoldItems();
-        try { localStorage.setItem(HISTORY_KEY, JSON.stringify(streamHistory)); } catch {}
-        reRenderAllStream();
-        const cmd = memo.trim()
-          ? `[재기획] "${cleanTitle}" 내용을 다음 요청사항을 반영해 훨씬 구체적으로 다시 작성해줘: ${memo.trim()}`
-          : `[재기획] "${cleanTitle}" 보고서를 더 구체적이고 실행 가능하게 보완해서 다시 작성해줘`;
-        sendCommand(cmd);
+        openReplanModal(item);
       }
+    }
+
+    function submitReplanModal() {
+      if (!pendingReplanItem) return;
+      const item = pendingReplanItem;
+      pendingReplanItem = null;
+      const memo = document.getElementById("replan-input").value.trim();
+      document.getElementById("replan-overlay").classList.remove("open");
+
+      const cleanTitle = normalizeReportTitle(item.speaker || item.title);
+      const targetId = item.resultId || item.id || "";
+      item.decision = "재기획 요청됨";
+      syncStreamDecision(targetId, "재기획 요청됨");
+      holdItems = holdItems.filter(h => h.id !== targetId);
+      saveHoldItems();
+      reRenderAllStream();
+
+      const cmd = memo
+        ? `[재기획] ${cleanTitle} — 보완 요청: ${memo}`
+        : `[재기획] ${cleanTitle} — 더 구체적이고 실행 가능하게 보완해줘`;
+      sendCommand(cmd);
     }
 
     function openHoldBoxModal() {
@@ -1349,8 +1473,16 @@
       updateApprovalButton();
     }
 
-    // Packets ONLY animate when activeTransferPath is set (real handoff happening!)
+    // Packets ONLY animate when activeTransferPath is set (0% idle CPU/battery in Standby!)
+    function stopPacketLoop() {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+
     function rebuildPackets(pathId) {
+      stopPacketLoop();
       const layer = document.getElementById("packets-layer");
       layer.innerHTML = "";
       activePackets = [];
@@ -1367,15 +1499,20 @@
         layer.appendChild(poly);
         activePackets.push({ el: poly, path: pEl, len, t: k * 0.33, speed: 0.011 });
       }
+      if (!document.hidden) animatePackets();
     }
 
     function animatePackets() {
+      if (activePackets.length === 0 || document.hidden) {
+        rafId = null;
+        return;
+      }
       for (const p of activePackets) {
         p.t = (p.t + p.speed) % 1;
         const pt = p.path.getPointAtLength(p.t * p.len);
         p.el.setAttribute("transform", `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`);
       }
-      requestAnimationFrame(animatePackets);
+      rafId = requestAnimationFrame(animatePackets);
     }
 
     function clearRelayTimers() {
@@ -1389,11 +1526,11 @@
       activeTransferPath = null;
       activeZone = "master";
       Object.keys(zoneStatus).forEach(k => {
-        zoneStatus[k] = { st: "IDLE", label: k === "lounge" ? "0원" : (k === "gate" ? (pendingApproval ? "결재 대기" : "잠금") : "대기"), task: "대기 중 (크레딧 0원)" };
+        zoneStatus[k] = { st: "IDLE", label: k === "lounge" ? "0원" : (k === "gate" ? (holdItems.length > 0 ? `보류 ${holdItems.length}건` : "잠금") : "대기"), task: "대기 중 (크레딧 0원)" };
       });
       zoneStatus.master = { st: "ACTIVE", label: "보고 대기", task: masterTaskText || "문대표님 지시 대기 중" };
-      if (pendingApproval) {
-        zoneStatus.gate = { st: "ACTIVE", label: "결재 대기", task: pendingApproval.title };
+      if (holdItems.length > 0) {
+        zoneStatus.gate = { st: "ACTIVE", label: `보류 ${holdItems.length}건`, task: "클릭하여 보류함 열기" };
       }
       document.getElementById("hero-tier-badge").textContent = "STANDBY";
       document.getElementById("stage-mode-text").textContent = "마스터룸 대기 중 · 지시를 기다리고 있습니다";
@@ -1497,31 +1634,47 @@
       }
     }
 
-    // Automatic Result Polling from Google Sheets (Zero-Refresh Auto Display!)
-    const shownResultIds = new Set(streamHistory.filter(m => m.resultId).map(m => m.resultId));
+    // Automatic Result Polling from Google Sheets (Persistent ID dedup + Hidden/Locked Guard!)
+    const shownResultIds = new Set();
+    try {
+      const savedIds = JSON.parse(localStorage.getItem(SHOWN_IDS_KEY) || "[]");
+      if (Array.isArray(savedIds)) savedIds.forEach(id => shownResultIds.add(id));
+    } catch {}
+    streamHistory.filter(m => m.resultId).forEach(m => shownResultIds.add(m.resultId));
+
+    function markResultShown(id) {
+      if (!id) return;
+      shownResultIds.add(id);
+      try {
+        const arr = Array.from(shownResultIds).slice(-300);
+        localStorage.setItem(SHOWN_IDS_KEY, JSON.stringify(arr));
+      } catch {}
+    }
 
     async function pollSheetResults() {
+      if (isPolling || document.hidden || config.pinLocked) return;
       if (!safeHttpUrl(config.bridgeUrl) || !config.token) return;
+      isPolling = true;
       try {
         const sep = config.bridgeUrl.includes("?") ? "&" : "?";
         const url = `${config.bridgeUrl}${sep}action=state&token=${encodeURIComponent(config.token)}`;
-        const res = await fetch(url, { cache: "no-store" });
+        const opts = { cache: "no-store" };
+        if (typeof AbortSignal !== "undefined" && AbortSignal.timeout) opts.signal = AbortSignal.timeout(12000);
+        const res = await fetch(url, opts);
+        if (!res.ok) return;
         const data = await res.json();
         if (!data.ok || !Array.isArray(data.command_queue)) return;
 
         const todayKst = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
-        const todayApiCalls = data.command_queue.filter(item =>
+        currentDailyApiCalls = data.command_queue.filter(item =>
           String(item.created_at || "").startsWith(todayKst) &&
           ["DONE", "APPROVED"].includes(String(item.status).toUpperCase())
         ).length;
         const apiEl = document.getElementById("api-daily-count");
         if (apiEl) {
-          apiEl.textContent = `${todayApiCalls}/100`;
-          if (todayApiCalls >= 90) {
-            apiEl.textContent = `${todayApiCalls}/100 동결`;
-          } else if (todayApiCalls >= 75) {
-            apiEl.textContent = `${todayApiCalls}/100 주의`;
-          }
+          if (currentDailyApiCalls >= 90) apiEl.textContent = `${currentDailyApiCalls}/100 동결`;
+          else if (currentDailyApiCalls >= 75) apiEl.textContent = `${currentDailyApiCalls}/100 주의`;
+          else apiEl.textContent = `${currentDailyApiCalls}/100`;
         }
 
         const doneItems = data.command_queue
@@ -1530,8 +1683,8 @@
 
         for (const item of doneItems) {
           if (shownResultIds.has(item.command_id)) continue;
-          shownResultIds.add(item.command_id);
-          stopEtaCountdown(true);
+          markResultShown(item.command_id);
+          if (inFlightCount === 0) stopEtaCountdown(true);
           addStreamMessage(
             "lun result",
             `📄 결과물 자동 도착 · [${item.command}]`,
@@ -1540,61 +1693,126 @@
           );
           showToast(`📄 "${item.command}" 결과물이 도착했습니다!`);
         }
-      } catch {}
+      } catch {} finally {
+        isPolling = false;
+      }
     }
 
-    // Send Command (User Input -> Apps Script if connected + Live Visual Relay)
+    // Send Command (Enforces 90/100 Freeze Guardrail + Multi-Command Safe ETA + Error Handling!)
     async function sendCommand(overrideText) {
       const inp = document.getElementById("cmd-input");
       const text = (overrideText || inp.value).trim();
       if (!text) { showToast("룬에게 지시할 내용을 입력하거나 🎙️ 음성으로 말씀해 주세요."); return; }
-      inp.value = "";
 
+      // Real Constitution Article 4 Freeze Guardrail (>= 90 daily API calls)
+      if (currentDailyApiCalls >= 90 && safeHttpUrl(config.bridgeUrl) && config.token) {
+        addStreamMessage("lun", "룬 (LUN) · 제4조 일일 한도 동결", `⚠️ 오늘 무료 Gemini API 안전 상한(90/100회)에 도달해 비필수 원격 호출을 자동 차단했습니다. 내일(00:00 KST) 자동 초기화됩니다.`);
+        showToast("🛡️ 일일 API 안전 한도(90/100) 도달 — 호출 차단");
+        return;
+      }
+
+      inp.value = "";
       addStreamMessage("user", "문대표님 (지시)", text);
       const { tier } = classifyWorkTier(text);
       const estSec = estimateSeconds(text, tier);
+      inFlightCount++;
       startEtaCountdown(estSec);
       runWorkRelay(text);
 
       if (safeHttpUrl(config.bridgeUrl) && config.token) {
         try {
-          const res = await fetch(config.bridgeUrl, {
+          const opts = {
             method: "POST",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ action: "command", token: config.token, command: text, mode: "AUTO", source: "HUD_V18" })
-          });
+            body: JSON.stringify({ action: "command", token: config.token, command: text, mode: "AUTO", source: "HUD_V20" })
+          };
+          if (typeof AbortSignal !== "undefined" && AbortSignal.timeout) opts.signal = AbortSignal.timeout(30000);
+          const res = await fetch(config.bridgeUrl, opts);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json();
-          if (data.ok) {
-            if (data.status === "DONE" && data.cloud_response && !shownResultIds.has(data.command_id)) {
-              shownResultIds.add(data.command_id);
-              stopEtaCountdown(true);
-              addStreamMessage("lun result", `📄 룬 AI 즉시 답변 · [${text}]`, data.cloud_response, data.command_id);
-              showToast(`📄 "${text}" AI 답변 도착!`);
-            } else {
-              addStreamMessage("lun", "클라우드 브릿지", `구글 시트 원격 큐(${data.command_id})에 기록되었습니다.`);
-            }
+          if (!data.ok) throw new Error(data.error || "인증 토큰을 확인해 주세요");
+
+          if (data.status === "DONE" && data.cloud_response && !shownResultIds.has(data.command_id)) {
+            markResultShown(data.command_id);
+            currentDailyApiCalls++;
+            const apiEl = document.getElementById("api-daily-count");
+            if (apiEl) apiEl.textContent = currentDailyApiCalls >= 90 ? `${currentDailyApiCalls}/100 동결` : (currentDailyApiCalls >= 75 ? `${currentDailyApiCalls}/100 주의` : `${currentDailyApiCalls}/100`);
+            addStreamMessage("lun result", `📄 룬 AI 즉시 답변 · [${text}]`, data.cloud_response, data.command_id);
+            showToast(`📄 "${text}" AI 답변 도착!`);
+          } else {
+            addStreamMessage("lun", "클라우드 브릿지", `구글 시트 원격 큐(${data.command_id})에 기록되었습니다.`);
           }
-        } catch {}
+        } catch (err) {
+          addStreamMessage("lun", "룬 (LUN) · 통신 오류", `⚠️ 클라우드 브릿지 응답 실패: ${err.message || "네트워크 확인 필요"}. 잠시 후 다시 시도해 주세요.`);
+          showToast("⚠️ 원격 전송 실패 — 네트워크·설정 확인");
+        } finally {
+          inFlightCount = Math.max(0, inFlightCount - 1);
+          if (inFlightCount === 0) stopEtaCountdown(true);
+        }
+      } else {
+        inFlightCount = Math.max(0, inFlightCount - 1);
       }
     }
 
     // Hold Box Modal Trigger
     document.getElementById("approval-banner").addEventListener("click", openHoldBoxModal);
 
-    // Voice Input
+    // Voice Input (Toggle Start/Stop + Live Visual State)
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    document.getElementById("btn-voice").addEventListener("click", () => {
+    const voiceBtn = document.getElementById("btn-voice");
+    voiceBtn.addEventListener("click", () => {
       if (!SpeechRecognition) { showToast("🎙️ Chrome / Edge 브라우저에서 무료 음성 입력을 지원합니다."); return; }
+      if (activeRecognition) {
+        try { activeRecognition.stop(); } catch {}
+        return;
+      }
       const rec = new SpeechRecognition();
       rec.lang = "ko-KR";
-      showToast("🎙️ 문대표님, 말씀해 주십시오...");
+      activeRecognition = rec;
+      voiceBtn.classList.add("voice-live");
+      showToast("🎙️ 문대표님, 말씀해 주십시오... (다시 누르면 중지)");
       rec.onresult = e => {
         const txt = e.results[0][0].transcript;
         document.getElementById("cmd-input").value = txt;
         showToast(`🎙️ 인식 완료: "${txt}"`);
       };
       rec.onerror = e => showToast(`🎙️ 음성 입력 종료 (${e.error})`);
+      rec.onend = () => {
+        activeRecognition = null;
+        voiceBtn.classList.remove("voice-live");
+      };
       rec.start();
+    });
+
+    // Replan Modal bindings
+    document.getElementById("btn-replan-close").addEventListener("click", () => document.getElementById("replan-overlay").classList.remove("open"));
+    document.getElementById("btn-replan-cancel").addEventListener("click", () => document.getElementById("replan-overlay").classList.remove("open"));
+    document.getElementById("btn-replan-submit").addEventListener("click", submitReplanModal);
+    document.getElementById("replan-input").addEventListener("keydown", e => { if (e.key === "Enter") submitReplanModal(); });
+    document.querySelectorAll(".rp-chip").forEach(btn => {
+      btn.addEventListener("click", () => { document.getElementById("replan-input").value = btn.dataset.rp; });
+    });
+
+    // Clear Stream History button
+    document.getElementById("btn-clear-stream").addEventListener("click", () => {
+      if (!confirm("화면의 대화·보고 기록을 비울까요? (구글 시트와 보류함은 유지됩니다)")) return;
+      streamHistory = [];
+      try { localStorage.removeItem(HISTORY_KEY); } catch {}
+      reRenderAllStream();
+      addStreamMessage("lun", "룬 (LUN) · 화면 정리 완료", "문대표님, 대화 창을 깔끔하게 비웠습니다. 새 지시를 입력해 주세요.");
+      showToast("🧹 대화 창 정리 완료");
+    });
+
+    // Global ESC key & Backdrop Click to close non-PIN modals
+    const dismissibleModals = ["guide-overlay", "holdbox-overlay", "report-viewer-overlay", "replan-overlay", "cfg-overlay"];
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        dismissibleModals.forEach(id => document.getElementById(id).classList.remove("open"));
+      }
+    });
+    dismissibleModals.forEach(id => {
+      const ov = document.getElementById(id);
+      ov.addEventListener("click", e => { if (e.target === ov) ov.classList.remove("open"); });
     });
 
     // Quick prompt chips & send bindings
@@ -1616,12 +1834,34 @@
       document.getElementById("pin-overlay").classList.add("open");
       document.getElementById("pin-input").focus();
     }
+    function initSessionAfterAuth() {
+      if (streamHistory.length > 0) {
+        reRenderAllStream();
+      } else {
+        addStreamMessage(
+          "lun",
+          "룬 (LUN) · 마스터룸 대기 보고",
+          "문대표님, 현재 마스터룸만 활성화되어 대기 중입니다. 불필요한 크레딧 소모나 흐름 없이 조용히 대기하고 있으니, 아래 입력창이나 추천 버튼을 눌러 첫 업무를 지시해 보세요."
+        );
+      }
+      pollSheetResults();
+      try { if (!localStorage.getItem(GUIDE_HIDE_KEY)) openGuide(); } catch { openGuide(); }
+    }
+
+    function lockNow() {
+      config.pinLocked = true;
+      saveConfig(config);
+      applyConfigUi();
+      document.getElementById("report-stream").innerHTML = "";
+      openPin();
+    }
+
     function unlockPin() {
       if (simpleHash(document.getElementById("pin-input").value.trim()) === config.pinHash) {
         config.pinLocked = false; saveConfig(config); applyConfigUi();
         document.getElementById("pin-overlay").classList.remove("open");
         showToast("🔓 문대표님 인증 완료");
-        try { if (!localStorage.getItem(GUIDE_HIDE_KEY)) openGuide(); } catch { openGuide(); }
+        initSessionAfterAuth();
       } else { document.getElementById("pin-err").textContent = "PIN 번호가 일치하지 않습니다."; }
     }
     function openCfg() {
@@ -1630,6 +1870,7 @@
       document.getElementById("cfg-drive-url").value = config.driveUrl || "";
       document.getElementById("cfg-sheet-url").value = config.sheetUrl || "";
       document.getElementById("cfg-new-pin").value = "";
+      document.getElementById("cfg-err").textContent = "";
       document.getElementById("cfg-overlay").classList.add("open");
     }
     function applyConfigUi() {
@@ -1660,25 +1901,37 @@
     document.getElementById("rail-cfg").addEventListener("click", openCfg);
     document.getElementById("btn-cfg-close").addEventListener("click", () => document.getElementById("cfg-overlay").classList.remove("open"));
     document.getElementById("btn-cfg-save").addEventListener("click", () => {
-      config.bridgeUrl = safeHttpUrl(document.getElementById("cfg-bridge-url").value);
-      config.token = document.getElementById("cfg-token").value.trim();
-      config.driveUrl = safeHttpUrl(document.getElementById("cfg-drive-url").value);
-      config.sheetUrl = safeHttpUrl(document.getElementById("cfg-sheet-url").value);
+      const rawBridge = document.getElementById("cfg-bridge-url").value.trim();
+      const rawDrive = document.getElementById("cfg-drive-url").value.trim();
+      const rawSheet = document.getElementById("cfg-sheet-url").value.trim();
       const np = document.getElementById("cfg-new-pin").value.trim();
+      const errEl = document.getElementById("cfg-err");
+      errEl.textContent = "";
+
+      if (rawBridge && !safeHttpUrl(rawBridge)) { errEl.textContent = "웹앱 URL은 https:// 로 시작해야 합니다."; return; }
+      if (rawDrive && !safeHttpUrl(rawDrive)) { errEl.textContent = "구글 드라이브 URL은 https:// 로 시작해야 합니다."; return; }
+      if (rawSheet && !safeHttpUrl(rawSheet)) { errEl.textContent = "구글 시트 URL은 https:// 로 시작해야 합니다."; return; }
+      if (np && np.length < 4) { errEl.textContent = "새 PIN 번호는 최소 4자리 이상 입력해 주세요."; return; }
+
+      config.bridgeUrl = rawBridge;
+      config.token = document.getElementById("cfg-token").value.trim();
+      config.driveUrl = rawDrive;
+      config.sheetUrl = rawSheet;
       if (np.length >= 4) config.pinHash = simpleHash(np);
       saveConfig(config); applyConfigUi();
       document.getElementById("cfg-overlay").classList.remove("open");
       showToast("💾 설정 저장 완료");
+      pollSheetResults();
     });
-    document.getElementById("rail-pin").addEventListener("click", () => { config.pinLocked = true; saveConfig(config); applyConfigUi(); openPin(); });
-    document.getElementById("chip-pin").addEventListener("click", () => { config.pinLocked = true; saveConfig(config); applyConfigUi(); openPin(); });
+    document.getElementById("rail-pin").addEventListener("click", lockNow);
+    document.getElementById("chip-pin").addEventListener("click", lockNow);
     document.getElementById("btn-pin-unlock").addEventListener("click", unlockPin);
     document.getElementById("pin-input").addEventListener("keydown", e => { if (e.key === "Enter") unlockPin(); });
     document.getElementById("btn-local-bypass").addEventListener("click", () => {
       if (window.location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(window.location.hostname)) {
         config.pinLocked = false; saveConfig(config); applyConfigUi();
         document.getElementById("pin-overlay").classList.remove("open");
-        try { if (!localStorage.getItem(GUIDE_HIDE_KEY)) openGuide(); } catch { openGuide(); }
+        initSessionAfterAuth();
       } else { document.getElementById("pin-err").textContent = "외부 웹 접속에서는 PIN 인증이 필수입니다."; }
     });
     document.getElementById("rail-sync").addEventListener("click", () => { syncState(); pollSheetResults(); showToast("🔄 최신 상태 및 시트 결과 동기화 완료"); });
@@ -1708,28 +1961,29 @@
       document.getElementById("top-clock").textContent = nowTimeStr() + " KST";
     }
 
-    // Boot in TRUE STANDBY (NO fake packets flowing!) + Auto-Poll Completed Results every 8s
+    // Resume polling & packets cleanly on tab return
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && !config.pinLocked) {
+        pollSheetResults();
+        if (activePackets.length > 0 && rafId === null) animatePackets();
+      } else {
+        stopPacketLoop();
+      }
+    });
+
+    // Boot in TRUE STANDBY (0% idle CPU, PIN Privacy Gate enforced, 8s smart polling!)
     tickClock();
     setInterval(tickClock, 1000);
     applyConfigUi();
-    animatePackets();
     syncState();
     resetToStandby("문대표님 지시 대기 중");
-    // Restore persisted chat history so refresh NEVER wipes reports!
-    if (streamHistory.length > 0) {
-      streamHistory.forEach(renderStreamItem);
-    } else {
-      addStreamMessage(
-        "lun",
-        "룬 (LUN) · 마스터룸 대기 보고",
-        "문대표님, 현재 마스터룸만 활성화되어 대기 중입니다. 불필요한 크레딧 소모나 흐름 없이 조용히 대기하고 있으니, 아래 입력창이나 추천 버튼을 눌러 첫 업무를 지시해 보세요."
-      );
-    }
-    pollSheetResults();
-    setInterval(pollSheetResults, 5000);
+    setInterval(pollSheetResults, 8000);
 
-    if (config.pinLocked) { openPin(); }
-    else { try { if (!localStorage.getItem(GUIDE_HIDE_KEY)) openGuide(); } catch { openGuide(); } }
+    if (config.pinLocked) {
+      openPin();
+    } else {
+      initSessionAfterAuth();
+    }
   </script>
 </body>
 </html>
