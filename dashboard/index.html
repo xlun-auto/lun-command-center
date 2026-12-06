@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>룬(LUN) 커맨드 센터 v2.0.1 — 실측 데이터 KPI &amp; 24시간 AI</title>
+  <title>룬(LUN) 커맨드 센터 v2.1 — Antigravity 크레딧 게이지 &amp; 24시간 AI</title>
   <style>
     :root {
       --bg-void: #0B0D12;
@@ -515,6 +515,28 @@
     .hold-item-time { font-family: var(--mono); font-size: 11px; color: var(--text-muted); }
     .hold-item-preview { font-size: 12.5px; color: var(--text-secondary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
+    /* Antigravity-Style Circular Ring Quota Modal */
+    .quota-group-title { font-size: 13.5px; font-weight: 800; color: var(--gold-bright); margin-top: 4px; }
+    .quota-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-slate);
+      border-radius: 10px;
+      padding: 12px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .quota-info { display: flex; flex-direction: column; gap: 3px; }
+    .quota-name { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+    .quota-sub { font-size: 12px; color: var(--text-muted); }
+    .quota-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .quota-pct { font-family: var(--mono); font-size: 15px; font-weight: 800; color: var(--gold-bright); min-width: 42px; text-align: right; }
+    .ring-svg { width: 34px; height: 34px; transform: rotate(-90deg); }
+    .ring-bg { fill: none; stroke: #2B3140; stroke-width: 3.6; }
+    .ring-fg { fill: none; stroke: var(--gold-bright); stroke-width: 3.6; stroke-linecap: round; transition: stroke-dashoffset 0.4s ease; }
+    .quota-edit-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 4px; }
+
     /* Quick Command Suggestion Chips + Input Footer */
     .master-footer {
       padding: 11px 14px 13px;
@@ -711,6 +733,71 @@
     </div>
   </div>
 
+  <!-- 2.7 Antigravity 스타일 크레딧 게이지 팝업 -->
+  <div id="quota-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="quota-title">
+    <div class="modal" style="max-width:540px;">
+      <div class="modal-head">
+        <h2 id="quota-title">⚡ Antigravity 모델 크레딧 현황</h2>
+        <button class="btn" id="btn-quota-close" type="button" style="padding:5px 10px;">닫기</button>
+      </div>
+      <p id="quota-updated-label">구글 시트(System_State) 실측 기준 · 5시간 한도 리셋 시각이 지나면 자동으로 100% 전환됩니다.</p>
+
+      <div class="quota-group-title">Gemini Models</div>
+      <div class="quota-card">
+        <div class="quota-info">
+          <div class="quota-name">Weekly Limit Remaining (주간 잔여)</div>
+          <div class="quota-sub" id="q-gem-w-sub">리셋 시각 계산 중...</div>
+        </div>
+        <div class="quota-right">
+          <span class="quota-pct" id="q-gem-w-pct">81%</span>
+          <svg class="ring-svg" viewBox="0 0 36 36"><circle class="ring-bg" cx="18" cy="18" r="15" /><circle id="q-gem-w-ring" class="ring-fg" cx="18" cy="18" r="15" stroke-dasharray="94.25" stroke-dashoffset="17.9" /></svg>
+        </div>
+      </div>
+      <div class="quota-card">
+        <div class="quota-info">
+          <div class="quota-name">Five Hour Limit Remaining (5시간 잔여)</div>
+          <div class="quota-sub" id="q-gem-5-sub">리셋 시각 계산 중...</div>
+        </div>
+        <div class="quota-right">
+          <span class="quota-pct" id="q-gem-5-pct">27%</span>
+          <svg class="ring-svg" viewBox="0 0 36 36"><circle class="ring-bg" cx="18" cy="18" r="15" /><circle id="q-gem-5-ring" class="ring-fg" cx="18" cy="18" r="15" stroke-dasharray="94.25" stroke-dashoffset="68.8" /></svg>
+        </div>
+      </div>
+
+      <div class="quota-group-title">Claude and GPT Models</div>
+      <div class="quota-card">
+        <div class="quota-info">
+          <div class="quota-name">Weekly Limit Remaining (주간 잔여)</div>
+          <div class="quota-sub">미사용 · 100% 여유</div>
+        </div>
+        <div class="quota-right">
+          <span class="quota-pct" id="q-cg-w-pct">100%</span>
+          <svg class="ring-svg" viewBox="0 0 36 36"><circle class="ring-bg" cx="18" cy="18" r="15" /><circle id="q-cg-w-ring" class="ring-fg" cx="18" cy="18" r="15" stroke-dasharray="94.25" stroke-dashoffset="0" /></svg>
+        </div>
+      </div>
+      <div class="quota-card">
+        <div class="quota-info">
+          <div class="quota-name">Five Hour Limit Remaining (5시간 잔여)</div>
+          <div class="quota-sub">미사용 · 100% 여유</div>
+        </div>
+        <div class="quota-right">
+          <span class="quota-pct" id="q-cg-5-pct">100%</span>
+          <svg class="ring-svg" viewBox="0 0 36 36"><circle class="ring-bg" cx="18" cy="18" r="15" /><circle id="q-cg-5-ring" class="ring-fg" cx="18" cy="18" r="15" stroke-dasharray="94.25" stroke-dashoffset="0" /></svg>
+        </div>
+      </div>
+
+      <div class="field" style="margin-top:4px;">
+        <label>빠른 실측 보정 (스크린샷을 룬에게 올려주셔도 자동 동기화됩니다)</label>
+        <div class="quota-edit-grid">
+          <input id="qe-gw" type="text" inputmode="numeric" placeholder="Gem 주간%" />
+          <input id="qe-g5" type="text" inputmode="numeric" placeholder="Gem 5시간%" />
+          <input id="qe-cw" type="text" inputmode="numeric" placeholder="C/G 주간%" />
+          <button id="btn-quota-save" class="btn btn-gold" type="button" style="padding:7px 8px;">저장</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- 3. PIN 잠금 모달 -->
   <div id="pin-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="pin-title">
     <div class="modal" style="max-width:410px;">
@@ -766,7 +853,7 @@
       <div class="stage-top-left">
         <div class="stage-title-bar">
           <div class="stage-title-text"><span>룬(LUN)</span> 커맨드 센터</div>
-          <span class="stage-ver">v2.0.1</span>
+          <span class="stage-ver">v2.1</span>
         </div>
         <button id="btn-open-guide" class="pill-btn gold" type="button" data-tt-title="사용법 가이드" data-tt-body="30초 만에 릴레이 작동 방식을 확인합니다." data-tt-hint="클릭하여 열기">❓ 사용법</button>
         <div class="stage-tag"><span id="stage-dot" class="gold-dot"></span><span id="stage-mode-text">마스터룸 대기 중 · 지시를 기다리고 있습니다</span></div>
@@ -825,7 +912,7 @@
       <!-- Slim Top Utility Strip -->
       <div class="top-util-strip">
         <div class="util-metrics">
-          <span id="credit-metric" style="cursor:pointer;" data-tt-title="Antigravity 잔여 크레딧 (직접 기록)" data-tt-body="구독 크레딧은 외부 API 조회가 불가하므로 가짜 숫자를 제거했습니다. 클릭해 실제 잔여 %(숫자)를 기록해 두면 전·후 소모량을 정확히 비교할 수 있습니다." data-tt-hint="클릭하여 실제 크레딧 입력">크레딧 <strong id="hero-credit">미입력 ✎</strong></span>
+          <span id="credit-metric" style="cursor:pointer;" data-tt-title="Antigravity 모델 크레딧 (클릭 시 링 게이지)" data-tt-body="Gemini 주간·5시간 한도 및 리셋 카운트다운을 Antigravity 화면처럼 원형 링으로 보여줍니다. 5시간 리셋 시각이 지나면 자동 100% 전환됩니다." data-tt-hint="클릭하여 원형 링 게이지 열기">크레딧 <strong id="hero-credit">주81% · 5h 27%</strong></span>
           <span id="leisure-metric" data-tt-title="룬이 벌어드린 실제 여가시간 (시트 실측)" data-tt-body="구글 시트(Command_Queue)에서 룬이 실제 완료한 업무 건수로 자동 계산한 누적 절약 시간입니다. (경량 15분 · 정식 30분)" data-tt-hint="현재 여가 보호 시간대 자동 감지 중">여가 <strong id="st-leisure">+0분</strong></span>
           <span id="api-usage-metric" data-tt-title="Gemini API 오늘 호출량 (시트 실측)" data-tt-body="무료 티어 안전 상한 100회/일 기준 오늘 실제 호출 횟수입니다. (75회 주의 · 90회 자동 동결 · Billing 미연결 0원)" data-tt-hint="구글 시트 실시간 집계">API <strong id="api-daily-count">0/100</strong></span>
         </div>
@@ -1652,15 +1739,72 @@
       } catch {}
     }
 
-    function renderManualCredit() {
-      const el = document.getElementById("hero-credit");
-      if (!el) return;
-      try {
-        const saved = localStorage.getItem(MANUAL_CREDIT_KEY);
-        el.textContent = saved ? `${saved}%` : "미입력 ✎";
-      } catch {
-        el.textContent = "미입력 ✎";
+    const DEFAULT_QUOTA = {
+      gemini_weekly: 81,
+      gemini_weekly_reset_at: "2026-12-13T09:53:00+09:00",
+      gemini_5h: 27,
+      gemini_5h_reset_at: "2026-12-06T15:14:00+09:00",
+      claude_gpt_weekly: 100,
+      claude_gpt_5h: 100,
+      measured_at: "2026-12-06 14:53 KST"
+    };
+
+    let quotaState = { ...DEFAULT_QUOTA };
+    try {
+      const savedQ = JSON.parse(localStorage.getItem(MANUAL_CREDIT_KEY) || "null");
+      if (savedQ && typeof savedQ === "object" && savedQ.gemini_weekly !== undefined) {
+        quotaState = { ...DEFAULT_QUOTA, ...savedQ };
       }
+    } catch {}
+
+    function formatCountdownKo(targetIso) {
+      if (!targetIso) return "리셋 시각 미지정";
+      const diffMs = new Date(targetIso).getTime() - Date.now();
+      if (isNaN(diffMs) || diffMs <= 0) return "리셋 완료 · 100% 복구됨";
+      const totalMins = Math.ceil(diffMs / 60000);
+      const d = Math.floor(totalMins / 1440);
+      const h = Math.floor((totalMins % 1440) / 60);
+      const m = totalMins % 60;
+      if (d > 0) return `${d}일 ${h}시간 후 100% 리셋`;
+      if (h > 0) return `${h}시간 ${m}분 후 100% 리셋`;
+      return `${m}분 후 100% 리셋`;
+    }
+
+    function setRing(ringId, pctId, pct) {
+      const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
+      const pEl = document.getElementById(pctId);
+      const rEl = document.getElementById(ringId);
+      if (pEl) pEl.textContent = `${clamped}%`;
+      if (rEl) rEl.setAttribute("stroke-dashoffset", (94.25 * (1 - clamped / 100)).toFixed(2));
+    }
+
+    function renderManualCredit() {
+      const nowMs = Date.now();
+      let gem5 = Number(quotaState.gemini_5h ?? 100);
+      const reset5Ms = new Date(quotaState.gemini_5h_reset_at).getTime();
+      if (!isNaN(reset5Ms) && nowMs >= reset5Ms) gem5 = 100;
+
+      let gemW = Number(quotaState.gemini_weekly ?? 100);
+      const resetWMs = new Date(quotaState.gemini_weekly_reset_at).getTime();
+      if (!isNaN(resetWMs) && nowMs >= resetWMs) gemW = 100;
+
+      const cgW = Number(quotaState.claude_gpt_weekly ?? 100);
+      const cg5 = Number(quotaState.claude_gpt_5h ?? 100);
+
+      const el = document.getElementById("hero-credit");
+      if (el) el.textContent = `주${gemW}% · 5h ${gem5}%`;
+
+      setRing("q-gem-w-ring", "q-gem-w-pct", gemW);
+      setRing("q-gem-5-ring", "q-gem-5-pct", gem5);
+      setRing("q-cg-w-ring", "q-cg-w-pct", cgW);
+      setRing("q-cg-5-ring", "q-cg-5-pct", cg5);
+
+      const subW = document.getElementById("q-gem-w-sub");
+      const sub5 = document.getElementById("q-gem-5-sub");
+      const upd = document.getElementById("quota-updated-label");
+      if (subW) subW.textContent = formatCountdownKo(quotaState.gemini_weekly_reset_at);
+      if (sub5) sub5.textContent = formatCountdownKo(quotaState.gemini_5h_reset_at);
+      if (upd) upd.textContent = `최근 실측: ${quotaState.measured_at || "실시간"} · 5시간 리셋 시 자동 100% 전환`;
     }
 
     function isNowLeisureProtectedKst() {
@@ -1717,6 +1861,13 @@
         if (!res.ok) return;
         const data = await res.json();
         if (!data.ok || !Array.isArray(data.command_queue)) return;
+
+        // Sync Antigravity quota snapshot from Google Sheets System_State if updated
+        if (data.state && data.state.antigravity_quota) {
+          quotaState = { ...quotaState, ...data.state.antigravity_quota };
+          try { localStorage.setItem(MANUAL_CREDIT_KEY, JSON.stringify(quotaState)); } catch {}
+          renderManualCredit();
+        }
 
         const todayKst = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
         const totalCompleted = data.command_queue.filter(item =>
@@ -1867,7 +2018,7 @@
     });
 
     // Global ESC key & Backdrop Click to close non-PIN modals
-    const dismissibleModals = ["guide-overlay", "holdbox-overlay", "report-viewer-overlay", "replan-overlay", "cfg-overlay"];
+    const dismissibleModals = ["guide-overlay", "holdbox-overlay", "report-viewer-overlay", "replan-overlay", "quota-overlay", "cfg-overlay"];
     document.addEventListener("keydown", e => {
       if (e.key === "Escape") {
         dismissibleModals.forEach(id => document.getElementById(id).classList.remove("open"));
@@ -1955,17 +2106,26 @@
     }
 
     document.getElementById("credit-metric").addEventListener("click", () => {
-      const cur = localStorage.getItem(MANUAL_CREDIT_KEY) || "";
-      const val = prompt("Antigravity 화면에 표시된 실제 잔여 크레딧(%) 숫자만 입력해 주세요 (예: 85):", cur);
-      if (val === null) return;
-      const num = val.replace(/[^0-9.]/g, "");
-      if (!num) {
-        try { localStorage.removeItem(MANUAL_CREDIT_KEY); } catch {}
-      } else {
-        try { localStorage.setItem(MANUAL_CREDIT_KEY, num); } catch {}
-      }
       renderManualCredit();
-      showToast(num ? `✅ 실제 잔여 크레딧 ${num}% 기록 완료` : "크레딧 기록을 초기화했습니다.");
+      document.getElementById("qe-gw").value = quotaState.gemini_weekly;
+      document.getElementById("qe-g5").value = quotaState.gemini_5h;
+      document.getElementById("qe-cw").value = quotaState.claude_gpt_weekly;
+      document.getElementById("quota-overlay").classList.add("open");
+    });
+    document.getElementById("btn-quota-close").addEventListener("click", () => {
+      document.getElementById("quota-overlay").classList.remove("open");
+    });
+    document.getElementById("btn-quota-save").addEventListener("click", () => {
+      const gw = Number(document.getElementById("qe-gw").value.replace(/[^0-9]/g, ""));
+      const g5 = Number(document.getElementById("qe-g5").value.replace(/[^0-9]/g, ""));
+      const cw = Number(document.getElementById("qe-cw").value.replace(/[^0-9]/g, ""));
+      if (!isNaN(gw)) quotaState.gemini_weekly = Math.min(100, Math.max(0, gw));
+      if (!isNaN(g5)) quotaState.gemini_5h = Math.min(100, Math.max(0, g5));
+      if (!isNaN(cw)) quotaState.claude_gpt_weekly = Math.min(100, Math.max(0, cw));
+      quotaState.measured_at = `${nowTimeStr()} KST (직접 보정)`;
+      try { localStorage.setItem(MANUAL_CREDIT_KEY, JSON.stringify(quotaState)); } catch {}
+      renderManualCredit();
+      showToast("✅ 크레딧 게이지 수치를 업데이트했습니다.");
     });
 
     document.getElementById("btn-open-guide").addEventListener("click", openGuide);
@@ -2047,7 +2207,7 @@
 
     // Boot in TRUE STANDBY (0% idle CPU, PIN Privacy Gate enforced, 8s smart polling!)
     tickClock();
-    setInterval(tickClock, 1000);
+    setInterval(() => { tickClock(); renderManualCredit(); }, 1000);
     applyConfigUi();
     syncState();
     resetToStandby("문대표님 지시 대기 중");
