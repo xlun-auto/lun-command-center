@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>룬(LUN) 커맨드 센터 v1.8 — 지능형 Tier 분기 &amp; 결과 자동 보고</title>
+  <title>룬(LUN) 커맨드 센터 v1.8.2 — 지능형 Tier 분기 &amp; 결과 자동 보고</title>
   <style>
     :root {
       --bg-void: #0B0D12;
@@ -144,6 +144,33 @@
       position: absolute; top: 16px; left: 18px;
       max-width: calc(100% - 236px);
       display: flex; flex-wrap: wrap; align-items: center; gap: 8px; z-index: 10;
+    }
+
+    .stage-title-bar {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: rgba(16, 19, 27, 0.88);
+      border: 1px solid var(--gold-border);
+      border-radius: 9px;
+      padding: 6px 13px;
+      backdrop-filter: blur(10px);
+    }
+    .stage-title-text {
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: var(--text-primary);
+    }
+    .stage-title-text span { color: var(--gold-bright); }
+    .stage-ver {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 800;
+      color: #090A0D;
+      background: var(--gold-bright);
+      padding: 2px 7px;
+      border-radius: 5px;
     }
 
     .pill-btn {
@@ -548,6 +575,10 @@
     <!-- 2. Center-Left 3D Photorealistic Cutaway Office Stage -->
     <section class="stage-wrap" aria-label="3D 실시간 업무 릴레이 오피스">
       <div class="stage-top-left">
+        <div class="stage-title-bar">
+          <div class="stage-title-text"><span>룬(LUN)</span> 커맨드 센터</div>
+          <span class="stage-ver">v1.8.2</span>
+        </div>
         <button id="btn-open-guide" class="pill-btn gold" type="button" data-tt-title="사용법 가이드" data-tt-body="30초 만에 릴레이 작동 방식을 확인합니다." data-tt-hint="클릭하여 열기">❓ 사용법</button>
         <div class="stage-tag"><span id="stage-dot" class="gold-dot"></span><span id="stage-mode-text">마스터룸 대기 중 · 지시를 기다리고 있습니다</span></div>
         <div class="stage-tag" id="top-clock">--:--:-- KST</div>
