@@ -28,10 +28,11 @@ const SHEET_NAMES = {
   ASSETS: 'Asset_Index',
 };
 
-// 로컬 PC 집중 배치(3D·렌더·영상·코드·빌드)로 자동 분류할 키워드
+// 로컬 PC 집중 배치(1번 엔진 우선 / 오프라인 시 2번 클라우드 보조)로 자동 분류할 키워드
 const LOCAL_TASK_KEYWORDS = [
   '3d', '블렌더', 'blender', '렌더', 'render', '영상 편집', '숏폼 렌더',
-  '로컬', 'local', '코드', '빌드', 'build', '스크립트 실행', 'sync', '동기화'
+  '로컬', 'local', '코드', '빌드', 'build', '스크립트 실행', 'sync', '동기화',
+  '이미지 생성', '고해상도', '목업', '아트워크', '브라우저', '랜딩', 'html', '파일 생성', '깃허브', 'github', '배포'
 ];
 
 /**
@@ -178,6 +179,10 @@ function doPost(e) {
 
     if (action === 'sync_out') {
       return handleSyncOut_(body);
+    }
+
+    if (action === 'update_command') {
+      return handleUpdateCommand_(body);
     }
 
     return jsonResponse_({ ok: false, error: 'UNKNOWN_ACTION: ' + action });
@@ -434,6 +439,45 @@ function handleSyncOut_(body) {
     completed_marked: updatedCount,
     message: 'Sync-Out 완료: System_State 및 시트 데이터가 최신화되었습니다.',
   });
+}
+
+/**
+ * 1번(집 PC Auto-Dispatcher) · 2번(GitHub Actions 클라우드 워커) 공용 명령 상태·응답 갱신
+ */
+function handleUpdateCommand_(body) {
+  const cmdId = String(body.command_id || '').trim();
+  if (!cmdId) {
+    return jsonResponse_({ ok: false, error: 'MISSING_COMMAND_ID' });
+  }
+
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const qSheet = ss.getSheetByName(SHEET_NAMES.QUEUE);
+  const lastRow = qSheet.getLastRow();
+  const now = nowIso_();
+
+  if (lastRow >= 2) {
+    const vals = qSheet.getRange(2, 1, lastRow - 1, 8).getValues();
+    for (var i = 0; i < vals.length; i++) {
+      if (String(vals[i][0]) === cmdId) {
+        if (body.status) {
+          qSheet.getRange(i + 2, 6).setValue(String(body.status));
+        }
+        if (body.cloud_response !== undefined && body.cloud_response !== null) {
+          qSheet.getRange(i + 2, 7).setValue(String(body.cloud_response));
+        }
+        if (String(body.status) === 'DONE' || String(body.status) === 'WAITING_HOME_PC') {
+          qSheet.getRange(i + 2, 8).setValue(now);
+        }
+        return jsonResponse_({
+          ok: true,
+          command_id: cmdId,
+          status: String(body.status || vals[i][5]),
+          updated_at: now,
+        });
+      }
+    }
+  }
+  return jsonResponse_({ ok: false, error: 'COMMAND_NOT_FOUND: ' + cmdId });
 }
 
 // ============================================================================
