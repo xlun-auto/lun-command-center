@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>룬(LUN) 커맨드 센터 v1.8.4 — 24시간 AI 자동 응답 &amp; 지능형 Tier</title>
+  <title>룬(LUN) 커맨드 센터 v1.8.5 — 실시간 ETA 카운트다운 &amp; 24시간 AI</title>
   <style>
     :root {
       --bg-void: #0B0D12;
@@ -293,6 +293,21 @@
     .master-title-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .master-name { font-size: 17px; font-weight: 800; color: var(--gold-bright); }
     .master-sub { font-size: 12.5px; color: var(--text-secondary); margin-top: 2px; }
+    .eta-pill {
+      display: none;
+      margin-left: auto;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #090A0D;
+      background: var(--gold-bright);
+      padding: 2px 8px;
+      border-radius: 5px;
+      box-shadow: var(--gold-glow);
+      white-space: nowrap;
+    }
+    .eta-pill.show { display: inline-flex; align-items: center; gap: 4px; }
+
     .master-live-status {
       margin-top: 7px;
       display: inline-flex; align-items: center; gap: 6px;
@@ -577,7 +592,7 @@
       <div class="stage-top-left">
         <div class="stage-title-bar">
           <div class="stage-title-text"><span>룬(LUN)</span> 커맨드 센터</div>
-          <span class="stage-ver">v1.8.4</span>
+          <span class="stage-ver">v1.8.5</span>
         </div>
         <button id="btn-open-guide" class="pill-btn gold" type="button" data-tt-title="사용법 가이드" data-tt-body="30초 만에 릴레이 작동 방식을 확인합니다." data-tt-hint="클릭하여 열기">❓ 사용법</button>
         <div class="stage-tag"><span id="stage-dot" class="gold-dot"></span><span id="stage-mode-text">마스터룸 대기 중 · 지시를 기다리고 있습니다</span></div>
@@ -661,9 +676,10 @@
               <span class="badge" id="hero-tier-badge">STANDBY</span>
             </div>
             <div class="master-sub">문대표님(XLUN) 전담 업무 보고 · 지시 총괄</div>
-            <div class="master-live-status">
+            <div class="master-live-status" style="width:100%;">
               <span id="master-status-dot" class="gold-dot"></span>
-              <span id="master-status-text">마스터룸 대기 중 — 지시 입력 시 즉시 부서 가동</span>
+              <span id="master-status-text" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">마스터룸 대기 중 — 지시 입력 시 즉시 부서 가동</span>
+              <span id="eta-pill" class="eta-pill">⏱️ 00초</span>
             </div>
           </div>
         </div>
@@ -742,6 +758,47 @@
     let activePackets = [];
     let pendingApproval = null;
     let toastTimer = null;
+    let etaInterval = null;
+    let etaStartMs = 0;
+
+    function estimateSeconds(commandText, tier) {
+      const base = tier === "Tier 2" ? 9 : 5;
+      const lenBonus = commandText.length > 45 ? 3 : (commandText.length > 22 ? 1 : 0);
+      return base + lenBonus;
+    }
+
+    function startEtaCountdown(totalSec) {
+      clearInterval(etaInterval);
+      etaStartMs = Date.now();
+      let remain = totalSec;
+      const pill = document.getElementById("eta-pill");
+      pill.textContent = `⏱️ 예상 ${String(remain).padStart(2, "0")}초`;
+      pill.classList.add("show");
+
+      etaInterval = setInterval(() => {
+        remain--;
+        if (remain > 0) {
+          pill.textContent = `⏱️ 예상 ${String(remain).padStart(2, "0")}초`;
+        } else {
+          const elapsed = Math.floor((Date.now() - etaStartMs) / 1000);
+          pill.textContent = `⏱️ 정리 중 (${elapsed}초)`;
+        }
+      }, 1000);
+    }
+
+    function stopEtaCountdown(showDone) {
+      clearInterval(etaInterval);
+      etaInterval = null;
+      const pill = document.getElementById("eta-pill");
+      if (showDone && etaStartMs > 0) {
+        const sec = ((Date.now() - etaStartMs) / 1000).toFixed(1);
+        pill.textContent = `✅ ${sec}초 완료`;
+        pill.classList.add("show");
+        setTimeout(() => { if (!etaInterval) pill.classList.remove("show"); }, 4500);
+      } else {
+        pill.classList.remove("show");
+      }
+    }
 
     function nowTimeStr() {
       return new Date().toLocaleTimeString("ko-KR", { timeZone: "Asia/Seoul", hour12: false });
@@ -1085,6 +1142,7 @@
         for (const item of doneItems) {
           if (shownResultIds.has(item.command_id)) continue;
           shownResultIds.add(item.command_id);
+          stopEtaCountdown(true);
           addStreamMessage(
             "lun result",
             `📄 결과물 자동 도착 · [${item.command}]`,
@@ -1104,6 +1162,9 @@
       inp.value = "";
 
       addStreamMessage("user", "문대표님 (지시)", text);
+      const { tier } = classifyWorkTier(text);
+      const estSec = estimateSeconds(text, tier);
+      startEtaCountdown(estSec);
       runWorkRelay(text);
 
       if (safeHttpUrl(config.bridgeUrl) && config.token) {
@@ -1111,12 +1172,13 @@
           const res = await fetch(config.bridgeUrl, {
             method: "POST",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ action: "command", token: config.token, command: text, mode: "AUTO", source: "HUD_V17" })
+            body: JSON.stringify({ action: "command", token: config.token, command: text, mode: "AUTO", source: "HUD_V18" })
           });
           const data = await res.json();
           if (data.ok) {
             if (data.status === "DONE" && data.cloud_response && !shownResultIds.has(data.command_id)) {
               shownResultIds.add(data.command_id);
+              stopEtaCountdown(true);
               addStreamMessage("lun result", `📄 룬 AI 즉시 답변 · [${text}]`, data.cloud_response, data.command_id);
               showToast(`📄 "${text}" AI 답변 도착!`);
             } else {
