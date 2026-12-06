@@ -1,0 +1,46 @@
+name: LUN Cloud Worker (2번 보조 엔진)
+
+on:
+  schedule:
+    # 5분마다 PENDING_LOCAL 대기열 점검 (집 PC 오프라인 시 자동 대체/안내)
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lun-cloud-worker
+  cancel-in-progress: false
+
+jobs:
+  run-cloud-worker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run LUN Cloud Worker (2번 엔진)
+        env:
+          LUN_BRIDGE_URL: ${{ secrets.LUN_BRIDGE_URL }}
+          LUN_SECRET_TOKEN: ${{ secrets.LUN_SECRET_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          HOME_PC_GRACE_SECONDS: '120'
+        run: node 03_governance/cloud_worker.mjs
+
+      - name: Commit and push cloud outputs (if any)
+        run: |
+          if [ -n "$(git status --porcelain 02_projects/cloud_outputs)" ]; then
+            git config user.name "LUN Cloud Worker"
+            git config user.email "lun-bot@xlun.kr"
+            git add 02_projects/cloud_outputs
+            git commit -m "chore(cloud-worker): publish generated deliverables"
+            git push origin main
+          else
+            echo "No new cloud output files to commit."
+          fi

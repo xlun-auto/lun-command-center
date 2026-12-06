@@ -29,3 +29,7 @@ __pycache__/
 *.pyc
 .DS_Store
 Thumbs.db
+
+# LUN 1번 무인 감시기 런타임 로그/상태
+03_governance/dispatcher.log
+03_governance/dispatcher_seen.json
