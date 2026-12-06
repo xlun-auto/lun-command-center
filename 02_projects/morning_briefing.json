@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-06 23:20:02 KST",
+  "updated_at": "2026-12-06 23:23:50 KST",
   "date": "2026-12-06",
   "overall_health": "ALL_GREEN",
   "checks": [
@@ -7,24 +7,24 @@
       "name": "LUN 대시보드",
       "ok": true,
       "status": 200,
-      "ms": 300
+      "ms": 336
     },
     {
       "name": "스타터킷 랜딩",
       "ok": true,
       "status": 200,
-      "ms": 231
+      "ms": 305
     },
     {
       "name": "XLUN 소개카드",
       "ok": true,
       "status": 200,
-      "ms": 215
+      "ms": 134
     }
   ],
   "bridge": {
     "ok": true,
-    "ms": 1680,
+    "ms": 5009,
     "note": "LUN Bridge v1.1"
   },
   "youtube": {
