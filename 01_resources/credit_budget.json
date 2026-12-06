@@ -11,6 +11,15 @@
     "current_usage_percent": 12,
     "additional_paid_apis_allowed": false,
     "cloud_stack_monthly_cost_krw": 0,
+    "gemini_api_budget": {
+      "model": "gemini-flash-latest",
+      "tier": "Google AI Studio Free Tier (Billing 미연결 유지)",
+      "daily_safe_cap_calls": 100,
+      "warning_at_calls": 75,
+      "freeze_non_essential_at_calls": 90,
+      "estimated_monthly_cost_krw": 0,
+      "policy": "유료 결제 계정 연결 없이 무료 티어 일일 안전 상한(100회/일) 내에서만 호출하며 대시보드에서 실시간 감시한다."
+    },
     "exception_rules": [
       "투자 확대 결과가 그 즉시 몇 배의 수익으로 돌아온다고 확실시될 때만 증액 허용",
       "확정된 자동화 순수익의 10% 이내 사전 상한 고정 소액 검증 실험 허용",

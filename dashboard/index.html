@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>룬(LUN) 커맨드 센터 v1.9.1 — 승인 시트 연동 &amp; 메일 발송</title>
+  <title>룬(LUN) 커맨드 센터 v1.9.2 — API 비용 감시 &amp; 인라인 결재</title>
   <style>
     :root {
       --bg-void: #0B0D12;
@@ -718,7 +718,7 @@
       <div class="stage-top-left">
         <div class="stage-title-bar">
           <div class="stage-title-text"><span>룬(LUN)</span> 커맨드 센터</div>
-          <span class="stage-ver">v1.9.1</span>
+          <span class="stage-ver">v1.9.2</span>
         </div>
         <button id="btn-open-guide" class="pill-btn gold" type="button" data-tt-title="사용법 가이드" data-tt-body="30초 만에 릴레이 작동 방식을 확인합니다." data-tt-hint="클릭하여 열기">❓ 사용법</button>
         <div class="stage-tag"><span id="stage-dot" class="gold-dot"></span><span id="stage-mode-text">마스터룸 대기 중 · 지시를 기다리고 있습니다</span></div>
@@ -779,7 +779,7 @@
         <div class="util-metrics">
           <span>크레딧 <strong id="hero-credit">88%</strong></span>
           <span>여가 <strong id="st-leisure">14.0h</strong></span>
-          <span>추가비용 <strong>0원</strong></span>
+          <span id="api-usage-metric" data-tt-title="Gemini API 일일 사용량 (제4조)" data-tt-body="무료 티어 안전 상한 100회/일 기준 실시간 호출 횟수입니다. (75회 경고 · 90회 동결 · Billing 미연결 0원)" data-tt-hint="구글 시트 기준 자동 집계">API <strong id="api-daily-count">0/100</strong></span>
         </div>
         <div class="util-btns">
           <button id="approval-banner" class="qtool" type="button" data-tt-title="보류된 기획 관리함" data-tt-body="보류해 둔 기획안을 다시 보고 승인·재기획·삭제할 수 있습니다." data-tt-hint="클릭하여 보류함 열기"><span id="approval-banner-title">📦 보류함 0건</span></button>
@@ -1508,6 +1508,21 @@
         const res = await fetch(url, { cache: "no-store" });
         const data = await res.json();
         if (!data.ok || !Array.isArray(data.command_queue)) return;
+
+        const todayKst = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
+        const todayApiCalls = data.command_queue.filter(item =>
+          String(item.created_at || "").startsWith(todayKst) &&
+          ["DONE", "APPROVED"].includes(String(item.status).toUpperCase())
+        ).length;
+        const apiEl = document.getElementById("api-daily-count");
+        if (apiEl) {
+          apiEl.textContent = `${todayApiCalls}/100`;
+          if (todayApiCalls >= 90) {
+            apiEl.textContent = `${todayApiCalls}/100 동결`;
+          } else if (todayApiCalls >= 75) {
+            apiEl.textContent = `${todayApiCalls}/100 주의`;
+          }
+        }
 
         const doneItems = data.command_queue
           .filter(item => String(item.status).toUpperCase() === "DONE" && item.cloud_response)
