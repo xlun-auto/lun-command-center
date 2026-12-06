@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>룬(LUN) 커맨드 센터 v1.4 — XLUN 3D 오피스 HUD</title>
+  <title>룬(LUN) 커맨드 센터 v1.6 — 마스터 AI &amp; 실시간 업무 HUD</title>
   <style>
     :root {
       /* 90% Deep Monochrome + Architectural Slates (matched to 3D render background #13161B) */
@@ -366,150 +366,255 @@
       box-shadow: var(--gold-glow);
     }
 
-    /* 3. Right Side Zero-Scroll Single-Glance Inspector Panel */
+    /* 3. Right Side: LUN Master Character + Live Work Activity Feed (Zero-Scroll 100vh) */
     .inspector {
       height: 100vh;
       overflow: hidden;
       background: var(--bg-sidebar);
       border-left: 1px solid var(--border-slate);
-      padding: clamp(12px, 1.8vh, 22px) clamp(16px, 1.6vw, 24px);
+      padding: clamp(12px, 1.5vh, 18px) clamp(14px, 1.4vw, 20px);
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: clamp(8px, 1.2vh, 14px);
+      gap: clamp(8px, 1.1vh, 12px);
     }
 
-    .hero-top {
+    /* Master AI Character Card */
+    .master-card {
+      background: linear-gradient(145deg, rgba(27, 31, 42, 0.96), rgba(16, 19, 27, 0.98));
+      border: 1px solid var(--gold-border);
+      border-radius: 12px;
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45);
+      flex-shrink: 0;
+    }
+
+    .master-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .master-avatar-wrap {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      flex-shrink: 0;
+    }
+
+    .master-avatar {
+      width: 68px;
+      height: 68px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1.5px solid var(--gold);
+      box-shadow: var(--gold-glow);
+      display: block;
+    }
+
+    .master-online {
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--gold-bright);
+      border: 2px solid #141720;
+      box-shadow: 0 0 8px var(--gold-bright);
+    }
+
+    .master-info { flex: 1; min-width: 0; }
+    .master-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      margin-bottom: 4px;
     }
+    .master-name { font-size: 15px; font-weight: 800; color: var(--gold-bright); }
+    .master-role { font-size: 11.5px; color: var(--text-muted); }
 
-    .hero-metric {
-      font-size: clamp(22px, 2.6vh, 30px);
-      font-weight: 800;
-      letter-spacing: -0.02em;
+    .master-speech {
+      background: rgba(11, 13, 18, 0.82);
+      border: 1px solid var(--border-slate);
+      border-left: 2.5px solid var(--gold);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12.5px;
       color: var(--text-primary);
-      line-height: 1.12;
+      line-height: 1.45;
     }
 
-    .hero-metric span { color: var(--gold-bright); }
-    .hero-sub { font-size: 13px; color: var(--text-secondary); margin-top: 3px; }
-
-    /* 4-Column Stat Strip (Reference Style) */
-    .stat-strip {
+    /* Compact Vital Strip (Credits / Leisure / Approval / Quick Links) */
+    .vital-strip {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      border-top: 1px solid var(--border-soft);
-      border-bottom: 1px solid var(--border-soft);
-      padding: clamp(8px, 1.1vh, 13px) 0;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      flex-shrink: 0;
     }
 
-    .stat-col { padding: 0 8px; border-right: 1px solid var(--border-soft); }
-    .stat-col:first-child { padding-left: 0; }
-    .stat-col:last-child { border-right: none; padding-right: 0; }
-    .stat-num { font-size: clamp(16px, 2vh, 20px); font-weight: 800; color: var(--text-primary); line-height: 1.18; }
-    .stat-num.gold { color: var(--gold-bright); }
-    .stat-lbl { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+    .vital-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-slate);
+      border-radius: 8px;
+      padding: 7px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .vital-lbl { font-size: 11px; color: var(--text-muted); }
+    .vital-val { font-size: 15px; font-weight: 800; color: var(--text-primary); }
+    .vital-val.gold { color: var(--gold-bright); }
 
-    /* 2x2 Quick Info / Cloud Chips */
-    .chip-grid {
+    .quick-tools {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 7px;
+      grid-template-columns: 1.35fr 1fr 1fr 1fr;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
-    .info-chip {
+    .qtool {
       background: var(--bg-card);
       border: 1px solid var(--border-slate);
       border-radius: 7px;
-      padding: 8px 10px;
-      font-size: 12.5px;
-      font-weight: 600;
+      padding: 6px 8px;
+      font-size: 11.5px;
+      font-weight: 700;
       color: var(--text-secondary);
+      text-decoration: none;
       display: flex;
       align-items: center;
-      gap: 6px;
-      text-decoration: none;
+      justify-content: center;
+      gap: 4px;
       cursor: pointer;
       transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .qtool:hover { border-color: var(--gold); color: var(--gold-bright); }
+    .qtool.gold-alert {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+      color: var(--gold-bright);
+      box-shadow: var(--gold-glow);
     }
 
-    .info-chip:hover { border-color: var(--gold); color: var(--gold-bright); background: var(--bg-card-hover); }
-
-    /* Compact Next Step Coach Banner */
-    .coach-bar {
-      background: linear-gradient(90deg, rgba(212, 175, 55, 0.16), rgba(27, 31, 42, 0.94));
-      border: 1px solid var(--gold-border);
-      border-radius: 8px;
-      padding: 9px 11px;
+    /* Live Work Activity Feed (Shows EXACTLY who is working on what) */
+    .work-feed-wrap {
+      flex: 1;
+      min-height: 0;
       display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      font-size: 12.5px;
-      color: var(--text-primary);
-      line-height: 1.4;
+      flex-direction: column;
     }
 
-    .coach-badge {
-      background: var(--gold);
-      color: #090A0D;
-      font-size: 10.5px;
-      font-weight: 800;
-      padding: 2px 6px;
-      border-radius: 4px;
-      flex-shrink: 0;
-      margin-top: 1px;
+    .work-feed {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
     }
+
+    .work-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-slate);
+      border-left: 3px solid var(--gold);
+      border-radius: 8px;
+      padding: 8px 11px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .work-card:hover { border-color: var(--gold-bright); background: var(--bg-card-hover); }
+
+    .work-card.idle {
+      border-left-color: #454E62;
+      background: rgba(20, 23, 32, 0.72);
+      opacity: 0.85;
+    }
+
+    .work-card.blocked {
+      border-left-color: var(--gold-bright);
+      background: repeating-linear-gradient(-45deg, rgba(245, 184, 65, 0.12), rgba(245, 184, 65, 0.12) 6px, rgba(27, 31, 42, 0.94) 6px, rgba(27, 31, 42, 0.94) 12px);
+    }
+
+    .wc-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .wc-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .wc-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold-bright);
+      box-shadow: 0 0 8px var(--gold-bright);
+    }
+
+    .work-card.idle .wc-dot { background: #6E7685; box-shadow: none; }
+
+    .wc-status {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gold-bright);
+    }
+
+    .work-card.idle .wc-status { color: var(--text-muted); }
+
+    .wc-task {
+      font-size: 12px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .wc-bar-track {
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .wc-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold), var(--gold-bright));
+      border-radius: 99px;
+      transition: width 0.4s ease;
+    }
+
+    .work-card.idle .wc-bar-fill { background: #454E62; }
 
     .sec-label {
       font-size: 11.5px;
       font-weight: 700;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
       color: var(--text-muted);
       margin-bottom: 6px;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
-
     .sec-label span:last-child { color: var(--gold); font-weight: 600; }
-
-    /* Briefing & Command Card */
-    .console-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-slate);
-      border-radius: 10px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .brief-clickable {
-      background: rgba(12, 14, 19, 0.76);
-      border: 1px solid var(--border-slate);
-      border-left: 3px solid var(--gold);
-      border-radius: 8px;
-      padding: 10px 12px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .brief-clickable:hover { border-color: var(--gold); background: rgba(212, 175, 55, 0.08); }
-
-    .brief-kicker {
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--gold-bright);
-      margin-bottom: 3px;
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .brief-title { font-size: 14.5px; font-weight: 700; color: var(--text-primary); margin-bottom: 3px; }
-    .brief-desc { font-size: 12.5px; color: var(--text-secondary); line-height: 1.45; }
 
     .cmd-row { display: flex; gap: 6px; }
 
@@ -519,8 +624,8 @@
       color: var(--text-primary);
       border: 1px solid var(--border-slate);
       border-radius: 7px;
-      padding: 9px 11px;
-      font-size: 13.5px;
+      padding: 8px 11px;
+      font-size: 13px;
       font-family: var(--sans);
       outline: none;
     }
@@ -529,8 +634,8 @@
 
     .btn {
       border-radius: 7px;
-      padding: 9px 12px;
-      font-size: 13.5px;
+      padding: 8px 11px;
+      font-size: 13px;
       font-weight: 700;
       font-family: var(--sans);
       cursor: pointer;
@@ -540,7 +645,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       transition: all 0.15s ease;
       white-space: nowrap;
     }
@@ -556,45 +661,6 @@
 
     .btn-gold:hover { filter: brightness(1.08); color: #090A0D; }
 
-    .approval-banner {
-      background: linear-gradient(90deg, rgba(245, 184, 65, 0.2), rgba(27, 31, 42, 0.94));
-      border: 1px solid var(--gold);
-      border-radius: 9px;
-      padding: 10px 13px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      box-shadow: var(--gold-glow);
-    }
-
-    .approval-banner:hover {
-      background: linear-gradient(90deg, rgba(245, 184, 65, 0.3), rgba(35, 40, 54, 0.96));
-    }
-
-    .approval-banner.empty {
-      background: var(--bg-card);
-      border-color: var(--border-slate);
-      box-shadow: none;
-    }
-
-    .approval-banner-text {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .approval-banner-title {
-      font-size: 13.5px;
-      font-weight: 800;
-      color: var(--gold-bright);
-    }
-
-    .approval-banner.empty .approval-banner-title { color: var(--text-secondary); }
-    .approval-banner-sub { font-size: 12px; color: var(--text-secondary); }
-
     .approval-actions-3 {
       display: grid;
       grid-template-columns: 1.2fr 1fr 1fr;
@@ -602,47 +668,11 @@
       margin-top: 4px;
     }
 
-    .action-sub {
-      font-size: 12px;
-      color: var(--text-muted);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 6px;
-    }
-
-    /* Compact 5-Zone Quick Pill Grid (Zero-Scroll Bottom Directory) */
-    .dept-pills {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
-
-    .dept-pill {
-      background: var(--bg-card);
-      border: 1px solid var(--border-slate);
-      border-radius: 7px;
-      padding: 7px 8px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-secondary);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .dept-pill:hover { border-color: var(--gold); color: var(--text-primary); }
-    .dept-pill.active { border-color: var(--gold-border); color: var(--text-primary); }
-    .dept-pill span.st { font-size: 10.5px; color: var(--text-muted); }
-    .dept-pill.active span.st { color: var(--gold-bright); }
-
     .badge {
       font-family: var(--mono);
       font-size: 11px;
       font-weight: 700;
-      padding: 3px 8px;
+      padding: 2px 7px;
       border-radius: 5px;
       border: 1px solid var(--gold-border);
       background: var(--gold-soft);
@@ -949,81 +979,57 @@
       </div>
     </section>
 
-    <!-- 3. Right Side Zero-Scroll Single-Glance Inspector Panel -->
+    <!-- 3. Right Side: LUN Master Character + Live Work Activity Feed -->
     <aside class="inspector">
-      <!-- Block 1: Hero Metric -->
-      <div>
-        <div class="hero-top">
-          <div class="hero-metric">잔여 크레딧 <span id="hero-credit">88%</span></div>
-          <span class="badge" id="hero-tier-badge">Tier 2</span>
+      <!-- Block 1: Master Character 'LUN' Briefing & Direct Command -->
+      <div class="master-card">
+        <div class="master-top">
+          <div class="master-avatar-wrap" data-tt-title="마스터 AI: 룬 (LUN)" data-tt-body="문대표님께 실시간 업무를 보고하고 지시를 받아 4개 부서를 총괄 지휘합니다." data-tt-hint="음성 또는 텍스트로 바로 지시하세요">
+            <img class="master-avatar" src="./assets/lun_master_v16.jpg" alt="룬(LUN) 마스터 AI 캐릭터" />
+            <span class="master-online"></span>
+          </div>
+          <div class="master-info">
+            <div class="master-head">
+              <div>
+                <div class="master-name">룬 (LUN) · 총괄 마스터</div>
+                <div class="master-role">문대표님(XLUN) 전담 AI 비서</div>
+              </div>
+              <span class="badge" id="hero-tier-badge">Tier 2</span>
+            </div>
+            <div class="master-speech" id="lun-speech">
+              문대표님, 현재 4개 구역이 활발히 일하고 있습니다. 아래에서 실시간 작업 내용을 보시거나 바로 지시해 주세요.
+            </div>
+          </div>
         </div>
-        <div class="hero-sub">문대표님(XLUN) · 커맨드 센터 v1.4 · 미션 #01 보류(HOLD)</div>
+
+        <div class="cmd-row">
+          <input id="cmd-input" type="text" placeholder="룬에게 바로 지시하기 (예: '오늘 업무 보고해줘' 또는 '웹 배포 승인')" />
+          <button id="btn-voice" class="btn" type="button" data-tt-title="음성으로 지시하기" data-tt-body="브라우저 무료 음성 인식으로 말만 하면 룬에게 바로 전달됩니다." data-tt-hint="Chrome / Edge 권장">🎙️</button>
+          <button id="btn-send" class="btn btn-gold" type="button">지시</button>
+        </div>
       </div>
 
-      <!-- Block 2: 4-Column Stat Strip -->
-      <div class="stat-strip">
-        <div class="stat-col"><div class="stat-num gold" id="st-leisure">14.0h</div><div class="stat-lbl">주간 여가목표</div></div>
-        <div class="stat-col"><div class="stat-num" id="st-active">4곳</div><div class="stat-lbl">가동 부서</div></div>
-        <div class="stat-col"><div class="stat-num gold">0원</div><div class="stat-lbl">추가 API비용</div></div>
-        <div class="stat-col"><div class="stat-num" id="st-rev">보류</div><div class="stat-lbl">미션 #01</div></div>
+      <!-- Block 2: Compact Vitals + Cloud / Approval Bar -->
+      <div class="vital-strip">
+        <div class="vital-box" data-tt-title="잔여 크레딧 (제4조)" data-tt-body="현재 구독 한도(100%) 내 안전하게 운영 중이며 추가 유료 API 비용은 0원입니다." data-tt-hint="75% 경고 · 90% 동결"><span class="vital-lbl">잔여 크레딧</span><span class="vital-val gold" id="hero-credit">88%</span></div>
+        <div class="vital-box" data-tt-title="주간 목표 여가 (제2조)" data-tt-body="평일 19:30~21:00(운동), 22:00~07:00(수면), 주말에는 선제 알림을 차단합니다." data-tt-hint="절대 여가 보호 ON"><span class="vital-lbl">절대 여가 목표</span><span class="vital-val gold" id="st-leisure">14.0h</span></div>
+        <div class="vital-box" data-tt-title="추가 API 지출" data-tt-body="Google Drive + GitHub Pages + Sheets 무료 스택으로 월 추가 지출 0원입니다." data-tt-hint="제11조 0원 스택"><span class="vital-lbl">추가 비용</span><span class="vital-val">0원</span></div>
       </div>
 
-      <!-- Block 3: 2x2 Friendly Quick Info / Cloud Chips -->
-      <div class="chip-grid">
-        <div class="info-chip" data-tt-title="절대 여가 보호 (제2조)" data-tt-body="평일 19:30~21:00(운동), 22:00~07:00(수면), 주말에는 긴급 외 알림을 차단합니다." data-tt-hint="여가시간 재투입 금지">🛡️ 절대 여가 ON</div>
-        <div class="info-chip" id="chip-pin" data-tt-title="외부 접속 PIN 잠금" data-tt-body="외부 웹 접속 시 무단 명령을 막는 보안 잠금입니다." data-tt-hint="클릭하여 즉시 잠금">🔒 PIN <span id="chip-pin-st" style="color:var(--gold-bright);margin-left:auto;">해제</span></div>
-        <a id="chip-drive" class="info-chip" href="#" target="_blank" rel="noopener" data-tt-title="구글 드라이브 폴더" data-tt-body="3D 소스·영상 등 대용량 파일이 저장되는 전용 클라우드입니다." data-tt-hint="미등록 시 설정 창 열림">📁 드라이브 ↗</a>
-        <a id="chip-sheet" class="info-chip" href="#" target="_blank" rel="noopener" data-tt-title="구글 시트 중앙 DB" data-tt-body="원격 명령 큐와 시스템 상태가 기록되는 무료 DB입니다." data-tt-hint="미등록 시 설정 창 열림">📊 구글 시트 ↗</a>
+      <div class="quick-tools">
+        <button id="approval-banner" class="qtool gold-alert" type="button" data-tt-title="결재 요청 팝업 열기" data-tt-body="승인이 필요한 안건을 팝업창에서 승인·재기획·보류 처리합니다." data-tt-hint="클릭하여 결재창 열기"><span id="approval-banner-title">🏛️ 결재 1건 ↗</span></button>
+        <a id="chip-drive" class="qtool" href="#" target="_blank" rel="noopener" data-tt-title="구글 드라이브 폴더" data-tt-body="3D 소스·영상 대용량 파일 전용 폴더입니다." data-tt-hint="미등록 시 설정 열림">📁 Drive</a>
+        <a id="chip-sheet" class="qtool" href="#" target="_blank" rel="noopener" data-tt-title="구글 시트 DB" data-tt-body="원격 명령 큐와 시스템 상태 DB입니다." data-tt-hint="미등록 시 설정 열림">📊 Sheet</a>
+        <button id="chip-pin" class="qtool" type="button" data-tt-title="보안 PIN 잠금" data-tt-body="외부 접속 시 무단 명령을 막는 잠금입니다." data-tt-hint="클릭하여 즉시 잠금">🔒 <span id="chip-pin-st">해제</span></button>
       </div>
 
-      <!-- Block 4: Next Step Coach Banner -->
-      <div class="coach-bar">
-        <span class="coach-badge">안내</span>
-        <span id="coach-text">좌측 3D 오피스 방에 마우스를 올리면 점선 안내선이 뜹니다. 클릭 시 상세 보고, 아래 창에 말로 지시해 보세요.</span>
-      </div>
-
-      <!-- Block 5: Briefing & Voice/Text Command Card -->
-      <div>
+      <!-- Block 3: Live Work Activity Feed (Shows WHO is doing WHAT right now) -->
+      <div class="work-feed-wrap">
         <div class="sec-label">
-          <span>[ 작전 브리핑 및 음성 · 텍스트 지시 ]</span>
+          <span>[ 실시간 부서별 작업 현황 — 클릭 시 상세 보고 ]</span>
           <span id="bridge-badge">시뮬레이션</span>
         </div>
-        <div class="console-card">
-          <div id="brief-card" class="brief-clickable" data-tt-title="현재 작전 브리핑" data-tt-body="클릭하면 현재 포커스된 구역의 상세 보고 팝업이 열립니다." data-tt-hint="클릭하여 상세 보기">
-            <div class="brief-kicker"><span id="brief-kicker">정상 Tier 2 가동</span><span>상세 보기 ↗</span></div>
-            <div class="brief-title" id="brief-title">4부서 + 소환 참모석 협업 · 미션 #01 보류</div>
-            <div class="brief-desc" id="brief-desc">02 프로젝트 부서는 휴게 라운지(0원) 대기 중이며, 모든 외부 액션은 승인 게이트에서 잠겨 있습니다.</div>
-          </div>
-          <div class="cmd-row">
-            <input id="cmd-input" type="text" placeholder="원하는 일을 입력하거나 🎙️ 음성으로 지시..." />
-            <button id="btn-voice" class="btn" type="button" data-tt-title="음성으로 일 시키기" data-tt-body="브라우저 무료 음성 인식으로 말만 하면 자동 입력됩니다." data-tt-hint="Chrome / Edge 권장">🎙️</button>
-            <button id="btn-send" class="btn btn-gold" type="button">지시</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Block 6: Pending Approval Trigger (Opens Popup Modal instead of static buttons) -->
-      <div>
-        <div id="approval-banner" class="approval-banner" data-tt-title="결재 요청 팝업 열기" data-tt-body="결재·승인이 필요한 안건이 있을 때 팝업창에서 승인·재기획·보류를 결정할 수 있습니다." data-tt-hint="클릭하여 결재 요청창 열기">
-          <div class="approval-banner-text">
-            <div class="approval-banner-title" id="approval-banner-title">🏛️ 대기 중인 결재 안건 1건</div>
-            <div class="approval-banner-sub" id="approval-banner-sub">클릭하면 결재 요청 팝업(승인·재기획·보류)이 열립니다</div>
-          </div>
-          <span class="badge" id="approval-banner-badge">결재 열기 ↗</span>
-        </div>
-        <div class="action-sub">
-          <span>⏱️ 평일 19:30~21:00 · 22:00~07:00 여가 보호</span>
-          <span id="sync-status">로컬 스냅샷</span>
-        </div>
-      </div>
-
-      <!-- Block 7: Compact Zero-Scroll Zone Directory Pills -->
-      <div>
-        <div class="sec-label">
-          <span>[ 구역별 상세 보고 — 클릭 시 팝업 ]</span>
-          <span>7개 구역</span>
-        </div>
-        <div class="dept-pills" id="dept-pills"></div>
+        <div class="work-feed" id="work-feed"></div>
       </div>
     </aside>
   </div>
@@ -1084,20 +1090,16 @@
         stageLabel: "정상 Tier 2 · 미션 #01 보류",
         tierBadge: "Tier 2",
         credit: "88%",
-        revText: "보류",
-        briefKicker: "정상 Tier 2 가동",
-        briefTitle: "4부서 + 소환 참모석 협업 · 미션 #01 보류",
-        briefDesc: "02 프로젝트 부서는 휴게 라운지(0원) 대기 중이며, 모든 외부 액션은 승인 게이트에서 잠겨 있습니다.",
-        coach: "좌측 3D 오피스 방에 마우스를 올리면 점선 안내선이 뜹니다. 클릭 시 상세 보고, 아래 창에 말로 지시해 보세요.",
+        lunSpeech: "문대표님, 현재 4개 구역이 활발히 일하고 있으며 02 프로젝트는 보류 지시에 따라 휴게 라운지(0원)에서 대기 중입니다. 아래 카드에서 실시간 업무를 확인하거나 바로 지시해 주세요.",
         activeConduits: ["res-gov", "gov-qa", "adv-qa", "qa-gate"],
         states: {
-          res:    { st: "ACTIVE", label: "가동", task: "크레딧 88% 잔여 감시" },
-          prj:    { st: "IDLE",   label: "휴식", task: "미션 #01 보류 (0원)" },
-          gov:    { st: "ACTIVE", label: "가동", task: "헌법 11조 보안 통제" },
-          qa:     { st: "ACTIVE", label: "가동", task: "v1.4 3D HUD 검수" },
-          adv:    { st: "ACTIVE", label: "가동", task: "UI/UX 아트 디렉터 지휘" },
-          lounge: { st: "IDLE",   label: "0원",  task: "비필수 부서 1곳 휴식" },
-          gate:   { st: "ACTIVE", label: "대기", task: "문대표님 최종 승인 대기" }
+          res:    { st: "ACTIVE", label: "감시 중", pct: 88, task: "무료 클라우드 3종 및 크레딧 상한(100%) 실시간 감시" },
+          prj:    { st: "IDLE",   label: "휴식 · 0원", pct: 0, task: "미션 #01 보류(HOLD) · 휴게 라운지 대기" },
+          gov:    { st: "ACTIVE", label: "통제 중", pct: 100, task: "외부 PIN·토큰 보안 및 XLUN/직장 공사 구분 점검" },
+          qa:     { st: "ACTIVE", label: "검수 중", pct: 94, task: "v1.6 마스터 AI UI 및 무스크롤 정합성 합동 검수" },
+          adv:    { st: "ACTIVE", label: "지휘 중", pct: 92, task: "UI/UX 아트 디렉터: 실시간 작업 피드 시각화 최적화" },
+          lounge: { st: "IDLE",   label: "0원", pct: 0, task: "비필수 부서 1곳 휴식 중" },
+          gate:   { st: "ACTIVE", label: "결재 대기", pct: 100, task: "문대표님 최종 결재 대기 (팝업)" }
         }
       },
       tier1: {
@@ -1105,20 +1107,16 @@
         stageLabel: "경량 Tier 1 절약 · 3개 부서 휴식(0원)",
         tierBadge: "Tier 1",
         credit: "96%",
-        revText: "절약",
-        briefKicker: "경량 Tier 1 패스 (제6조)",
-        briefTitle: "단독 즉시 처리 · 3개 부서 휴게 라운지(0원)",
-        briefDesc: "단순·반복 작업 시 멀티에이전트를 끄고 참모석과 자원 감시만 최소 가동해 크레딧을 절약합니다.",
-        coach: "경량 Tier 1 모드입니다. 3개 부서가 휴게 라운지에서 크레딧 0원으로 대기하는 상태를 확인해 보세요.",
+        lunSpeech: "경량 Tier 1 절약 모드로 전환했습니다. 불필요한 3개 부서를 휴게 라운지(0원)로 보내고 최소 인원만 가동 중입니다.",
         activeConduits: ["res-gov"],
         states: {
-          res:    { st: "ACTIVE", label: "가동", task: "최소 쿼터 감시 (96%)" },
-          prj:    { st: "IDLE",   label: "휴식", task: "휴게 라운지 대기 (0원)" },
-          gov:    { st: "IDLE",   label: "휴식", task: "휴게 라운지 대기 (0원)" },
-          qa:     { st: "IDLE",   label: "휴식", task: "휴게 라운지 대기 (0원)" },
-          adv:    { st: "ACTIVE", label: "가동", task: "1인 단독 즉시 처리" },
-          lounge: { st: "IDLE",   label: "0원",  task: "비필수 부서 3곳 휴식" },
-          gate:   { st: "IDLE",   label: "통과", task: "경량 체크 통과" }
+          res:    { st: "ACTIVE", label: "최소 감시", pct: 96, task: "초저비용 경량 쿼터 감시 (잔여 96%)" },
+          prj:    { st: "IDLE",   label: "휴식 · 0원", pct: 0, task: "휴게 라운지 대기 (크레딧 소모 0)" },
+          gov:    { st: "IDLE",   label: "휴식 · 0원", pct: 0, task: "휴게 라운지 대기 (크레딧 소모 0)" },
+          qa:     { st: "IDLE",   label: "휴식 · 0원", pct: 0, task: "휴게 라운지 대기 (크레딧 소모 0)" },
+          adv:    { st: "ACTIVE", label: "단독 처리", pct: 75, task: "1인 전문가 관점으로 단순 과업 즉시 실행 중" },
+          lounge: { st: "IDLE",   label: "0원", pct: 0, task: "비필수 부서 3곳 휴식 중" },
+          gate:   { st: "IDLE",   label: "통과", pct: 0, task: "경량 패스 자체 체크 통과" }
         }
       },
       blocked: {
@@ -1126,20 +1124,16 @@
         stageLabel: "⚠️ 헌법 위배 감지 · 승인 게이트 봉쇄",
         tierBadge: "차단됨",
         credit: "88%",
-        revText: "차단",
-        briefKicker: "헌법 위반 차단 (제4조 · 제9조)",
-        briefTitle: "미승인 유료 API / 외부 게시 시도 즉시 봉쇄",
-        briefDesc: "03 AI통제와 04 QA가 위반 시도를 감지해 승인 게이트를 봉쇄하고 문대표님께 역피드백을 올렸습니다.",
-        coach: "안전장치가 작동해 [출정 승인]이 잠겼습니다. [재기획 · 보류] 버튼으로 안전하게 초기화해 보세요.",
+        lunSpeech: "문대표님, 긴급 보고입니다! 미승인 유료 API 및 외부 게시 시도가 감지되어 03 통제·04 검수가 즉시 차단했습니다. 상단 [결재 1건]을 눌러 재기획 또는 보류해 주세요.",
         activeConduits: ["res-gov", "gov-qa"],
         states: {
-          res:    { st: "ACTIVE",  label: "경고", task: "미승인 과금 시도 감지" },
-          prj:    { st: "IDLE",    label: "중단", task: "실행 강제 중단 (0원)" },
-          gov:    { st: "BLOCKED", label: "차단", task: "제4조·제9조 위반 차단!" },
-          qa:     { st: "BLOCKED", label: "반려", task: "산출물 반려 (REJECT)" },
-          adv:    { st: "ACTIVE",  label: "보고", task: "역피드백 대안 작성" },
-          lounge: { st: "IDLE",    label: "0원",  task: "중단 부서 대기 중" },
-          gate:   { st: "BLOCKED", label: "봉쇄", task: "외부 액션 전면 봉쇄" }
+          res:    { st: "ACTIVE",  label: "경고 감지", pct: 100, task: "크레딧 상한 초과 유료 API 시도 포착" },
+          prj:    { st: "IDLE",    label: "강제 중단", pct: 0, task: "작업 즉시 중단 · 휴게 라운지 대기 (0원)" },
+          gov:    { st: "BLOCKED", label: "위반 차단", pct: 100, task: "제4조·제9조 위반 감지 — 외부 액션 전면 차단!" },
+          qa:     { st: "BLOCKED", label: "반려됨", pct: 100, task: "기준 미달 산출물 반려(REJECT) 및 역피드백 생성" },
+          adv:    { st: "ACTIVE",  label: "대안 보고", pct: 80, task: "무료 로컬 대안 및 수정 기획안 작성 중" },
+          lounge: { st: "IDLE",    label: "0원", pct: 0, task: "중단된 부서 대기 중" },
+          gate:   { st: "BLOCKED", label: "봉쇄됨", pct: 100, task: "외부 액션 전면 봉쇄 — 결재창에서 재기획 필요" }
         }
       }
     };
@@ -1217,30 +1211,26 @@
       `;
     }
 
+    function setLunSpeech(msg) {
+      document.getElementById("lun-speech").textContent = msg;
+    }
+
     function updateApprovalBanner() {
       const banner = document.getElementById("approval-banner");
       const titleEl = document.getElementById("approval-banner-title");
-      const subEl = document.getElementById("approval-banner-sub");
-      const badgeEl = document.getElementById("approval-banner-badge");
       const cntGate = document.getElementById("cnt-gate");
 
       if (currentMode.id === "blocked") {
-        banner.classList.remove("empty");
-        titleEl.textContent = "🛡️ 헌법 위배 차단 안건 1건 확인 필요";
-        subEl.textContent = "클릭하여 결재창에서 차단 사유 확인 및 재기획·보류 처리";
-        badgeEl.textContent = "차단 확인 ↗";
+        banner.classList.add("gold-alert");
+        titleEl.textContent = "🛡️ 차단 1건 ↗";
         cntGate.textContent = "1";
       } else if (pendingApproval.active) {
-        banner.classList.remove("empty");
-        titleEl.textContent = `🏛️ 대기 중인 결재 안건 1건`;
-        subEl.textContent = pendingApproval.title;
-        badgeEl.textContent = "결재 열기 ↗";
+        banner.classList.add("gold-alert");
+        titleEl.textContent = "🏛️ 결재 1건 ↗";
         cntGate.textContent = "1";
       } else {
-        banner.classList.add("empty");
-        titleEl.textContent = "🏛️ 대기 중인 결재 안건 없음";
-        subEl.textContent = "외부 게시·결제 등 승인이 필요한 작업 발생 시 팝업이 열립니다";
-        badgeEl.textContent = "이력 보기";
+        banner.classList.remove("gold-alert");
+        titleEl.textContent = "🏛️ 결재 0건";
         cntGate.textContent = "0";
       }
     }
@@ -1310,11 +1300,7 @@
       document.getElementById("stage-mode-text").textContent = mode.stageLabel;
       document.getElementById("hero-credit").textContent = mode.credit;
       document.getElementById("hero-tier-badge").textContent = mode.tierBadge;
-      document.getElementById("st-rev").textContent = mode.revText;
-      document.getElementById("brief-kicker").textContent = mode.briefKicker;
-      document.getElementById("brief-title").textContent = mode.briefTitle;
-      document.getElementById("brief-desc").textContent = mode.briefDesc;
-      document.getElementById("coach-text").textContent = mode.coach;
+      setLunSpeech(mode.lunSpeech);
 
       ["tier2", "tier1", "blocked"].forEach(k => {
         document.getElementById(k === "blocked" ? "sim-block" : `sim-${k}`).classList.toggle("active", mode.id === k);
@@ -1335,55 +1321,68 @@
         n.querySelector(".bp-st").textContent = st.label;
       });
 
-      // Interactive Room Markers on the 3D Render
+      // Interactive Room Markers + Right Live Work Activity Feed
       const markersLayer = document.getElementById("markers-layer");
-      const deptPills = document.getElementById("dept-pills");
+      const workFeed = document.getElementById("work-feed");
       let mSvg = "";
-      let pillsHtml = "";
+      let feedHtml = "";
       let activeCnt = 0, idleCnt = 0;
+
+      const feedOrder = ["adv", "res", "gov", "qa", "prj"];
 
       Object.keys(ZONES).forEach(zid => {
         const z = ZONES[zid];
         const st = mode.states[zid];
         const isIdle = st.st === "IDLE";
         const isBlocked = st.st === "BLOCKED";
-        if (["res", "prj", "gov", "qa", "adv"].includes(zid)) {
+        if (feedOrder.includes(zid)) {
           if (isIdle) idleCnt++; else activeCnt++;
         }
 
         const ringCls = isBlocked ? "alert-blink" : (isIdle ? "" : "ring-pulse");
         const col = isIdle ? "#7F8796" : "#F5B841";
+        const tagText = `${z.short} · ${st.label}`;
+        const tagW = Math.max(76, tagText.length * 7.5 + 14);
 
         mSvg += `
           <g class="hotspot" data-zone="${zid}" transform="translate(${z.x}, ${z.y})">
             <circle r="38" fill="transparent" />
-            ${!isIdle ? `<circle r="19" fill="rgba(245,184,65,0.16)" stroke="${col}" stroke-width="1.3" class="${ringCls}" />` : `<circle r="13" fill="rgba(18,20,26,0.55)" stroke="#6E7685" stroke-width="1.2" stroke-dasharray="3 2" />`}
+            ${!isIdle ? `<circle r="24" fill="rgba(245,184,65,0.12)" stroke="${col}" stroke-width="1" opacity="0.6" class="${ringCls}" /><circle r="15" fill="rgba(245,184,65,0.22)" stroke="${col}" stroke-width="1.4" class="${ringCls}" />` : `<circle r="13" fill="rgba(18,20,26,0.55)" stroke="#6E7685" stroke-width="1.2" stroke-dasharray="3 2" />`}
             <circle r="6" fill="${col}" ${!isIdle ? 'filter="url(#goldGlow)"' : ''} />
-            <rect x="-34" y="13" width="68" height="18" rx="4" fill="rgba(12,14,19,0.86)" stroke="${isIdle ? '#3B4354' : '#D4AF37'}" stroke-width="0.9" />
-            <text x="0" y="25.5" text-anchor="middle" fill="${isIdle ? '#B8BDC8' : '#F2EFE9'}" font-size="10" font-weight="700">${escapeHtml(z.short)}</text>
+            <rect x="${-tagW / 2}" y="14" width="${tagW}" height="19" rx="4" fill="rgba(12,14,19,0.88)" stroke="${isIdle ? '#3B4354' : '#D4AF37'}" stroke-width="0.95" />
+            <text x="0" y="27" text-anchor="middle" fill="${isIdle ? '#B8BDC8' : '#F2EFE9'}" font-size="10" font-weight="700">${escapeHtml(tagText)}</text>
           </g>
         `;
+      });
 
-        if (zid !== "lounge") {
-          pillsHtml += `
-            <div class="dept-pill ${!isIdle ? 'active' : ''}" data-zone="${zid}">
-              <span>${escapeHtml(z.short)}</span>
-              <span class="st">${escapeHtml(st.label)}</span>
+      feedOrder.forEach(zid => {
+        const z = ZONES[zid];
+        const st = mode.states[zid];
+        const isIdle = st.st === "IDLE";
+        const isBlocked = st.st === "BLOCKED";
+        const cls = isBlocked ? "blocked" : (isIdle ? "idle" : "");
+        const pct = Number(st.pct ?? 0);
+        feedHtml += `
+          <div class="work-card ${cls}" data-zone="${zid}">
+            <div class="wc-top">
+              <span class="wc-name"><span class="wc-dot"></span>${escapeHtml(z.name)}</span>
+              <span class="wc-status">${escapeHtml(st.label)}${!isIdle ? ` · ${pct}%` : ""}</span>
             </div>
-          `;
-        }
+            <div class="wc-task">${escapeHtml(st.task)}</div>
+            <div class="wc-bar-track"><div class="wc-bar-fill" style="width:${isIdle ? 8 : pct}%;"></div></div>
+          </div>
+        `;
       });
 
       document.getElementById("cnt-active").textContent = String(activeCnt);
       document.getElementById("cnt-idle").textContent = String(idleCnt);
-      document.getElementById("st-active").textContent = `${activeCnt}곳`;
       updateApprovalBanner();
 
       markersLayer.innerHTML = mSvg;
-      deptPills.innerHTML = pillsHtml;
+      workFeed.innerHTML = feedHtml;
 
       bindZoneEvents(markersLayer);
-      bindZoneEvents(deptPills);
+      bindZoneEvents(workFeed);
       renderFocusCallout(focusedZoneId);
       rebuildPackets(mode.activeConduits);
     }
@@ -1434,7 +1433,7 @@
           const data = await res.json();
           if (data.ok) {
             showToast(`✅ 원격 전송 완료 (${data.command_id})`);
-            document.getElementById("coach-text").textContent = `"${text}" 지시가 구글 시트 명령 큐에 정상 접수되었습니다.`;
+            setLunSpeech(`문대표님, "${text}" 지시를 구글 시트 명령 큐(${data.command_id})에 정상 접수했습니다.`);
             inp.value = "";
             return;
           }
@@ -1443,13 +1442,9 @@
         } catch { showToast("⚠️ 원격 브릿지 미응답 — 로컬 시뮬레이션으로 접수합니다."); }
       }
 
-      document.getElementById("brief-kicker").textContent = isLocal ? "LOCAL PC 대기열" : "CLOUD 즉시 접수";
-      document.getElementById("brief-title").textContent = text;
-      document.getElementById("brief-desc").textContent = isLocal ? "집 PC 가동 시 자동 수신될 로컬 대기열에 등록되었습니다." : "경량 클라우드 작업으로 접수되었습니다.";
-
       const needsApproval = ["승인", "결재", "게시", "배포", "발송", "이메일", "결제", "출정", "삭제"].some(k => text.includes(k));
       if (needsApproval) {
-        document.getElementById("coach-text").textContent = `"${text}" — 외부 액션이 감지되어 결재 요청 팝업을 띄웠습니다.`;
+        setLunSpeech(`문대표님, "${text}" 지시에 외부 액션이 포함되어 결재 요청 팝업을 띄웠습니다. 확인 후 결정해 주세요.`);
         openApprovalModal({
           title: text,
           tier: isLocal ? "Tier 2 · LOCAL PC + 외부 액션" : "Tier 2 · CLOUD + 외부 액션",
@@ -1458,7 +1453,7 @@
           qa: "제9조 비가역 액션 게이트 감지 — 문대표님 최종 결재 대기"
         });
       } else {
-        document.getElementById("coach-text").textContent = `"${text}" 접수 완료. 결재가 필요한 경우 승인 게이트 또는 결재 배너를 눌러 팝업을 여세요.`;
+        setLunSpeech(`문대표님, "${text}" 지시를 접수했습니다. ${isLocal ? "집 PC 로컬 대기열에 배정해 두었습니다." : "소환 참모석과 관련 부서에 즉시 배정했습니다."}`);
         showToast(`🚀 지시 접수: "${text}"`);
       }
       inp.value = "";
@@ -1494,9 +1489,9 @@
       document.getElementById("approval-overlay").classList.remove("open");
       updateApprovalBanner();
       renderFocusCallout("gate");
-      document.getElementById("coach-text").textContent = memo
-        ? `출정 승인 완료 (메모: "${memo}") — UI 집중 모드이므로 실제 외부 게시는 실행되지 않습니다.`
-        : "문대표님 출정 승인(APPROVE)이 기록되었습니다! 대기 중인 결재 안건이 정리되었습니다.";
+      setLunSpeech(memo
+        ? `문대표님, 출정 승인을 기록했습니다 (메모: "${memo}"). 대기 중인 결재 안건이 정리되었습니다.`
+        : "문대표님, 출정 승인(APPROVE)을 기록했습니다! 대기 중인 결재 안건이 깔끔하게 정리되었습니다.");
       showToast("✅ 출정 승인(APPROVE) 완료");
     });
 
@@ -1505,9 +1500,9 @@
       document.getElementById("approval-overlay").classList.remove("open");
       renderMode(MODES.tier2);
       renderFocusCallout("prj");
-      document.getElementById("brief-kicker").textContent = "재기획 요청 전달됨";
-      document.getElementById("brief-title").textContent = memo ? `재기획 지시: ${memo}` : "소환 참모석 · 02 프로젝트 재기획 착수";
-      document.getElementById("coach-text").textContent = "재기획 요청이 02 프로젝트와 소환 참모석으로 전달되었습니다.";
+      setLunSpeech(memo
+        ? `문대표님, "${memo}" 내용으로 02 프로젝트와 소환 참모석에 재기획을 지시했습니다.`
+        : "문대표님, 재기획 요청을 02 프로젝트와 소환 참모석에 전달했습니다.");
       showToast("📝 재기획 요청(REPLAN) 전달 완료");
     });
 
@@ -1517,9 +1512,9 @@
       document.getElementById("approval-overlay").classList.remove("open");
       renderMode(MODES.tier1);
       updateApprovalBanner();
-      document.getElementById("coach-text").textContent = memo
-        ? `보류 처리 완료 (사유: "${memo}") — 비필수 부서가 휴게 라운지(0원)로 복귀했습니다.`
-        : "안건을 보류(HOLD)하고 비필수 부서를 휴게 라운지(크레딧 0원)로 복귀시켰습니다.";
+      setLunSpeech(memo
+        ? `문대표님, "${memo}" 사유로 보류 처리했습니다. 비필수 부서를 휴게 라운지(0원)로 복귀시켰습니다.`
+        : "문대표님, 안건을 보류(HOLD)하고 비필수 부서를 휴게 라운지(크레딧 0원)로 복귀시켰습니다.");
       showToast("⏸️ 보류(HOLD) 처리 — 크레딧 절약 모드 전환");
     });
 
@@ -1576,12 +1571,11 @@
         const res = await fetch("./lun_state.json", { cache: "no-store" });
         if (!res.ok) throw new Error();
         const data = await res.json();
-        document.getElementById("sync-status").textContent = "lun_state.json 연동";
         if (data.kpis) {
           document.getElementById("st-leisure").textContent = (data.kpis.reclaimed_leisure_hours || "14.0h").split(" ")[0];
           document.getElementById("hero-credit").textContent = `${data.kpis.credit_remaining_percent ?? 88}%`;
         }
-      } catch { document.getElementById("sync-status").textContent = "로컬 스냅샷"; }
+      } catch {}
     }
 
     // Event bindings
@@ -1597,7 +1591,6 @@
       inp.value = `[${z ? z.name : "지시"}] `;
       inp.focus();
     });
-    document.getElementById("brief-card").addEventListener("click", () => openZoneDetail(focusedZoneId));
     document.getElementById("btn-send").addEventListener("click", sendCommand);
     document.getElementById("cmd-input").addEventListener("keydown", e => { if (e.key === "Enter") sendCommand(); });
     document.getElementById("rail-cfg").addEventListener("click", openCfg);
@@ -1633,7 +1626,7 @@
         try {
           const data = JSON.parse(String(r.result));
           if (data.kpis) document.getElementById("hero-credit").textContent = `${data.kpis.credit_remaining_percent ?? 88}%`;
-          document.getElementById("sync-status").textContent = `파일: ${f.name}`;
+          setLunSpeech(`문대표님, 로컬 파일(${f.name})에서 최신 상태를 불러왔습니다.`);
           showToast(`📂 ${f.name} 로드 완료`);
         } catch { showToast("❌ 유효한 JSON 파일이 아닙니다."); }
       };

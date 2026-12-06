@@ -1,14 +1,14 @@
 {
   "system": {
     "name": "LUN (룬) 커맨드 센터",
-    "version": "v1.4 3D Cutaway HUD",
+    "version": "v1.6 Master AI & Live Feed",
     "constitution": "CONST-LUN-OS-01 v2.3",
     "commander": "문대표님",
     "brand": "XLUN",
     "status": "UI_FOCUS_MODE",
     "active_tier": "Tier 2",
     "architecture": "Cloud-First Hybrid (Drive + GitHub Pages + Sheets/Apps Script)",
-    "last_updated": "2026-12-06T11:25:00+09:00"
+    "last_updated": "2026-12-06T11:46:00+09:00"
   },
   "kpis": {
     "reclaimed_leisure_hours": "14.0h / 주",
