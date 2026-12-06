@@ -238,7 +238,7 @@ function callGeminiFlash_(commandText) {
   const payload = {
     system_instruction: { parts: [{ text: systemPrompt }] },
     contents: [{ role: 'user', parts: [{ text: commandText }] }],
-    generationConfig: { temperature: 0.4, maxOutputTokens: 1024 }
+    generationConfig: { temperature: 0.4, maxOutputTokens: 2048 }
   };
 
   const models = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-flash'];
@@ -252,16 +252,26 @@ function callGeminiFlash_(commandText) {
         payload: JSON.stringify(payload),
         muteHttpExceptions: true
       });
-      if (res.getResponseCode() === 200) {
-        const json = JSON.parse(res.getContentText());
+      const code = res.getResponseCode();
+      const rawText = res.getContentText();
+      if (code === 200) {
+        const json = JSON.parse(rawText);
         const cand = json && json.candidates && json.candidates[0];
         const parts = cand && cand.content && cand.content.parts;
-        if (parts && parts.length > 0 && parts[0].text) {
-          return String(parts[0].text).trim();
+        if (Array.isArray(parts) && parts.length > 0) {
+          const textOut = parts
+            .filter(function(p) { return p && p.text && !p.thought; })
+            .map(function(p) { return p.text; })
+            .join('\n')
+            .trim();
+          if (textOut) return textOut;
         }
+        Logger.log('EMPTY_PARTS [' + models[i] + ']: ' + rawText.slice(0, 300));
+      } else {
+        Logger.log('HTTP_' + code + ' [' + models[i] + ']: ' + rawText.slice(0, 300));
       }
     } catch (e) {
-      // 다음 모델로 폴백
+      Logger.log('FETCH_ERR [' + models[i] + ']: ' + String(e));
     }
   }
   return '';
