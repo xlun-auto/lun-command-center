@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>룬(LUN) 커맨드 센터 v1.7 — 실시간 업무 릴레이 &amp; 마스터 콘솔</title>
+  <title>룬(LUN) 커맨드 센터 v1.8 — 지능형 Tier 분기 &amp; 결과 자동 보고</title>
   <style>
     :root {
       --bg-void: #0B0D12;
@@ -314,6 +314,15 @@
       color: var(--text-primary);
     }
 
+    .msg.result {
+      align-self: stretch;
+      max-width: 100%;
+      background: linear-gradient(165deg, rgba(212, 175, 55, 0.14), rgba(20, 23, 32, 0.96));
+      border: 1px solid var(--gold);
+      border-left: 4px solid var(--gold-bright);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.38);
+    }
+
     .msg-head {
       display: flex;
       justify-content: space-between;
@@ -326,7 +335,7 @@
 
     .msg.user .msg-head { color: var(--gold-bright); }
     .msg-time { font-family: var(--mono); font-size: 10.5px; color: var(--text-muted); font-weight: 500; }
-    .msg-body { font-size: 13.5px; color: var(--text-primary); }
+    .msg-body { font-size: 13.5px; color: var(--text-primary); white-space: pre-wrap; word-break: keep-all; }
 
     /* Quick Command Suggestion Chips + Input Footer */
     .master-footer {
@@ -576,6 +585,7 @@
           <!-- Relay Transfer Conduits (Hidden in Standby; ONLY lit when work is actively handed off!) -->
           <g fill="none" stroke-linecap="round">
             <path id="path-master-prj" d="M 500,505 L 220,495" stroke="#F5B841" stroke-width="2.2" stroke-dasharray="5 5" opacity="0" />
+            <path id="path-prj-master" d="M 220,495 L 500,505" stroke="#F5B841" stroke-width="2.2" stroke-dasharray="5 5" opacity="0" />
             <path id="path-prj-res"    d="M 220,495 L 335,315" stroke="#F5B841" stroke-width="2.2" stroke-dasharray="5 5" opacity="0" />
             <path id="path-res-gov"    d="M 335,315 L 525,255" stroke="#F5B841" stroke-width="2.2" stroke-dasharray="5 5" opacity="0" />
             <path id="path-gov-qa"     d="M 525,255 L 755,425" stroke="#F5B841" stroke-width="2.2" stroke-dasharray="5 5" opacity="0" />
@@ -792,7 +802,7 @@
 
     function renderOffice() {
       // 1) Conduits: ONLY the currently active handoff path is illuminated! (ZERO in standby!)
-      const allPaths = ["master-prj", "prj-res", "res-gov", "gov-qa", "qa-master", "qa-gate"];
+      const allPaths = ["master-prj", "prj-master", "prj-res", "res-gov", "gov-qa", "qa-master", "qa-gate"];
       allPaths.forEach(pid => {
         const el = document.getElementById(`path-${pid}`);
         if (el) el.setAttribute("opacity", pid === activeTransferPath ? "0.95" : "0");
@@ -920,41 +930,66 @@
       renderOffice();
     }
 
-    // Real-Time Step-by-Step Relay Pipeline triggered ONLY when 문대표님 gives a command!
+    // Smart Tier Classification (Article 6): Tier 1 (2-step lightweight) vs Tier 2 (full 4-dept)
+    function classifyWorkTier(commandText) {
+      const approvalKeywords = ["승인", "결재", "게시", "배포", "발송", "이메일", "결제", "출정", "삭제"];
+      const tier2Keywords = ["프로젝트", "수익화", "구축", "개발", "파이프라인", "시스템", "아키텍처", "자동화", "상품", "런칭"];
+      const needsApproval = approvalKeywords.some(k => commandText.includes(k));
+      const isTier2 = needsApproval || tier2Keywords.some(k => commandText.includes(k));
+      return { tier: isTier2 ? "Tier 2" : "Tier 1", needsApproval };
+    }
+
+    // Real-Time Step-by-Step Relay Pipeline (Smart Tier 1 vs Tier 2!)
     function runWorkRelay(commandText) {
       clearRelayTimers();
       isRunningRelay = true;
-      const needsApproval = ["승인", "결재", "게시", "배포", "발송", "이메일", "결제", "출정", "삭제"].some(k => commandText.includes(k));
+      const { tier, needsApproval } = classifyWorkTier(commandText);
 
-      // Step 0: Master receives command & hands off to 02 기획
-      setActiveStep("master", "지시 하달", `"${commandText}" → 02 기획 전달`, "master-prj", "마스터룸 → 02 기획 일감 전달 중", "Tier 2");
-      addStreamMessage("lun", "룬 (LUN) · 마스터룸", `지시를 접수했습니다. [02 기획] 부서로 업무를 넘기고 적합 전문가 페르소나를 소환합니다.`);
+      if (tier === "Tier 1") {
+        // Tier 1 Lightweight Pass (Article 6): Master -> 02 기획 ONLY -> Master (01/03/04 stay 0 CR!)
+        setActiveStep("master", "경량 배정", `"${commandText}" → 02 기획 (Tier 1)`, "master-prj", "Tier 1 경량 패스 · 마스터룸 → 02 기획 전달", "Tier 1");
+        addStreamMessage("lun", "룬 (LUN) · Tier 1 경량 판정", `단순·문서 작성 과업으로 판정해 [02 기획] 단독 경량 패스(Tier 1)로 바로 처리합니다. 나머지 3개 부서는 크레딧 0원 대기를 유지합니다.`);
 
-      // Step 1: 02 기획 works
+        relayTimers.push(setTimeout(() => {
+          setActiveStep("prj", "단독 작성", `"${commandText}" 즉시 작성 중`, null, "Tier 1 · 02 기획 단독 즉시 처리 중", "Tier 1");
+          addStreamMessage("lun", "02 기획 (단독 실행)", `핵심 체크리스트만 확인하며 결과물을 빠르게 정리하고 있습니다.`);
+        }, 1400));
+
+        relayTimers.push(setTimeout(() => {
+          setActiveStep("master", "결과 수신", "Tier 1 완료 · 시트 결과 자동 수신 대기", "prj-master", "02 기획 → 마스터룸 결과 반환 중", "Tier 1 완료");
+          addStreamMessage("lun", "룬 (LUN) · 경량 완료", `"${commandText}" Tier 1 전달 완료! 처리된 결과물이 시트에 올라오면 이 창에 자동으로 바로 표시됩니다.`);
+          relayTimers.push(setTimeout(() => {
+            resetToStandby(`최근 완료(Tier 1): ${commandText}`);
+            pollSheetResults();
+          }, 1400));
+        }, 3000));
+        return;
+      }
+
+      // Tier 2 Full Pass: Master -> 02 기획 -> 01 자원 -> 03 통제 -> 04 검수 -> Gate/Master
+      setActiveStep("master", "정식 하달", `"${commandText}" → 02 기획 (Tier 2)`, "master-prj", "Tier 2 정식 패스 · 마스터룸 → 02 기획 전달", "Tier 2");
+      addStreamMessage("lun", "룬 (LUN) · Tier 2 정식 판정", `신규·고중요도 과업으로 판정해 4개 부서 정식 통제(Tier 2)를 가동합니다.`);
+
       relayTimers.push(setTimeout(() => {
         setActiveStep("prj", "기획 중", "사전 기획 및 작업 분할 수립", null, "02 기획 활성화 · 기획안 작성 중", "Tier 2");
         addStreamMessage("lun", "02 기획 (프로젝트)", `"${commandText}" 사전 기획안 및 실행 단계를 정리하고 있습니다.`);
-      }, 1600));
+      }, 1500));
 
-      // Step 2: 02 기획 hands off to 01 자원
       relayTimers.push(setTimeout(() => {
         setActiveStep("res", "자산 조회", "기존 XLUN 자산 재사용 및 크레딧 확인", "prj-res", "02 기획 → 01 자원 일감 전달 및 조회", "Tier 2");
         addStreamMessage("lun", "01 자원관리", `기존 보유 자산 재사용 여부와 크레딧 상한선(잔여 88%, 추가 비용 0원)을 확인했습니다.`);
-      }, 3300));
+      }, 3100));
 
-      // Step 3: 01 자원 hands off to 03 AI통제
       relayTimers.push(setTimeout(() => {
         setActiveStep("gov", "헌법 통제", "공사 구분 및 보안·비용 규칙 점검", "res-gov", "01 자원 → 03 AI통제 헌법 적합성 점검", "Tier 2");
         addStreamMessage("lun", "03 AI통제", `헌법 제1~11조(공사 구분·여가 보호·크레딧 한도) 적합성 검사를 통과했습니다.`);
-      }, 5000));
+      }, 4700));
 
-      // Step 4: 03 통제 hands off to 04 검수
       relayTimers.push(setTimeout(() => {
         setActiveStep("qa", "최종 검수", "품질 및 요구사항 누락 합동 검수", "gov-qa", "03 통제 → 04 결과물검증 합동 검수 중", "Tier 2");
         addStreamMessage("lun", "04 결과물검증", `요구사항 일치 여부와 결함을 검수 완료했습니다.`);
-      }, 6700));
+      }, 6300));
 
-      // Step 5: Branch — External action needs Commander Approval Popup vs Normal Completion back to Master
       if (needsApproval) {
         relayTimers.push(setTimeout(() => {
           pendingApproval = {
@@ -972,16 +1007,47 @@
             renderOffice();
             openApprovalModal();
           }, 1200));
-        }, 8400));
+        }, 7900));
       } else {
         relayTimers.push(setTimeout(() => {
           setActiveStep("master", "결과 보고", "업무 처리 완료 및 문대표님 보고", "qa-master", "04 검수 → 마스터룸 최종 결과 보고 전달", "보고 완료");
-          addStreamMessage("lun", "룬 (LUN) · 최종 보고", `문대표님, "${commandText}" 처리가 완료되었습니다! 모든 부서는 다시 크레딧 0원 대기 상태로 복귀합니다.`);
+          addStreamMessage("lun", "룬 (LUN) · 최종 보고", `문대표님, "${commandText}" 4부서 절차가 완료되었습니다! 시트에 올라온 결과물이 이 창에 자동 표시됩니다.`);
           relayTimers.push(setTimeout(() => {
-            resetToStandby(`최근 완료: ${commandText}`);
-          }, 1600));
-        }, 8400));
+            resetToStandby(`최근 완료(Tier 2): ${commandText}`);
+            pollSheetResults();
+          }, 1500));
+        }, 7900));
       }
+    }
+
+    // Automatic Result Polling from Google Sheets (Command_Queue DONE rows -> Auto Display!)
+    const shownResultIds = new Set();
+
+    async function pollSheetResults() {
+      if (!safeHttpUrl(config.bridgeUrl) || !config.token) return;
+      try {
+        const sep = config.bridgeUrl.includes("?") ? "&" : "?";
+        const url = `${config.bridgeUrl}${sep}action=state&token=${encodeURIComponent(config.token)}`;
+        const res = await fetch(url, { cache: "no-store" });
+        const data = await res.json();
+        if (!data.ok || !Array.isArray(data.command_queue)) return;
+
+        // Display newest DONE results automatically without the commander having to search!
+        const doneItems = data.command_queue
+          .filter(item => String(item.status).toUpperCase() === "DONE" && item.cloud_response)
+          .reverse();
+
+        for (const item of doneItems) {
+          if (shownResultIds.has(item.command_id)) continue;
+          shownResultIds.add(item.command_id);
+          addStreamMessage(
+            "lun result",
+            `📄 결과물 자동 도착 · [${item.command}]`,
+            item.cloud_response
+          );
+          showToast(`📄 "${item.command}" 결과물이 도착했습니다!`);
+        }
+      } catch {}
     }
 
     // Send Command (User Input -> Apps Script if connected + Live Visual Relay)
@@ -1158,7 +1224,7 @@
         try { if (!localStorage.getItem(GUIDE_HIDE_KEY)) openGuide(); } catch { openGuide(); }
       } else { document.getElementById("pin-err").textContent = "외부 웹 접속에서는 PIN 인증이 필수입니다."; }
     });
-    document.getElementById("rail-sync").addEventListener("click", () => { syncState(); showToast("🔄 최신 상태 동기화 완료"); });
+    document.getElementById("rail-sync").addEventListener("click", () => { syncState(); pollSheetResults(); showToast("🔄 최신 상태 및 시트 결과 동기화 완료"); });
     document.getElementById("file-input").addEventListener("change", e => {
       const f = e.target.files?.[0]; if (!f) return;
       const r = new FileReader();
@@ -1185,13 +1251,15 @@
       document.getElementById("top-clock").textContent = nowTimeStr() + " KST";
     }
 
-    // Boot in TRUE STANDBY (NO fake packets flowing!)
+    // Boot in TRUE STANDBY (NO fake packets flowing!) + Auto-Poll Completed Results every 8s
     tickClock();
     setInterval(tickClock, 1000);
     applyConfigUi();
     animatePackets();
     syncState();
     resetToStandby("문대표님 지시 대기 중");
+    pollSheetResults();
+    setInterval(pollSheetResults, 8000);
 
     addStreamMessage(
       "lun",
