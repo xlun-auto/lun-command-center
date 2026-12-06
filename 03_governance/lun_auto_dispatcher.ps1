@@ -147,6 +147,7 @@ function Start-AntigravityTask($task) {
     Save-SeenIds
   } catch {
     Write-Log "ERROR: CreateConversation 호출 실패 ($cmdId): $($_.Exception.Message)"
+    Update-CommandStatus $cmdId 'PENDING_LOCAL' "⏳ [집 PC 1번 엔진] 일시 오류로 대기열(PENDING_LOCAL)로 안전 복구했습니다. 다음 주기에 자동 재시도합니다."
   }
 }
 
