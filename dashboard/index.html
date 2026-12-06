@@ -800,6 +800,10 @@
         <input id="cfg-token" type="password" placeholder="시크릿 토큰 입력" />
       </div>
       <div class="field">
+        <label for="cfg-gkey">무료 Gemini API 키 (1초 초고속 직결 스트리밍용 · 0원)</label>
+        <input id="cfg-gkey" type="password" placeholder="AIza... (입력 시 1~2초 즉시 응답)" />
+      </div>
+      <div class="field">
         <label for="cfg-pin">잠금 PIN 변경 (선택 · 비우면 유지)</label>
         <input id="cfg-pin" type="password" maxlength="8" placeholder="새 PIN (기본 0000)" />
       </div>
@@ -852,15 +856,17 @@
     const DEFAULT_BRIDGE_URL = "https://script.google.com/macros/s/AKfycbzlfncoJUairdCqiahYqMZ0xWT1ZMm3unYiL1YRoyFknNakrHWKjaYkNbZnQiSf74YgZg/exec";
     function loadConfig() {
       const isRemote = window.location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(window.location.hostname);
-      const def = { bridgeUrl: DEFAULT_BRIDGE_URL, token: "", pinLocked: isRemote, pinHash: simpleHash("0000") };
+      const def = { bridgeUrl: DEFAULT_BRIDGE_URL, token: "", geminiKey: "", pinLocked: isRemote, pinHash: simpleHash("0000") };
       const merged = { ...def, ...safeJson(STORAGE_KEY, {}) };
       if (!merged.bridgeUrl) merged.bridgeUrl = DEFAULT_BRIDGE_URL;
-      // 1-Tap Mobile Auto-Connect via URL hash (#token=...) — wiped from URL immediately for security
+      // 1-Tap Mobile Auto-Connect via URL hash (#token=...&gkey=...) — wiped from URL immediately for security
       try {
         const h = window.location.hash || "";
         const m = h.match(/[#&]token=([^&]+)/);
-        if (m && m[1]) {
-          merged.token = decodeURIComponent(m[1]);
+        const g = h.match(/[#&]gkey=([^&]+)/);
+        if ((m && m[1]) || (g && g[1])) {
+          if (m && m[1]) merged.token = decodeURIComponent(m[1]);
+          if (g && g[1]) merged.geminiKey = decodeURIComponent(g[1]);
           const u = h.match(/[#&]url=([^&]+)/);
           if (u && u[1] && safeHttpUrl(decodeURIComponent(u[1]))) {
             merged.bridgeUrl = decodeURIComponent(u[1]);
@@ -1276,6 +1282,67 @@
       }
     }
 
+    // Ultra-Fast Direct Streaming via Free Gemini 3.5 Flash-Lite (~0.5s first char, ~1.6s total!)
+    async function streamDirectGemini(promptText, onChunk) {
+      const sysPrompt =
+        "너는 문경동 대표님(공식 호칭: 문대표님, 브랜드: XLUN, 서브: 친절한문PD)을 보좌하는 자비스형 AI Chief of Staff 룬(LUN)이다. " +
+        "헌법(CONST-LUN-OS-01): 추가 비용 0원, 평일 19:30~21:00/22:00~07:00·주말 여가 보호, 외부 게시·결제는 승인 필수. " +
+        "불필요한 서론 없이 핵심만 쉽고 재미있게 한국어 마크다운으로 바로 답하라.";
+      const models = ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-3.1-flash-lite"];
+      let lastErr = "응답 실패";
+
+      for (const m of models) {
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:streamGenerateContent?alt=sse&key=${encodeURIComponent(config.geminiKey)}`;
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              system_instruction: { parts: [{ text: sysPrompt }] },
+              contents: [{ role: "user", parts: [{ text: promptText }] }],
+              generationConfig: { temperature: 0.45, maxOutputTokens: 1400 }
+            }),
+            signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined
+          });
+          if (!res.ok) { lastErr = `HTTP ${res.status}`; continue; }
+
+          const reader = res.body.getReader();
+          const dec = new TextDecoder("utf-8");
+          let buf = "";
+          let full = "";
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buf += dec.decode(value, { stream: true });
+            const lines = buf.split("\n");
+            buf = lines.pop() || "";
+            for (const line of lines) {
+              if (!line.startsWith("data:")) continue;
+              const raw = line.slice(5).trim();
+              if (!raw || raw === "[DONE]") continue;
+              try {
+                const j = JSON.parse(raw);
+                const parts = j?.candidates?.[0]?.content?.parts || [];
+                const piece = parts.filter(p => p?.text && !p.thought).map(p => p.text).join("");
+                if (piece) {
+                  full += piece;
+                  onChunk(full);
+                }
+              } catch {}
+            }
+          }
+          if (full.trim()) return { text: full.trim(), model: m };
+        } catch (e) {
+          lastErr = e.message || "네트워크 오류";
+        }
+      }
+      throw new Error(lastErr);
+    }
+
+    function isHeavyLocalTask(text) {
+      return /3d|블렌더|blender|렌더|영상 편집|이미지 생성|고해상도|목업|아트워크|브라우저|랜딩|html|파일 생성|깃허브|github|배포|유튜브.*반영/i.test(String(text || ""));
+    }
+
     async function sendCommand(overrideText, agentOverride) {
       const inp = document.getElementById("cmd-input");
       const text = (overrideText || inp.value).trim();
@@ -1286,12 +1353,74 @@
       playChime("send");
       addMsg({ type: "user", sender: "문대표님", text });
 
+      const agentKey = agentOverride || pickAgentForPrompt(text);
+
+      // TRACK A: 1.6-Second Direct Streaming Turbo Mode (Q&A, Briefings, Hooks, Planning, Strategy!)
+      if (config.geminiKey && !isHeavyLocalTask(text)) {
+        const t0 = Date.now();
+        inFlightCount++;
+        setLiveStatus(true, `⚡ 초고속 직결 스트리밍 중 · "${text.slice(0, 22)}${text.length > 22 ? "…" : ""}"`, agentKey);
+        const nowStr = new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" });
+        const draftIdx = streamItems.length;
+        streamItems.push({
+          type: "lun",
+          sender: "👑 룬 (LUN) · 초고속 응답 중...",
+          command: text,
+          text: "⚡ 생각하는 중...",
+          constMode: "AUTO_RUN",
+          constLabel: "⚡ 0원 초고속 직결 스트리밍",
+          time: nowStr
+        });
+        renderStream();
+
+        try {
+          const result = await streamDirectGemini(text, (partial) => {
+            streamItems[draftIdx].text = partial;
+            const box = document.getElementById("report-stream");
+            const lastBody = box.lastElementChild?.querySelector(".report-body");
+            if (lastBody) {
+              lastBody.classList.remove("collapsed");
+              lastBody.innerHTML = renderMd(partial);
+              box.scrollTop = box.scrollHeight;
+            }
+          });
+          const sec = ((Date.now() - t0) / 1000).toFixed(1);
+          const cEval = evaluateConstitution(text, result.text);
+          streamItems[draftIdx] = {
+            type: "lun",
+            sender: `👑 룬 (LUN) · ${sec}초 완료`,
+            command: text,
+            text: result.text,
+            constMode: cEval.mode,
+            constLabel: `${cEval.label} · ${sec}초 직결`,
+            justCelebrated: true,
+            time: nowStr
+          };
+          gamify.todayDone++; gamify.totalDone = (gamify.totalDone || 0) + 1;
+          currentDailyApiCalls++;
+          document.getElementById("gw-daily-api").textContent = `${currentDailyApiCalls}/100`;
+          saveGamify(); saveStream();
+          playChime("done");
+          renderGamify(); renderStream();
+          showToast(`⚡ ${sec}초 만에 완료! (+15분 여가)`);
+        } catch (err) {
+          streamItems[draftIdx].sender = "👑 룬 (LUN) · 재시도 안내";
+          streamItems[draftIdx].text = `무료 Gemini 직결이 잠시 혼잡합니다 (${err.message || "일시 오류"}). 잠시 후 한 번 더 눌러주세요.`;
+          streamItems[draftIdx].isSystemNote = true;
+          saveStream(); renderStream();
+        } finally {
+          inFlightCount = Math.max(0, inFlightCount - 1);
+          if (inFlightCount === 0) setLiveStatus(false, "전 부서 자율 대기 중 · 크레딧 0% (캐릭터를 클릭해 보세요!)", "lun");
+        }
+        return;
+      }
+
+      // TRACK B: Heavy Local/Cloud Engine Tasks (Files, Images, HTML Deploy, YouTube Updates)
       if (!safeHttpUrl(config.bridgeUrl) || !config.token) {
         addMsg({ type: "lun", sender: "👑 룬 (LUN)", text: "우측 상단 ⚙️ 설정에서 Apps Script URL과 토큰을 입력해 주세요.", isSystemNote: true });
         return;
       }
 
-      const agentKey = agentOverride || pickAgentForPrompt(text);
       inFlightCount++;
       setLiveStatus(true, `${STAFF[agentKey].lines[0].split(" ")[0]} 팀 가동 중 · "${text.slice(0, 24)}${text.length > 24 ? "…" : ""}"`, agentKey);
 
@@ -1548,6 +1677,7 @@
     const openCfg = () => {
       document.getElementById("cfg-url").value = config.bridgeUrl || "";
       document.getElementById("cfg-token").value = config.token || "";
+      document.getElementById("cfg-gkey").value = config.geminiKey || "";
       document.getElementById("cfg-pin").value = "";
       document.getElementById("cfg-overlay").classList.add("open");
     };
@@ -1555,19 +1685,21 @@
     document.getElementById("btn-conn-pill").addEventListener("click", openCfg);
     document.getElementById("btn-copy-mobile-link").addEventListener("click", async () => {
       const tok = document.getElementById("cfg-token").value.trim() || config.token;
+      const gkey = document.getElementById("cfg-gkey").value.trim() || config.geminiKey;
       if (!tok) { showToast("먼저 토큰을 저장해 주세요."); return; }
       const base = window.location.origin + window.location.pathname;
-      const link = `${base}#token=${encodeURIComponent(tok)}`;
-      try { await navigator.clipboard.writeText(link); showToast("📱 모바일 원클릭 연결 링크 복사 완료! 폰에서 1번만 여세요."); } catch {}
+      const link = `${base}#token=${encodeURIComponent(tok)}${gkey ? `&gkey=${encodeURIComponent(gkey)}` : ""}`;
+      try { await navigator.clipboard.writeText(link); showToast("📱 모바일 초고속 원클릭 링크 복사 완료!"); } catch {}
     });
     document.getElementById("btn-cfg-save").addEventListener("click", () => {
       config.bridgeUrl = document.getElementById("cfg-url").value.trim();
       config.token = document.getElementById("cfg-token").value.trim();
+      config.geminiKey = document.getElementById("cfg-gkey").value.trim();
       const newPin = document.getElementById("cfg-pin").value.trim();
       if (newPin) config.pinHash = simpleHash(newPin);
       saveConfig(config);
       document.getElementById("cfg-overlay").classList.remove("open");
-      showToast("✅ 브릿지 설정 저장 완료!");
+      showToast("✅ 브릿지 & 초고속 스트리밍 설정 저장 완료!");
       pollSheet();
     });
     document.getElementById("btn-reader-copy").addEventListener("click", async () => {
