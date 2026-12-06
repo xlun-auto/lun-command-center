@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.1",
+  "owner": "문대표님 (XLUN)",
+  "department": "01_resources",
+  "last_updated": "2026-12-06T10:25:00+09:00",
+  "constitution_ref": "CONST-LUN-OS-01 제2조(절대 여가 보호), 제4조(크레딧 상한선 엄수), 제11조(클라우드 0원 스택)",
+  "credit_policy": {
+    "hard_cap_percent": 100,
+    "warning_threshold_percent": 75,
+    "freeze_non_essential_percent": 90,
+    "current_usage_percent": 12,
+    "additional_paid_apis_allowed": false,
+    "cloud_stack_monthly_cost_krw": 0,
+    "exception_rules": [
+      "투자 확대 결과가 그 즉시 몇 배의 수익으로 돌아온다고 확실시될 때만 증액 허용",
+      "확정된 자동화 순수익의 10% 이내 사전 상한 고정 소액 검증 실험 허용",
+      "기존 고정비를 절반(50%) 이하로 절감하는 도구 전환만 허용"
+    ]
+  },
+  "confirmed_automation_net_profit_krw": 0,
+  "micro_experiment_budget_krw": 0,
+  "leisure_protection": {
+    "target_weekly_pure_leisure_hours": 14,
+    "current_reclaimed_weekly_hours": 0,
+    "confirmed_by_commander": true,
+    "absolute_leisure_windows": [
+      {
+        "label": "평일 운동·저녁 절대 여가 (스피닝·운동 및 저녁 시간)",
+        "days": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+        "start": "19:30",
+        "end": "21:00",
+        "timezone": "Asia/Seoul",
+        "mute_policy": "긴급 보안·치명적 장애 외 일체 선제 알림 차단"
+      },
+      {
+        "label": "평일 야간 휴식·수면 보호 블록",
+        "days": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+        "start": "22:00",
+        "end": "07:00",
+        "timezone": "Asia/Seoul",
+        "mute_policy": "긴급 보안·치명적 장애 외 일체 선제 알림 차단"
+      },
+      {
+        "label": "주말 원칙적 자유 여가",
+        "days": ["Sat", "Sun"],
+        "start": "00:00",
+        "end": "23:59",
+        "timezone": "Asia/Seoul",
+        "mute_policy": "문대표님이 직접 호출할 때만 응답 (선제 알림 전면 차단)"
+      }
+    ],
+    "anti_reinvestment_rule": "자동화로 확보된 시간은 시스템 유지보수 노동으로 재투입하지 않는다."
+  }
+}

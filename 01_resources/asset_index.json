@@ -1,0 +1,122 @@
+{
+  "schema_version": "1.1",
+  "owner": "문대표님 (XLUN)",
+  "department": "01_resources",
+  "last_updated": "2026-12-06T10:25:00+09:00",
+  "policy": "신규 제작·유료 구독 전 본 인덱스를 최우선 조회하여 중복 생성을 차단하고 기존 자산을 재사용한다 (CONST-LUN-OS-01 제3조, 제5조, 제11조).",
+  "reuse_first_assets": [
+    {
+      "id": "AST-001",
+      "name": "CONST-LUN-OS-01 v2.3 운영 헌법",
+      "category": "governance_template",
+      "path": "CONST-LUN-OS-01.md",
+      "cost_model": "free_local",
+      "brand_scope": "XLUN_PERSONAL",
+      "reusable_for": ["모든 미션 기획 검증", "클라우드 하이브리드 보안 기준", "QA Gate 체크"]
+    },
+    {
+      "id": "AST-002",
+      "name": "LUN 에이전트 행동 규칙서",
+      "category": "prompt_rule",
+      "path": ".antigravity/rules.md",
+      "cost_model": "free_local",
+      "brand_scope": "XLUN_PERSONAL",
+      "reusable_for": ["서브에이전트 브리핑", "매 턴 Pre-Flight 점검"]
+    },
+    {
+      "id": "AST-003",
+      "name": "LUN 커맨드 센터 v1.1 원격 웹 대시보드",
+      "category": "web_mvp",
+      "path": "dashboard/index.html",
+      "cost_model": "free_github_pages",
+      "brand_scope": "XLUN_PERSONAL",
+      "reusable_for": ["외부·모바일 원격 명령", "PIN 잠금 HUD", "실시간 4부서 모니터링"]
+    },
+    {
+      "id": "AST-004",
+      "name": "헌법 기반 QA 합격/반려 체크리스트",
+      "category": "qa_template",
+      "path": "04_qa_gate/qa_checklist.md",
+      "cost_model": "free_local",
+      "brand_scope": "XLUN_PERSONAL",
+      "reusable_for": ["Tier 1 핵심 체크", "Tier 2 합동 최종 검증"]
+    },
+    {
+      "id": "AST-005",
+      "name": "Google Apps Script 원격 명령·상태 브릿지",
+      "category": "cloud_bridge",
+      "path": "03_governance/apps_script_bridge.gs",
+      "cost_model": "free_google_apps_script",
+      "brand_scope": "XLUN_PERSONAL",
+      "reusable_for": ["모바일 원격 명령 큐", "경량 JSON 상태 허브", "Sync-In/Sync-Out API"]
+    },
+    {
+      "id": "AST-006",
+      "name": "로컬 PC Sync-In / Sync-Out 동기화 스크립트",
+      "category": "local_script",
+      "path": "03_governance/sync_local_pc.py",
+      "cost_model": "free_python_stdlib",
+      "brand_scope": "XLUN_PERSONAL",
+      "reusable_for": ["비연속 로컬 PC 작업 수신", "종료 전 상태·GitHub 자동 반영"]
+    }
+  ],
+  "xlun_monetization_assets": [
+    {
+      "id": "XLUN-AST-01",
+      "name": "AI 숏폼 영상·블로그 자동화 파이프라인 & 프롬프트/스크립트 레시피",
+      "origin": "친절한문PD / 마케팅 메이트 부업 노하우",
+      "brand_scope": "XLUN_PERSONAL",
+      "storage": "로컬 텍스트/템플릿 + 대용량 영상 샘플은 구글 드라이브",
+      "target_channels": ["크몽(Kmong)", "스마트스토어", "xlun.kr"],
+      "mission_priority": "P1 (미션 #01 핵심 상품)"
+    },
+    {
+      "id": "XLUN-AST-02",
+      "name": "AI 이미지·3D 비주얼 콘셉트 및 스톡·디지털 콘텐츠 제작 워크플로우",
+      "origin": "XLUN 아티스트 정체성 기반",
+      "brand_scope": "XLUN_PERSONAL",
+      "storage": "3D 소스·고해상도 렌더는 구글 드라이브 전용 (GitHub 커밋 금지)",
+      "target_channels": ["xlun.kr", "크몽(Kmong) 업셀", "스톡/디지털 팩"],
+      "mission_priority": "P2 (미션 #01 업셀·후속 팩)"
+    },
+    {
+      "id": "XLUN-AST-03",
+      "name": "구글 시트 + Apps Script + 제미나이 기반 업무/콘텐츠 자동화 템플릿",
+      "origin": "XLUN 개인 자동화 자산",
+      "brand_scope": "XLUN_PERSONAL",
+      "storage": "구글 시트 사본 링크 + Apps Script 코드",
+      "target_channels": ["크몽(Kmong)", "스마트스토어", "xlun.kr"],
+      "mission_priority": "P1 (미션 #01 번들 결합 상품)"
+    }
+  ],
+  "free_and_low_cost_tools": [
+    {
+      "id": "TOOL-001",
+      "name": "Google Drive (대용량 3D/영상 저장소)",
+      "category": "cloud_storage",
+      "cost": "free_tier",
+      "notes": "대용량 파일 전용. 웹/시트에는 공유 링크와 메타데이터만 연결"
+    },
+    {
+      "id": "TOOL-002",
+      "name": "GitHub + GitHub Pages + GitHub Actions",
+      "category": "web_hosting_and_ci",
+      "cost": "free",
+      "notes": "대시보드 원격 호스팅 및 경량 클라우드 스케줄 실행 (바이너리·비밀정보 커밋 금지)"
+    },
+    {
+      "id": "TOOL-003",
+      "name": "Google Sheets + Google Apps Script Web App",
+      "category": "lightweight_db_api",
+      "cost": "free",
+      "notes": "중앙 상태 허브 및 원격 명령 큐 (LUN_SECRET_TOKEN 인증 필수)"
+    },
+    {
+      "id": "TOOL-004",
+      "name": "Gemini Tasks / Opal & 브라우저 Web Speech API",
+      "category": "cloud_ai_and_voice",
+      "cost": "included_or_free",
+      "notes": "집 PC 오프라인 시 클라우드 경량 작업 및 모바일 음성 명령 인터페이스"
+    }
+  ]
+}

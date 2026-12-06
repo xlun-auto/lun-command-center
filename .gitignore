@@ -1,0 +1,31 @@
+# LUN v1.1 보안 및 대용량 바이너리 커밋 차단 규칙 (CONST-LUN-OS-01 제9조, 제11조)
+
+# 1. 비밀정보·로컬 환경변수 (절대 GitHub 커밋 금지)
+.env
+.env.local
+*.secret
+*token*.txt
+
+# 2. 대용량 3D 소스·렌더 영상·압축 패키지 (구글 드라이브 전용)
+*.blend
+*.blend1
+*.fbx
+*.obj
+*.glb
+*.gltf
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.psd
+*.ai
+*.zip
+*.rar
+*.7z
+*.wav
+
+# 3. OS / Python 캐시
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

@@ -1,0 +1,1553 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LUN (룬) 커맨드 센터 v1.2 — XLUN 2.5D Tactical HUD</title>
+  <style>
+    :root {
+      /* 90% Deep Monochrome + Analogous Slates */
+      --bg-void: #090A0D;
+      --bg-graphite: #121419;
+      --bg-steel: #1A1D24;
+      --bg-slate: #232832;
+      --border-ash: #343B48;
+      --border-subtle: rgba(181, 186, 197, 0.14);
+      --text-primary: #ECEAE4;
+      --text-secondary: #A9AFB9;
+      --text-muted: #6E7685;
+
+      /* 10% Pure Gold / Amber Gold Accents ONLY */
+      --gold: #D4AF37;
+      --gold-bright: #F5B841;
+      --gold-soft: rgba(212, 175, 55, 0.14);
+      --gold-border: rgba(212, 175, 55, 0.42);
+      --gold-glow: 0 0 18px rgba(245, 184, 65, 0.28);
+
+      --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      --sans: "Pretendard", "Malgun Gothic", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background: var(--bg-void);
+      color: var(--text-primary);
+      font-family: var(--sans);
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      background-image:
+        radial-gradient(circle at 24% 18%, rgba(212, 175, 55, 0.06), transparent 42%),
+        radial-gradient(circle at 84% 82%, rgba(35, 40, 50, 0.45), transparent 48%);
+    }
+
+    /* Top Telemetry Bar */
+    .topbar {
+      height: 52px;
+      padding: 0 18px;
+      background: rgba(18, 20, 25, 0.92);
+      border-bottom: 1px solid var(--border-ash);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .emblem {
+      width: 30px;
+      height: 30px;
+      border: 1px solid var(--gold);
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.25), rgba(18, 20, 25, 0.95));
+      box-shadow: var(--gold-glow);
+      display: grid;
+      place-items: center;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--gold-bright);
+      letter-spacing: 0.08em;
+      clip-path: polygon(18% 0%, 100% 0%, 100% 82%, 82% 100%, 0% 100%, 0% 18%);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--text-primary);
+    }
+
+    .brand-title span { color: var(--gold-bright); }
+
+    .brand-sub {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .status-chip {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 4px;
+      background: var(--bg-steel);
+      border: 1px solid var(--border-ash);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-chip.gold {
+      border-color: var(--gold-border);
+      background: var(--gold-soft);
+      color: var(--gold-bright);
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold-bright);
+      box-shadow: 0 0 8px var(--gold-bright);
+      display: inline-block;
+    }
+
+    .dot.muted {
+      background: var(--text-muted);
+      box-shadow: none;
+    }
+
+    button, .file-btn {
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: var(--bg-steel);
+      border: 1px solid var(--border-ash);
+      border-radius: 6px;
+      padding: 6px 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+    }
+
+    button:hover, .file-btn:hover {
+      border-color: var(--gold);
+      color: var(--gold-bright);
+      background: rgba(212, 175, 55, 0.1);
+    }
+
+    button.gold-btn {
+      background: linear-gradient(180deg, rgba(245, 184, 65, 0.24), rgba(212, 175, 55, 0.12));
+      border-color: var(--gold);
+      color: var(--gold-bright);
+      box-shadow: var(--gold-glow);
+    }
+
+    button.gold-btn:hover {
+      background: linear-gradient(180deg, rgba(245, 184, 65, 0.36), rgba(212, 175, 55, 0.2));
+    }
+
+    button.active-tab {
+      border-color: var(--gold-bright);
+      background: var(--gold-soft);
+      color: var(--gold-bright);
+    }
+
+    .file-btn input { display: none; }
+
+    /* Main 65% / 35% Split Workspace */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 65fr 35fr;
+      gap: 14px;
+      padding: 14px 16px 16px;
+      min-height: 0;
+    }
+
+    @media (max-width: 1120px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        height: auto;
+      }
+    }
+
+    /* Left 65% — 2.5D Orthographic Cyberpunk Office Viewport */
+    .office-viewport {
+      background: linear-gradient(180deg, rgba(18, 20, 25, 0.94), rgba(9, 10, 13, 0.98));
+      border: 1px solid var(--border-ash);
+      border-radius: 10px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 640px;
+      box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .viewport-header {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .vp-badge {
+      pointer-events: auto;
+      background: rgba(18, 20, 25, 0.84);
+      border: 1px solid var(--border-ash);
+      backdrop-filter: blur(8px);
+      padding: 6px 11px;
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .vp-badge strong { color: var(--gold-bright); }
+
+    .legend-bar {
+      position: absolute;
+      bottom: 12px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .legend-group {
+      pointer-events: auto;
+      background: rgba(18, 20, 25, 0.86);
+      border: 1px solid var(--border-ash);
+      backdrop-filter: blur(8px);
+      border-radius: 6px;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .swatch-gold { width: 8px; height: 8px; background: var(--gold-bright); box-shadow: 0 0 8px var(--gold-bright); transform: rotate(45deg); }
+    .swatch-idle { width: 8px; height: 8px; background: #4A5262; border: 1px solid #7E8594; border-radius: 2px; }
+
+    .svg-stage {
+      width: 100%;
+      height: 100%;
+      flex: 1;
+      display: block;
+      user-select: none;
+    }
+
+    /* SVG Animations */
+    @keyframes pulseGold {
+      0%, 100% { opacity: 0.45; transform: scale(1); }
+      50% { opacity: 0.95; transform: scale(1.06); }
+    }
+
+    @keyframes floatAgent {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3.5px); }
+    }
+
+    @keyframes alertBlink {
+      0%, 100% { opacity: 0.35; }
+      50% { opacity: 1; }
+    }
+
+    .station-group { cursor: pointer; transition: opacity 0.2s ease; }
+    .station-group:hover .station-rim { stroke: #F5B841; stroke-width: 1.8; }
+    .agent-active { animation: floatAgent 2.6s ease-in-out infinite; }
+    .aura-pulse { animation: pulseGold 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .alert-pulse { animation: alertBlink 0.9s ease-in-out infinite; }
+
+    /* Right 35% — JARVIS Tactical HUD */
+    .hud-column {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 0;
+    }
+
+    .panel {
+      background: rgba(18, 20, 25, 0.88);
+      border: 1px solid var(--border-ash);
+      border-radius: 10px;
+      padding: 13px 15px;
+      backdrop-filter: blur(10px);
+      position: relative;
+    }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 16px;
+      right: 16px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.45), transparent);
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .panel-title {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--gold-bright);
+      text-transform: uppercase;
+    }
+
+    .panel-sub {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    /* 2D Pipeline Minimap */
+    .minimap {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+      position: relative;
+    }
+
+    .mm-node {
+      background: var(--bg-steel);
+      border: 1px solid var(--border-ash);
+      border-radius: 6px;
+      padding: 7px 4px;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      transition: all 0.2s ease;
+    }
+
+    .mm-node .mm-state {
+      display: block;
+      font-size: 9px;
+      margin-top: 3px;
+      letter-spacing: 0.04em;
+    }
+
+    .mm-node.active {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+      color: var(--gold-bright);
+      box-shadow: inset 0 0 10px rgba(245, 184, 65, 0.14);
+    }
+
+    .mm-node.blocked {
+      border-color: var(--gold-bright);
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(245, 184, 65, 0.18),
+        rgba(245, 184, 65, 0.18) 5px,
+        rgba(18, 20, 25, 0.9) 5px,
+        rgba(18, 20, 25, 0.9) 10px
+      );
+      color: var(--gold-bright);
+    }
+
+    /* Core 2x2 KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .kpi-card {
+      background: var(--bg-steel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 7px;
+      padding: 9px 11px;
+    }
+
+    .kpi-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-val {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .kpi-val.gold { color: var(--gold-bright); }
+
+    .kpi-note {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Simulation Mode Bar */
+    .sim-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .sim-bar button {
+      padding: 7px 6px;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    /* Briefing Viewer */
+    .brief-box {
+      background: var(--bg-void);
+      border: 1px solid var(--border-ash);
+      border-left: 3px solid var(--gold);
+      border-radius: 7px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+      min-height: 116px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .brief-tag {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--gold);
+      letter-spacing: 0.05em;
+    }
+
+    .brief-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .brief-body {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    /* Command Input */
+    .cmd-box {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .cmd-input-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    input[type="text"], input[type="password"], input[type="url"], select {
+      background: var(--bg-void);
+      color: var(--text-primary);
+      border: 1px solid var(--border-ash);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      outline: none;
+      width: 100%;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.14);
+    }
+
+    .cmd-log {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      background: rgba(9, 10, 13, 0.72);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 7px 10px;
+      max-height: 76px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .cmd-log-line strong { color: var(--gold-bright); }
+
+    /* Bottom Commander Decision Bar */
+    .decision-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .decision-grid button {
+      padding: 11px 10px;
+      font-size: 13px;
+      letter-spacing: 0.03em;
+    }
+
+    .pin-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Modals (PIN & Cloud Settings) */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 6, 9, 0.9);
+      backdrop-filter: blur(10px);
+      display: none;
+      place-items: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .overlay.open { display: grid; }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-graphite);
+      border: 1px solid var(--gold);
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.8), var(--gold-glow);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .modal h2 {
+      font-family: var(--mono);
+      font-size: 15px;
+      color: var(--gold-bright);
+      letter-spacing: 0.05em;
+    }
+
+    .modal p { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-family: var(--mono); font-size: 10.5px; color: var(--gold); }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+    .err-msg { font-size: 11.5px; color: var(--gold-bright); min-height: 16px; }
+  </style>
+</head>
+<body>
+  <!-- PIN Lock Modal -->
+  <div id="pin-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="pin-title">
+    <div class="modal">
+      <h2 id="pin-title">LUN // COMMANDER ACCESS GATE</h2>
+      <p>문대표님 전용 원격 지휘 콘솔입니다. 외부 접속 시 PIN 인증 후 명령을 전송할 수 있습니다. (초기 기본 PIN: <strong>0000</strong> · 설정에서 즉시 변경 권장)</p>
+      <input id="pin-input" type="password" inputmode="numeric" maxlength="12" placeholder="PIN 입력 (기본: 0000)" />
+      <div id="pin-err" class="err-msg"></div>
+      <div class="modal-actions" style="justify-content:space-between;">
+        <button id="btn-local-bypass" type="button">로컬 PC 모드</button>
+        <button id="btn-pin-unlock" class="gold-btn" type="button">잠금 해제</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cloud Bridge & PIN Settings Modal -->
+  <div id="cfg-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="cfg-title">
+    <div class="modal" style="max-width:520px;">
+      <h2 id="cfg-title">CLOUD BRIDGE &amp; SECURITY SETTINGS</h2>
+      <p>모든 토큰·URL은 이 브라우저의 로컬 저장소에만 보관되며 GitHub 공개 코드에 기록되지 않습니다 (제11조).</p>
+      <div class="field">
+        <label for="cfg-bridge-url">Google Apps Script 웹앱 URL</label>
+        <input id="cfg-bridge-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+      <div class="field">
+        <label for="cfg-token">LUN_SECRET_TOKEN</label>
+        <input id="cfg-token" type="password" placeholder="Apps Script 스크립트 속성과 동일하게 입력" />
+      </div>
+      <div class="field">
+        <label for="cfg-drive-url">구글 드라이브 결과물 폴더 URL</label>
+        <input id="cfg-drive-url" type="url" placeholder="https://drive.google.com/drive/folders/..." />
+      </div>
+      <div class="field">
+        <label for="cfg-sheet-url">구글 시트 DB URL</label>
+        <input id="cfg-sheet-url" type="url" placeholder="https://docs.google.com/spreadsheets/d/..." />
+      </div>
+      <div class="field">
+        <label for="cfg-new-pin">새 PIN 변경 (선택 · 4~12자리)</label>
+        <input id="cfg-new-pin" type="password" inputmode="numeric" maxlength="12" placeholder="변경할 때만 입력" />
+      </div>
+      <div class="modal-actions">
+        <button id="btn-cfg-close" type="button">닫기</button>
+        <button id="btn-cfg-save" class="gold-btn" type="button">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Telemetry Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="emblem">LUN</div>
+      <div class="brand-text">
+        <div class="brand-title"><span>LUN</span> // XLUN COMMAND CENTER v1.2</div>
+        <div class="brand-sub">CONST-LUN-OS-01 v2.3 · 2.5D ORTHOGRAPHIC TACTICAL HUD · 지휘관: 문대표님</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="status-chip gold" id="top-mode-chip"><span class="dot"></span>UI/UX FOCUS · 미션 #01 HOLD</span>
+      <span class="status-chip" id="top-clock">--:--:-- KST</span>
+      <button id="btn-open-cfg" type="button">⚙️ 브릿지</button>
+      <label class="file-btn" title="로컬 lun_state.json 수동 로드">
+        📂 JSON
+        <input id="file-input" type="file" accept=".json" />
+      </label>
+      <button id="btn-refresh" type="button">🔄 동기화</button>
+    </div>
+  </header>
+
+  <!-- Main 65% / 35% Split -->
+  <main class="workspace">
+    <!-- LEFT 65%: 2.5D Orthographic Cyberpunk Futuristic Office -->
+    <section class="office-viewport" aria-label="2.5D 오소그래픽 미래형 사무실 뷰">
+      <div class="viewport-header">
+        <div class="vp-badge">
+          <span>SECTOR // <strong>XLUN_HQ_ISO_01</strong></span>
+          <span>|</span>
+          <span id="vp-mode-label">MODE: TIER 2 FULL OPS</span>
+        </div>
+        <div class="vp-badge" id="vp-credit-pill">
+          <span>IDLE LOUNGE: <strong id="vp-idle-count">1명 (0 CR)</strong></span>
+        </div>
+      </div>
+
+      <svg id="iso-svg" class="svg-stage" viewBox="0 0 1120 740" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <!-- Subtle Gold Glow Filter -->
+          <filter id="goldGlow" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="4" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+          <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#000000" flood-opacity="0.65" />
+          </filter>
+
+          <!-- Architectural Gradients -->
+          <linearGradient id="floorTop" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#191D25" />
+            <stop offset="50%" stop-color="#121419" />
+            <stop offset="100%" stop-color="#0E1015" />
+          </linearGradient>
+          <linearGradient id="slabLeft" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#1C2029" />
+            <stop offset="100%" stop-color="#0B0C10" />
+          </linearGradient>
+          <linearGradient id="slabRight" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#14171F" />
+            <stop offset="100%" stop-color="#08090C" />
+          </linearGradient>
+          <linearGradient id="glassWall" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="rgba(212,175,55,0.22)" />
+            <stop offset="25%" stop-color="rgba(52,59,72,0.26)" />
+            <stop offset="100%" stop-color="rgba(18,20,25,0.08)" />
+          </linearGradient>
+          <linearGradient id="goldBeam" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="rgba(245,184,65,0.42)" />
+            <stop offset="100%" stop-color="rgba(212,175,55,0.02)" />
+          </linearGradient>
+          <radialGradient id="goldAura" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="rgba(245,184,65,0.52)" />
+            <stop offset="65%" stop-color="rgba(212,175,55,0.14)" />
+            <stop offset="100%" stop-color="rgba(212,175,55,0)" />
+          </radialGradient>
+        </defs>
+
+        <!-- Background Subtle Architectural Grid -->
+        <g opacity="0.22" stroke="#232832" stroke-width="1">
+          <line x1="0" y1="120" x2="1120" y2="120" />
+          <line x1="0" y1="280" x2="1120" y2="280" />
+          <line x1="0" y1="440" x2="1120" y2="440" />
+          <line x1="0" y1="600" x2="1120" y2="600" />
+          <line x1="200" y1="0" x2="200" y2="740" />
+          <line x1="560" y1="0" x2="560" y2="740" />
+          <line x1="920" y1="0" x2="920" y2="740" />
+        </g>
+
+        <!-- Isometric Main Architectural Floor Platform -->
+        <g filter="url(#softShadow)">
+          <!-- Left & Right 3D Slab Thickness -->
+          <polygon points="80,385 560,655 560,682 80,412" fill="url(#slabLeft)" stroke="#2A303C" stroke-width="1" />
+          <polygon points="1040,385 560,655 560,682 1040,412" fill="url(#slabRight)" stroke="#232832" stroke-width="1" />
+          <!-- Top Diamond Floor -->
+          <polygon points="560,115 1040,385 560,655 80,385" fill="url(#floorTop)" stroke="#343B48" stroke-width="1.4" />
+        </g>
+
+        <!-- Isometric Floor Grid Lines -->
+        <g stroke="#232832" stroke-width="1" opacity="0.72">
+          <!-- NW to SE lines -->
+          <line x1="160" y1="340" x2="640" y2="610" />
+          <line x1="240" y1="295" x2="720" y2="565" />
+          <line x1="320" y1="250" x2="800" y2="520" />
+          <line x1="400" y1="205" x2="880" y2="475" />
+          <line x1="480" y1="160" x2="960" y2="430" />
+          <!-- NE to SW lines -->
+          <line x1="960" y1="340" x2="480" y2="610" />
+          <line x1="880" y1="295" x2="400" y2="565" />
+          <line x1="800" y1="250" x2="320" y2="520" />
+          <line x1="720" y1="205" x2="240" y2="475" />
+          <line x1="640" y1="160" x2="160" y2="430" />
+        </g>
+
+        <!-- Recessed Architectural Back Glass Partitions -->
+        <g>
+          <polygon points="560,115 80,385 80,335 560,65" fill="url(#glassWall)" stroke="#2D3340" stroke-width="1" />
+          <polygon points="560,115 1040,385 1040,335 560,65" fill="url(#glassWall)" stroke="#2D3340" stroke-width="1" />
+          <!-- Razor-thin Gold Trim on Top of Partitions -->
+          <line x1="560" y1="65" x2="80" y2="335" stroke="#D4AF37" stroke-width="1.2" opacity="0.55" />
+          <line x1="560" y1="65" x2="1040" y2="335" stroke="#D4AF37" stroke-width="1.2" opacity="0.55" />
+        </g>
+
+        <!-- Isometric Data Conduit Paths (Packet Trajectories) -->
+        <g id="conduits" fill="none" stroke-linecap="round">
+          <!-- Base muted conduits -->
+          <path id="path-res-prj" d="M 355,270 L 295,355 L 365,395" stroke="#2D3340" stroke-width="2.5" />
+          <path id="path-prj-adv" d="M 365,395 L 560,385" stroke="#2D3340" stroke-width="2.5" />
+          <path id="path-res-gov" d="M 355,270 L 560,225" stroke="#2D3340" stroke-width="2.5" />
+          <path id="path-gov-qa"  d="M 560,225 L 765,335" stroke="#2D3340" stroke-width="2.5" />
+          <path id="path-adv-qa"  d="M 560,385 L 765,335" stroke="#2D3340" stroke-width="2.5" />
+          <path id="path-qa-gate" d="M 765,335 L 775,475 L 725,505" stroke="#2D3340" stroke-width="2.5" />
+
+          <!-- Active Gold Illuminated Conduits (toggled by mode) -->
+          <path id="glow-res-prj" d="M 355,270 L 295,355 L 365,395" stroke="#D4AF37" stroke-width="1.6" stroke-dasharray="4 4" opacity="0.7" />
+          <path id="glow-prj-adv" d="M 365,395 L 560,385" stroke="#D4AF37" stroke-width="1.6" stroke-dasharray="4 4" opacity="0.7" />
+          <path id="glow-res-gov" d="M 355,270 L 560,225" stroke="#D4AF37" stroke-width="1.6" stroke-dasharray="4 4" opacity="0.7" />
+          <path id="glow-gov-qa"  d="M 560,225 L 765,335" stroke="#D4AF37" stroke-width="1.6" stroke-dasharray="4 4" opacity="0.7" />
+          <path id="glow-adv-qa"  d="M 560,385 L 765,335" stroke="#D4AF37" stroke-width="1.6" stroke-dasharray="4 4" opacity="0.7" />
+          <path id="glow-qa-gate" d="M 765,335 L 775,475 L 725,505" stroke="#F5B841" stroke-width="2" stroke-dasharray="5 4" opacity="0.85" />
+        </g>
+
+        <!-- STATION 1: 01 자원관리 (Resources Vault — Upper Left) -->
+        <g id="st-res" class="station-group" data-station="res">
+          <polygon class="station-rim" points="355,225 435,270 355,315 275,270" fill="#1A1D24" stroke="#343B48" stroke-width="1.3" />
+          <!-- Server Rack 1 & 2 (Isometric 3D Blocks) -->
+          <polygon points="315,245 340,231 365,245 340,259" fill="#2A303C" stroke="#3E4656" />
+          <polygon points="315,245 340,259 340,210 315,196" fill="#181B22" stroke="#343B48" />
+          <polygon points="365,245 340,259 340,210 365,196" fill="#121419" stroke="#2D3340" />
+          <polygon points="315,196 340,182 365,196 340,210" fill="#232832" stroke="#D4AF37" stroke-width="0.9" />
+          <!-- Amber Server LEDs -->
+          <line x1="322" y1="212" x2="334" y2="219" stroke="#F5B841" stroke-width="2" />
+          <line x1="322" y1="224" x2="334" y2="231" stroke="#D4AF37" stroke-width="1.5" opacity="0.75" />
+          <line x1="322" y1="236" x2="334" y2="243" stroke="#F5B841" stroke-width="1.5" />
+          <!-- Holo Console -->
+          <polygon points="370,262 400,278 400,256 370,240" fill="rgba(212,175,55,0.14)" stroke="#D4AF37" stroke-width="0.9" />
+        </g>
+
+        <!-- STATION 3: 03 AI통제 (Governance Spire — Center Top) -->
+        <g id="st-gov" class="station-group" data-station="gov">
+          <polygon class="station-rim" points="560,175 645,222 560,270 475,222" fill="#1A1D24" stroke="#343B48" stroke-width="1.3" />
+          <!-- Octagonal Control Spire -->
+          <polygon points="535,218 560,204 585,218 560,232" fill="#232832" stroke="#D4AF37" stroke-width="1" />
+          <polygon points="535,218 560,232 560,165 535,151" fill="#181B22" stroke="#343B48" />
+          <polygon points="585,218 560,232 560,165 585,151" fill="#111318" stroke="#2D3340" />
+          <polygon points="535,151 560,137 585,151 560,165" fill="#2A303C" stroke="#F5B841" stroke-width="1.2" />
+          <!-- Firewall Holo Ring -->
+          <ellipse id="gov-ring" cx="560" cy="151" rx="34" ry="16" fill="none" stroke="#D4AF37" stroke-width="1.2" stroke-dasharray="6 4" opacity="0.8" />
+        </g>
+
+        <!-- STATION 2: 02 프로젝트 (Projects Studio — Mid Left) -->
+        <g id="st-prj" class="station-group" data-station="prj">
+          <polygon class="station-rim" points="365,345 450,392 365,440 280,392" fill="#1A1D24" stroke="#343B48" stroke-width="1.3" />
+          <!-- Drafting Table -->
+          <polygon points="330,388 365,368 402,389 367,409" fill="#232832" stroke="#454E5E" stroke-width="1" />
+          <polygon points="330,388 367,409 367,418 330,397" fill="#14171F" />
+          <polygon points="402,389 367,409 367,418 402,398" fill="#0F1117" />
+          <!-- Dual Holo Screens -->
+          <polygon points="340,368 370,351 370,330 340,347" fill="rgba(212,175,55,0.12)" stroke="#D4AF37" stroke-width="0.9" />
+          <polygon points="374,351 402,367 402,346 374,330" fill="rgba(212,175,55,0.12)" stroke="#D4AF37" stroke-width="0.9" />
+        </g>
+
+        <!-- STATION 5: 소환 참모석 (Summoned Persona Dais — Dead Center) -->
+        <g id="st-adv" class="station-group" data-station="adv">
+          <ellipse class="station-rim" cx="560" cy="385" rx="84" ry="46" fill="#1A1D24" stroke="#D4AF37" stroke-width="1.4" />
+          <ellipse cx="560" cy="385" rx="60" ry="33" fill="#121419" stroke="#343B48" stroke-width="1" />
+          <!-- Holographic Projection Beam -->
+          <polygon id="adv-beam" points="518,380 602,380 584,310 536,310" fill="url(#goldBeam)" opacity="0.7" />
+          <ellipse cx="560" cy="385" rx="34" ry="18" fill="none" stroke="#F5B841" stroke-width="1.3" stroke-dasharray="4 3" />
+        </g>
+
+        <!-- STATION 4: 04 결과물검증 (QA Gate Lab — Mid Right) -->
+        <g id="st-qa" class="station-group" data-station="qa">
+          <polygon class="station-rim" points="765,288 850,335 765,382 680,335" fill="#1A1D24" stroke="#343B48" stroke-width="1.3" />
+          <!-- Inspection Scanner Arch -->
+          <polygon points="735,332 765,315 795,332 765,349" fill="#232832" stroke="#D4AF37" stroke-width="1" />
+          <path d="M 738,330 L 738,286 L 765,271 L 792,286 L 792,330" fill="none" stroke="#D4AF37" stroke-width="2" opacity="0.75" />
+          <polygon id="qa-scan-plane" points="742,326 788,326 788,290 742,290" fill="rgba(212,175,55,0.12)" />
+        </g>
+
+        <!-- ZONE 6: 휴게 라운지 (Idle Lounge — Bottom Left, 0 Credit Zone) -->
+        <g id="st-lounge" class="station-group" data-station="lounge">
+          <polygon class="station-rim" points="355,470 465,532 355,594 245,532" fill="#14171E" stroke="#343B48" stroke-width="1.2" stroke-dasharray="5 3" />
+          <!-- Minimalist Dark-Slate Lounge Sofa -->
+          <polygon points="295,525 335,502 365,519 325,542" fill="#232832" stroke="#3E4656" />
+          <polygon points="295,525 325,542 325,552 295,535" fill="#181B22" />
+          <polygon points="365,519 325,542 325,552 365,529" fill="#111318" />
+          <!-- 2 Stasis Rest Capsules -->
+          <ellipse cx="390" cy="528" rx="18" ry="10" fill="#1B1F28" stroke="#3E4656" />
+          <ellipse cx="422" cy="546" rx="18" ry="10" fill="#1B1F28" stroke="#3E4656" />
+          <text x="355" y="576" text-anchor="middle" fill="#6E7685" font-family="ui-monospace, monospace" font-size="10" letter-spacing="1">IDLE LOUNGE · 크레딧 소모 0</text>
+        </g>
+
+        <!-- ZONE 7: 지휘관 승인 게이트 (Commander Approval Gate — Bottom Right) -->
+        <g id="st-gate" class="station-group" data-station="gate">
+          <polygon class="station-rim" points="725,452 835,514 725,576 615,514" fill="#181B22" stroke="#D4AF37" stroke-width="1.5" />
+          <!-- Monumental Twin Pillars + Top Arch -->
+          <polygon points="682,506 694,499 694,435 682,442" fill="#232832" stroke="#D4AF37" stroke-width="1" />
+          <polygon points="756,548 768,541 768,477 756,484" fill="#232832" stroke="#D4AF37" stroke-width="1" />
+          <polygon points="682,442 694,435 768,477 756,484" fill="#2A303C" stroke="#F5B841" stroke-width="1.3" />
+          <!-- Gate Energy Field -->
+          <polygon id="gate-field" points="694,499 756,534 756,484 694,449" fill="rgba(245,184,65,0.18)" stroke="#F5B841" stroke-width="1" />
+          <text id="gate-label" x="725" y="562" text-anchor="middle" fill="#F5B841" font-family="ui-monospace, monospace" font-size="10" font-weight="700">COMMANDER APPROVAL GATE</text>
+        </g>
+
+        <!-- Dynamic Layers Rendered by JS -->
+        <g id="packets-layer"></g>
+        <g id="agents-layer"></g>
+        <g id="callouts-layer"></g>
+      </svg>
+
+      <div class="legend-bar">
+        <div class="legend-group">
+          <span class="legend-item"><span class="swatch-gold"></span>ACTIVE 에이전트 / 일감 패킷</span>
+          <span class="legend-item"><span class="swatch-idle"></span>IDLE 휴게 라운지 (크레딧 0)</span>
+        </div>
+        <div class="legend-group">
+          <span>구역 클릭 시 우측 HUD 상세 브리핑 표시</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT 35%: JARVIS Tactical HUD -->
+    <aside class="hud-column">
+      <!-- TOP: 2D Minimap + Core KPIs -->
+      <section class="panel">
+        <div class="panel-head">
+          <span class="panel-title">TACTICAL PIPELINE &amp; TELEMETRY</span>
+          <span class="panel-sub" id="hud-sync-src">LOCAL SNAPSHOT</span>
+        </div>
+
+        <div class="minimap" id="minimap">
+          <div class="mm-node active" data-mm="res">01 자원<span class="mm-state">ACTIVE</span></div>
+          <div class="mm-node" data-mm="prj">02 기획<span class="mm-state">IDLE</span></div>
+          <div class="mm-node active" data-mm="gov">03 통제<span class="mm-state">ACTIVE</span></div>
+          <div class="mm-node active" data-mm="qa">04 검수<span class="mm-state">ACTIVE</span></div>
+          <div class="mm-node active" data-mm="gate">승인<span class="mm-state">GATE</span></div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">누적 확보 여가시간</div>
+            <div class="kpi-val gold" id="kpi-leisure">14.0h / 주</div>
+            <div class="kpi-note">평일 19:30~21:00 · 22:00~07:00 보호</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">기대 수익</div>
+            <div class="kpi-val" id="kpi-rev">HOLD</div>
+            <div class="kpi-note" id="kpi-rev-note">미션 #01 일시정지 (지시 대기)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">잔여 크레딧</div>
+            <div class="kpi-val gold" id="kpi-credit">88%</div>
+            <div class="kpi-note">상한 100% 엄수 · 추가 API 0건</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">가동 TIER</div>
+            <div class="kpi-val gold" id="kpi-tier">Tier 2</div>
+            <div class="kpi-note" id="kpi-tier-note">4부서 정식 통제 · UI 집중</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MIDDLE: Operation Briefing Viewer & Voice/Text Command Console -->
+      <section class="panel" style="flex:1; display:flex; flex-direction:column;">
+        <div class="panel-head">
+          <span class="panel-title">OPERATION BRIEFING &amp; COMMAND</span>
+          <span class="panel-sub" id="bridge-status-text">SIMULATION</span>
+        </div>
+
+        <!-- 3 Simulation Demo Buttons -->
+        <div class="sim-bar">
+          <button id="sim-tier2" class="active-tab" type="button">⚡ 정상 Tier 2</button>
+          <button id="sim-tier1" type="button">🪶 경량 Tier 1</button>
+          <button id="sim-block" type="button">🛡️ 헌법 위배 차단</button>
+        </div>
+
+        <!-- Briefing Viewer -->
+        <div class="brief-box">
+          <div class="brief-tag" id="brief-tag">DIRECTIVE // UI/UX FOCUS &amp; HOLD</div>
+          <div class="brief-title" id="brief-title">미션 #01 일시정지(HOLD) · 커맨드 센터 UI/UX 집중 모드</div>
+          <div class="brief-body" id="brief-body">
+            문대표님 지시에 따라 모든 신규 미션·상품 제작을 즉시 동결했습니다. 좌측 2.5D 오피스 구역을 클릭하거나 상단 시뮬레이션 버튼으로 에이전트 가동·휴게 라운지 대기(크레딧 0)·헌법 차단 연출을 즉시 검수하실 수 있습니다.
+          </div>
+        </div>
+
+        <!-- Voice & Text Command Console -->
+        <div class="cmd-box" style="margin-top:auto;">
+          <div class="cmd-input-row">
+            <input id="cmd-input" type="text" placeholder="문대표님 지시 입력 (음성 또는 텍스트)..." />
+            <button id="btn-voice" type="button" title="Web Speech API 무료 음성 입력">🎙️</button>
+            <button id="btn-send" class="gold-btn" type="button">전송</button>
+          </div>
+          <div class="cmd-log" id="cmd-log">
+            <div class="cmd-log-line"><strong>[SYSTEM]</strong> LUN v1.2 2.5D 모노-골드 HUD 가동 완료.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BOTTOM: Commander Approval Buttons & PIN Lock Toggle -->
+      <section class="panel">
+        <div class="panel-head" style="margin-bottom:8px;">
+          <span class="panel-title">COMMANDER AUTHORIZATION GATE</span>
+          <span class="panel-sub">제9조 비가역 승인</span>
+        </div>
+        <div class="decision-grid">
+          <button id="btn-approve" class="gold-btn" type="button">출정 승인 (APPROVE)</button>
+          <button id="btn-reject" type="button">재기획·보류 (REJECT)</button>
+        </div>
+        <div class="pin-row">
+          <span id="pin-status-label">PIN 잠금: 로컬 해제 상태</span>
+          <div style="display:flex; gap:6px;">
+            <a id="qlink-drive" href="#" target="_blank" rel="noopener" style="color:var(--text-secondary);text-decoration:none;border:1px solid var(--border-ash);padding:3px 8px;border-radius:4px;">Drive</a>
+            <a id="qlink-sheet" href="#" target="_blank" rel="noopener" style="color:var(--text-secondary);text-decoration:none;border:1px solid var(--border-ash);padding:3px 8px;border-radius:4px;">Sheet</a>
+            <button id="btn-pin-toggle" type="button" style="padding:3px 9px;font-size:11px;">🔒 PIN 잠금</button>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "LUN_V12_CONFIG";
+
+    function simpleHash(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return "fnv_" + (h >>> 0).toString(16);
+    }
+
+    function loadConfig() {
+      const isRemote = window.location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(window.location.hostname);
+      const def = {
+        bridgeUrl: "",
+        token: "",
+        driveUrl: "",
+        sheetUrl: "",
+        pinLocked: isRemote,
+        pinHash: simpleHash("0000")
+      };
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...def, ...JSON.parse(raw) } : def;
+      } catch {
+        return def;
+      }
+    }
+
+    function saveConfig(c) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(c)); } catch {}
+    }
+
+    let config = loadConfig();
+
+    // Station coordinates on the 2.5D Isometric Floor
+    const STATION_POS = {
+      res:    { x: 355, y: 270, label: "01 자원관리",   cx: 170, cy: 170 },
+      prj:    { x: 365, y: 392, label: "02 프로젝트",   cx: 130, cy: 360 },
+      gov:    { x: 560, y: 222, label: "03 AI통제",     cx: 560, cy: 78  },
+      qa:     { x: 765, y: 335, label: "04 결과물검증", cx: 950, cy: 235 },
+      adv:    { x: 560, y: 385, label: "소환 참모석",   cx: 560, cy: 482 },
+      gate:   { x: 725, y: 514, label: "지휘관 승인 게이트", cx: 950, cy: 525 },
+      lounge: { x: 355, y: 532, label: "휴게 라운지",   cx: 155, cy: 575 }
+    };
+
+    // Idle Lounge resting slots (up to 4 agents)
+    const LOUNGE_SLOTS = [
+      { x: 318, y: 525 },
+      { x: 352, y: 540 },
+      { x: 390, y: 526 },
+      { x: 422, y: 544 }
+    ];
+
+    // 3 Simulation Modes
+    const MODES = {
+      tier2: {
+        id: "tier2",
+        label: "MODE: TIER 2 FULL OPS",
+        tierText: "Tier 2",
+        tierNote: "4부서 정식 가동 · UI/UX 집중",
+        credit: "88%",
+        rev: "HOLD",
+        revNote: "미션 #01 일시정지 (승인 대기)",
+        briefTag: "SIMULATION // TIER 2 FULL ORCHESTRATION",
+        briefTitle: "정상 Tier 2 가동 — 4부서 + 소환 참모석 정식 파이프라인",
+        briefBody: "자원관리·AI통제·QA검증·소환 참모석이 황금빛 오라와 함께 실시간으로 협업하며, 보류된 미션 #01 담당 에이전트(02 프로젝트)만 휴게 라운지에서 크레딧 소모 0 상태로 대기 중입니다.",
+        gateText: "APPROVAL READY",
+        activeConduits: ["res-gov", "gov-qa", "adv-qa", "qa-gate"],
+        stations: {
+          res: { status: "ACTIVE", task: "크레딧 88% 잔여 감시" },
+          prj: { status: "IDLE",   task: "미션 #01 HOLD (0 CR)" },
+          gov: { status: "ACTIVE", task: "제1~11조 보안 통제" },
+          qa:  { status: "ACTIVE", task: "2.5D UI/UX 합동 검수" },
+          adv: { status: "ACTIVE", task: "UI/UX 아트 디렉터 지휘" },
+          gate:{ status: "ACTIVE", task: "문대표님 승인 대기" }
+        }
+      },
+      tier1: {
+        id: "tier1",
+        label: "MODE: TIER 1 LIGHT PASS",
+        tierText: "Tier 1",
+        tierNote: "단독 경량 패스 · 멀티에이전트 OFF",
+        credit: "96%",
+        rev: "HOLD",
+        revNote: "초저비용 경량 실행 모드",
+        briefTag: "SIMULATION // TIER 1 LIGHTWEIGHT PASS (제6조)",
+        briefTitle: "경량 Tier 1 가동 — 단독 즉시 처리 · 3개 부서 휴게 라운지 대기",
+        briefBody: "단순·반복 작업에 불필요한 멀티에이전트를 띄우지 않습니다. 소환 참모석(1인 관점)과 자원 감시만 최소 가동하고, 나머지 부서 에이전트는 휴게 라운지에 대기시켜 크레딧 소모를 0으로 억제합니다.",
+        gateText: "AUTO-CHECK ONLY",
+        activeConduits: ["res-gov"],
+        stations: {
+          res: { status: "ACTIVE", task: "경량 쿼터 감시 (96%)" },
+          prj: { status: "IDLE",   task: "휴게 라운지 대기 (0 CR)" },
+          gov: { status: "IDLE",   task: "휴게 라운지 대기 (0 CR)" },
+          qa:  { status: "IDLE",   task: "휴게 라운지 대기 (0 CR)" },
+          adv: { status: "ACTIVE", task: "1줄 페르소나 즉시 처리" },
+          gate:{ status: "IDLE",   task: "경량 패스 통과" }
+        }
+      },
+      blocked: {
+        id: "blocked",
+        label: "MODE: CONSTITUTION BLOCKED",
+        tierText: "BLOCKED",
+        tierNote: "제4조/제9조 위반 감지 · 실행 중단",
+        credit: "88%",
+        rev: "BLOCKED",
+        revNote: "문대표님 역피드백 재고 요청",
+        briefTag: "ALERT // CONSTITUTION VIOLATION INTERCEPTED (제8조 3항)",
+        briefTitle: "헌법 위배 차단 — 미승인 유료 API / 외부 게시 시도 즉시 봉쇄",
+        briefBody: "03 AI통제와 04 QA Gate가 크레딧 상한 초과 및 미승인 외부 게시 시도를 감지해 지휘관 승인 게이트를 즉시 봉쇄했습니다. 추가 토큰 소모를 중단하고 문대표님께 역피드백 보고를 올립니다.",
+        gateText: "LOCKED // BLOCKED",
+        activeConduits: ["res-gov", "gov-qa"],
+        stations: {
+          res: { status: "ACTIVE",  task: "유료 API 과금 시도 감지" },
+          prj: { status: "IDLE",    task: "실행 강제 중단 (0 CR)" },
+          gov: { status: "BLOCKED", task: "제4조·제9조 위반 차단!" },
+          qa:  { status: "BLOCKED", task: "산출물 반려 (REJECT)" },
+          adv: { status: "ACTIVE",  task: "역피드백 대안 보고 작성" },
+          gate:{ status: "BLOCKED", task: "외부 액션 전면 봉쇄" }
+        }
+      }
+    };
+
+    let currentMode = MODES.tier2;
+    let activePackets = [];
+
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function appendLog(tag, msg) {
+      const box = document.getElementById("cmd-log");
+      const line = document.createElement("div");
+      line.className = "cmd-log-line";
+      const t = new Date().toTimeString().slice(0, 8);
+      line.innerHTML = `<strong>[${escapeHtml(tag)} ${t}]</strong> ${escapeHtml(msg)}`;
+      box.prepend(line);
+    }
+
+    function renderScene(mode) {
+      currentMode = mode;
+
+      // Update top & KPI HUD
+      document.getElementById("vp-mode-label").textContent = mode.label;
+      document.getElementById("kpi-tier").textContent = mode.tierText;
+      document.getElementById("kpi-tier-note").textContent = mode.tierNote;
+      document.getElementById("kpi-credit").textContent = mode.credit;
+      document.getElementById("kpi-rev").textContent = mode.rev;
+      document.getElementById("kpi-rev-note").textContent = mode.revNote;
+
+      document.getElementById("brief-tag").textContent = mode.briefTag;
+      document.getElementById("brief-title").textContent = mode.briefTitle;
+      document.getElementById("brief-body").textContent = mode.briefBody;
+      document.getElementById("gate-label").textContent = mode.gateText;
+
+      // Update active simulation tab styles
+      ["tier2", "tier1", "blocked"].forEach(k => {
+        const btn = document.getElementById(k === "blocked" ? "sim-block" : `sim-${k}`);
+        btn.classList.toggle("active-tab", mode.id === k);
+      });
+
+      // Update Conduits
+      const allConduits = ["res-prj", "prj-adv", "res-gov", "gov-qa", "adv-qa", "qa-gate"];
+      allConduits.forEach(id => {
+        const el = document.getElementById(`glow-${id}`);
+        if (!el) return;
+        const on = mode.activeConduits.includes(id);
+        el.setAttribute("opacity", on ? "0.9" : "0.08");
+        el.setAttribute("stroke", mode.id === "blocked" && on ? "#F5B841" : "#D4AF37");
+      });
+
+      // Update Gate Energy Field
+      const gateField = document.getElementById("gate-field");
+      if (mode.id === "blocked") {
+        gateField.setAttribute("fill", "rgba(245,184,65,0.34)");
+        gateField.classList.add("alert-pulse");
+      } else if (mode.id === "tier1") {
+        gateField.setAttribute("fill", "rgba(52,59,72,0.22)");
+        gateField.classList.remove("alert-pulse");
+      } else {
+        gateField.setAttribute("fill", "rgba(245,184,65,0.18)");
+        gateField.classList.remove("alert-pulse");
+      }
+
+      // Update 2D Minimap
+      document.querySelectorAll(".mm-node").forEach(node => {
+        const key = node.dataset.mm;
+        const st = mode.stations[key] || { status: "IDLE" };
+        node.classList.remove("active", "blocked");
+        if (st.status === "ACTIVE") node.classList.add("active");
+        if (st.status === "BLOCKED") node.classList.add("blocked");
+        node.querySelector(".mm-state").textContent = st.status;
+      });
+
+      // Render Agents (Working at Console vs Resting in Idle Lounge)
+      const agentsLayer = document.getElementById("agents-layer");
+      const calloutsLayer = document.getElementById("callouts-layer");
+      let agentsSvg = "";
+      let calloutsSvg = "";
+      let idleIdx = 0;
+
+      const deptKeys = ["res", "prj", "gov", "qa", "adv"];
+      deptKeys.forEach(key => {
+        const info = mode.stations[key];
+        const pos = STATION_POS[key];
+        const isIdle = info.status === "IDLE";
+        const isBlocked = info.status === "BLOCKED";
+
+        if (isIdle) {
+          const slot = LOUNGE_SLOTS[idleIdx % LOUNGE_SLOTS.length];
+          idleIdx++;
+          agentsSvg += `
+            <g transform="translate(${slot.x}, ${slot.y})">
+              <ellipse cx="0" cy="4" rx="11" ry="6" fill="rgba(0,0,0,0.45)" />
+              <circle cx="0" cy="-14" r="5" fill="#5A6375" stroke="#8C94A4" stroke-width="0.9" />
+              <path d="M -7,-2 C -7,-9 7,-9 7,-2 L 5,4 L -5,4 Z" fill="#343B48" stroke="#6E7685" stroke-width="0.9" />
+              <text x="0" y="-23" text-anchor="middle" fill="#7E8594" font-family="ui-monospace, monospace" font-size="8.5">${key.toUpperCase()} · 0CR</text>
+            </g>
+          `;
+        } else {
+          const ringColor = isBlocked ? "#F5B841" : "#D4AF37";
+          const pulseCls = isBlocked ? "alert-pulse" : "aura-pulse";
+          agentsSvg += `
+            <g transform="translate(${pos.x}, ${pos.y - 4})" class="agent-active">
+              <ellipse cx="0" cy="4" rx="24" ry="13" fill="url(#goldAura)" class="${pulseCls}" />
+              <ellipse cx="0" cy="4" rx="14" ry="7.5" fill="none" stroke="${ringColor}" stroke-width="1.3" />
+              <circle cx="0" cy="-18" r="5.8" fill="#F5B841" filter="url(#goldGlow)" />
+              <path d="M -8,-4 C -8,-12 8,-12 8,-4 L 6,4 L -6,4 Z" fill="#232832" stroke="#F5B841" stroke-width="1.2" />
+            </g>
+          `;
+        }
+
+        // Leader-Line Callout Pin
+        const badgeStroke = isIdle ? "#343B48" : "#D4AF37";
+        const statusColor = isIdle ? "#7E8594" : "#F5B841";
+        const boxW = 166;
+        const boxH = 40;
+        const bx = pos.cx - boxW / 2;
+        const by = pos.cy - boxH / 2;
+        const anchorX = pos.cx < pos.x ? bx + boxW : (pos.cx > pos.x ? bx : pos.cx);
+        const anchorY = pos.cy < pos.y ? by + boxH : by;
+
+        calloutsSvg += `
+          <g class="station-group" data-station="${key}">
+            <polyline points="${pos.x},${pos.y - 16} ${pos.x},${anchorY} ${anchorX},${anchorY}" fill="none" stroke="${badgeStroke}" stroke-width="1" opacity="0.85" />
+            <circle cx="${pos.x}" cy="${pos.y - 16}" r="2.6" fill="${statusColor}" />
+            <rect x="${bx}" y="${by}" width="${boxW}" height="${boxH}" rx="4" fill="rgba(12,14,18,0.9)" stroke="${badgeStroke}" stroke-width="1" />
+            <text x="${bx + 9}" y="${by + 15}" fill="#ECEAE4" font-size="10.5" font-weight="700">${pos.label}</text>
+            <text x="${bx + boxW - 8}" y="${by + 15}" text-anchor="end" fill="${statusColor}" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">${info.status}</text>
+            <text x="${bx + 9}" y="${by + 31}" fill="#9BA2AE" font-size="9.5">${escapeHtml(info.task)}</text>
+          </g>
+        `;
+      });
+
+      document.getElementById("vp-idle-count").textContent = `${idleIdx}명 (0 CR)`;
+      agentsLayer.innerHTML = agentsSvg;
+      calloutsLayer.innerHTML = calloutsSvg;
+
+      // Bind click handlers for newly rendered callouts
+      calloutsLayer.querySelectorAll("[data-station]").forEach(el => {
+        el.addEventListener("click", () => inspectStation(el.dataset.station));
+      });
+
+      // Reset animated packets along active conduits
+      rebuildPackets(mode.activeConduits);
+    }
+
+    function inspectStation(key) {
+      const pos = STATION_POS[key];
+      if (!pos) return;
+      if (key === "lounge") {
+        document.getElementById("brief-tag").textContent = "ZONE // IDLE LOUNGE (제4조 크레딧 보호)";
+        document.getElementById("brief-title").textContent = "휴게 라운지 — 비활성 에이전트 크레딧 소모 0 구역";
+        document.getElementById("brief-body").textContent = "현재 과업에 불필요한 부서 에이전트는 휴게 라운지에 배치되어 토큰·크레딧 소모를 완전히 차단합니다.";
+        return;
+      }
+      const st = currentMode.stations[key] || { status: "ACTIVE", task: "대기 중" };
+      document.getElementById("brief-tag").textContent = `STATION INSPECT // ${pos.label} [${st.status}]`;
+      document.getElementById("brief-title").textContent = `${pos.label} — ${st.task}`;
+      document.getElementById("brief-body").textContent =
+        st.status === "IDLE"
+          ? "현재 해당 부서는 휴게 라운지에서 대기 중입니다 (크레딧 소모 0). 문대표님 지시 시 즉시 콘솔로 복귀합니다."
+          : st.status === "BLOCKED"
+            ? "헌법 제4조/제9조 위반 징후가 포착되어 자동 차단되었습니다. 우측 하단 결재 버튼 또는 명령창으로 재지시해 주십시오."
+            : "황금빛 데이터 파이프라인과 동기화되어 정상 가동 중입니다. 모든 비가역 외부 액션은 지휘관 승인 게이트를 거칩니다.";
+    }
+
+    // Real-time Gold Packet Animation Engine
+    function rebuildPackets(conduitIds) {
+      const layer = document.getElementById("packets-layer");
+      layer.innerHTML = "";
+      activePackets = [];
+
+      conduitIds.forEach((cid, idx) => {
+        const pathEl = document.getElementById(`path-${cid}`);
+        if (!pathEl) return;
+        const len = pathEl.getTotalLength();
+        for (let p = 0; p < 2; p++) {
+          const g = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+          g.setAttribute("points", "0,-5 5,0 0,5 -5,0");
+          g.setAttribute("fill", "#F5B841");
+          g.setAttribute("filter", "url(#goldGlow)");
+          layer.appendChild(g);
+          activePackets.push({
+            el: g,
+            path: pathEl,
+            len,
+            t: (p * 0.5 + idx * 0.17) % 1,
+            speed: 0.0038 + (idx % 3) * 0.0007
+          });
+        }
+      });
+    }
+
+    function animatePackets() {
+      for (const pkt of activePackets) {
+        pkt.t = (pkt.t + pkt.speed) % 1;
+        const pt = pkt.path.getPointAtLength(pkt.t * pkt.len);
+        pkt.el.setAttribute("transform", `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`);
+      }
+      requestAnimationFrame(animatePackets);
+    }
+
+    // Station click bindings (static base SVG groups)
+    document.querySelectorAll("#iso-svg > g[data-station]").forEach(el => {
+      el.addEventListener("click", () => inspectStation(el.dataset.station));
+    });
+
+    // Simulation Demo Buttons
+    document.getElementById("sim-tier2").addEventListener("click", () => {
+      renderScene(MODES.tier2);
+      appendLog("SIM", "정상 Tier 2 정식 가동 시뮬레이션 전환");
+    });
+    document.getElementById("sim-tier1").addEventListener("click", () => {
+      renderScene(MODES.tier1);
+      appendLog("SIM", "경량 Tier 1 패스 전환 — 3개 부서 휴게 라운지(0 CR) 이동");
+    });
+    document.getElementById("sim-block").addEventListener("click", () => {
+      renderScene(MODES.blocked);
+      appendLog("ALERT", "헌법 위배 차단 시뮬레이션 — 승인 게이트 전면 봉쇄");
+    });
+
+    // Commander Approve / Reject Buttons
+    document.getElementById("btn-approve").addEventListener("click", () => {
+      if (currentMode.id === "blocked") {
+        document.getElementById("brief-tag").textContent = "BLOCKED // CONSTITUTION LOCK (제4·9조)";
+        document.getElementById("brief-title").textContent = "헌법 위배 차단 상태에서는 출정 승인 불가";
+        document.getElementById("brief-body").textContent = "먼저 위반 사유를 해소하거나 [재기획·보류]로 초기화한 뒤 정상 Tier 2 모드에서 승인해 주십시오.";
+        appendLog("BLOCKED", "헌법 차단 상태 — 출정 승인 거부됨");
+        return;
+      }
+      document.getElementById("gate-label").textContent = "APPROVED BY COMMANDER";
+      document.getElementById("brief-tag").textContent = "AUTHORIZED // COMMANDER APPROVAL";
+      document.getElementById("brief-title").textContent = "문대표님 출정 승인(APPROVE) 기록 완료";
+      document.getElementById("brief-body").textContent = "승인 신호가 지휘관 승인 게이트에 기록되었습니다. 현재 UI/UX 집중 모드이므로 실제 외부 게시·결제는 별도 실행 지시 시에만 진행됩니다.";
+      appendLog("APPROVE", "문대표님 출정 승인 신호 입력 완료");
+    });
+
+    document.getElementById("btn-reject").addEventListener("click", () => {
+      renderScene(MODES.tier1);
+      document.getElementById("gate-label").textContent = "HELD // REPLAN";
+      document.getElementById("brief-tag").textContent = "HOLD // COMMANDER REJECT";
+      document.getElementById("brief-title").textContent = "재기획·보류(REJECT) — 비필수 에이전트 휴게 라운지 복귀";
+      document.getElementById("brief-body").textContent = "작전을 보류하고 비필수 부서를 휴게 라운지(크레딧 소모 0)로 복귀시켰습니다. 수정 지시를 입력해 주십시오.";
+      appendLog("REJECT", "재기획·보류 처리 — 크레딧 절약 대기 전환");
+    });
+
+    // Voice & Text Command Send (Apps Script Bridge or Local Simulation)
+    async function sendCommand() {
+      const inp = document.getElementById("cmd-input");
+      const text = inp.value.trim();
+      if (!text) return;
+
+      const isLocal = ["3d", "렌더", "영상", "로컬", "코드", "빌드"].some(k => text.toLowerCase().includes(k));
+      const modeTag = isLocal ? "LOCAL_PC" : "CLOUD_IMMEDIATE";
+
+      if (config.bridgeUrl && config.token) {
+        try {
+          const res = await fetch(config.bridgeUrl, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "command", token: config.token, command: text, mode: modeTag, source: "HUD_V12" })
+          });
+          const data = await res.json();
+          if (data.ok) {
+            appendLog("CLOUD", `[${data.command_id}] ${text}`);
+            inp.value = "";
+            return;
+          }
+          appendLog("ERR", data.error || "브릿지 인증 실패");
+          return;
+        } catch {
+          appendLog("WARN", "원격 브릿지 미응답 — 로컬 시뮬레이션으로 기록");
+        }
+      }
+
+      appendLog(modeTag === "LOCAL_PC" ? "LOCAL_Q" : "CLOUD_SIM", text);
+      document.getElementById("brief-tag").textContent = `COMMAND RECEIVED // ${modeTag}`;
+      document.getElementById("brief-title").textContent = text;
+      document.getElementById("brief-body").textContent =
+        modeTag === "LOCAL_PC"
+          ? "[LOCAL PC 대기열] 고부하/로컬 작업으로 분류되었습니다. 집 PC 가동 시 sync_local_pc.py --in으로 자동 수신됩니다."
+          : "[CLOUD 즉시 접수] 경량 지시로 분류되었습니다. Apps Script 브릿지 URL 연결 시 구글 시트 Command_Queue에 실시간 적재됩니다.";
+      inp.value = "";
+    }
+
+    document.getElementById("btn-send").addEventListener("click", sendCommand);
+    document.getElementById("cmd-input").addEventListener("keydown", e => { if (e.key === "Enter") sendCommand(); });
+
+    // Free Web Speech API Voice Input
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    document.getElementById("btn-voice").addEventListener("click", () => {
+      if (!SpeechRecognition) {
+        appendLog("VOICE", "현재 브라우저는 Web Speech API 미지원 (Chrome/Edge 권장)");
+        return;
+      }
+      const rec = new SpeechRecognition();
+      rec.lang = "ko-KR";
+      rec.onresult = (e) => {
+        const txt = e.results[0][0].transcript;
+        document.getElementById("cmd-input").value = txt;
+        appendLog("VOICE", `음성 인식: "${txt}"`);
+      };
+      rec.onerror = (e) => appendLog("VOICE", `음성 입력 종료 (${e.error})`);
+      rec.start();
+    });
+
+    // PIN Lock & Settings Modals
+    function updateConfigUi() {
+      const linked = Boolean(config.bridgeUrl && config.token);
+      document.getElementById("bridge-status-text").textContent = linked ? "APPS SCRIPT LINKED" : "SIMULATION";
+      document.getElementById("pin-status-label").textContent = config.pinLocked ? "PIN 잠금: 활성화 (외부 보호)" : "PIN 잠금: 로컬 해제 상태";
+      const dLink = document.getElementById("qlink-drive");
+      const sLink = document.getElementById("qlink-sheet");
+      dLink.href = config.driveUrl || "#";
+      sLink.href = config.sheetUrl || "#";
+      dLink.onclick = e => { if (!config.driveUrl) { e.preventDefault(); openCfg(); } };
+      sLink.onclick = e => { if (!config.sheetUrl) { e.preventDefault(); openCfg(); } };
+    }
+
+    function openPinModal() {
+      document.getElementById("pin-input").value = "";
+      document.getElementById("pin-err").textContent = "";
+      document.getElementById("pin-overlay").classList.add("open");
+      document.getElementById("pin-input").focus();
+    }
+
+    function unlockPin() {
+      const v = document.getElementById("pin-input").value.trim();
+      if (simpleHash(v) === config.pinHash) {
+        document.getElementById("pin-overlay").classList.remove("open");
+        appendLog("AUTH", "문대표님 PIN 인증 완료");
+      } else {
+        document.getElementById("pin-err").textContent = "PIN이 일치하지 않습니다.";
+      }
+    }
+
+    function openCfg() {
+      document.getElementById("cfg-bridge-url").value = config.bridgeUrl || "";
+      document.getElementById("cfg-token").value = config.token || "";
+      document.getElementById("cfg-drive-url").value = config.driveUrl || "";
+      document.getElementById("cfg-sheet-url").value = config.sheetUrl || "";
+      document.getElementById("cfg-new-pin").value = "";
+      document.getElementById("cfg-overlay").classList.add("open");
+    }
+
+    document.getElementById("btn-pin-toggle").addEventListener("click", () => {
+      config.pinLocked = true;
+      saveConfig(config);
+      updateConfigUi();
+      openPinModal();
+    });
+    document.getElementById("btn-pin-unlock").addEventListener("click", unlockPin);
+    document.getElementById("pin-input").addEventListener("keydown", e => { if (e.key === "Enter") unlockPin(); });
+    document.getElementById("btn-local-bypass").addEventListener("click", () => {
+      if (window.location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(window.location.hostname)) {
+        config.pinLocked = false;
+        saveConfig(config);
+        updateConfigUi();
+        document.getElementById("pin-overlay").classList.remove("open");
+      } else {
+        document.getElementById("pin-err").textContent = "외부 원격 접속에서는 PIN 인증이 필수입니다.";
+      }
+    });
+
+    document.getElementById("btn-open-cfg").addEventListener("click", openCfg);
+    document.getElementById("btn-cfg-close").addEventListener("click", () => document.getElementById("cfg-overlay").classList.remove("open"));
+    document.getElementById("btn-cfg-save").addEventListener("click", () => {
+      config.bridgeUrl = document.getElementById("cfg-bridge-url").value.trim();
+      config.token = document.getElementById("cfg-token").value.trim();
+      config.driveUrl = document.getElementById("cfg-drive-url").value.trim();
+      config.sheetUrl = document.getElementById("cfg-sheet-url").value.trim();
+      const np = document.getElementById("cfg-new-pin").value.trim();
+      if (np.length >= 4) config.pinHash = simpleHash(np);
+      saveConfig(config);
+      updateConfigUi();
+      document.getElementById("cfg-overlay").classList.remove("open");
+      appendLog("CFG", "클라우드 브릿지 및 보안 설정 저장 완료");
+    });
+
+    // Load lun_state.json (live or manual file picker)
+    async function syncState() {
+      try {
+        const res = await fetch("./lun_state.json", { cache: "no-store" });
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        document.getElementById("hud-sync-src").textContent = "LIVE: lun_state.json";
+        if (data.kpis) {
+          document.getElementById("kpi-leisure").textContent = data.kpis.reclaimed_leisure_hours || "14.0h / 주";
+          document.getElementById("kpi-credit").textContent = `${data.kpis.credit_remaining_percent ?? 88}%`;
+        }
+        appendLog("SYNC", "lun_state.json 최신 상태 동기화 완료");
+      } catch {
+        document.getElementById("hud-sync-src").textContent = "LOCAL SNAPSHOT (file://)";
+      }
+    }
+
+    document.getElementById("btn-refresh").addEventListener("click", syncState);
+    document.getElementById("file-input").addEventListener("change", e => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const data = JSON.parse(String(r.result));
+          document.getElementById("hud-sync-src").textContent = `FILE: ${f.name}`;
+          if (data.kpis) {
+            document.getElementById("kpi-leisure").textContent = data.kpis.reclaimed_leisure_hours || "14.0h / 주";
+            document.getElementById("kpi-credit").textContent = `${data.kpis.credit_remaining_percent ?? 88}%`;
+          }
+          appendLog("SYNC", `수동 로드 완료 (${f.name})`);
+        } catch {
+          appendLog("ERR", "유효하지 않은 JSON 파일입니다.");
+        }
+      };
+      r.readAsText(f, "utf-8");
+    });
+
+    // KST Live Clock (Asia/Seoul pinned)
+    function tickClock() {
+      const kst = new Date().toLocaleTimeString("ko-KR", { timeZone: "Asia/Seoul", hour12: false });
+      document.getElementById("top-clock").textContent = `${kst} KST`;
+    }
+
+    // Boot
+    tickClock();
+    setInterval(tickClock, 1000);
+    updateConfigUi();
+    renderScene(MODES.tier2);
+    animatePackets();
+    syncState();
+    if (config.pinLocked) openPinModal();
+  </script>
+</body>
+</html>

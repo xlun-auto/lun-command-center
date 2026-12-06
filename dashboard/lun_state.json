@@ -1,0 +1,78 @@
+{
+  "system": {
+    "name": "LUN (룬) 커맨드 센터",
+    "version": "v1.2 Tactical 2.5D",
+    "constitution": "CONST-LUN-OS-01 v2.3",
+    "commander": "문대표님",
+    "brand": "XLUN",
+    "status": "UI_FOCUS_MODE",
+    "active_tier": "Tier 2",
+    "architecture": "Cloud-First Hybrid (Drive + GitHub Pages + Sheets/Apps Script)",
+    "last_updated": "2026-12-06T10:55:00+09:00"
+  },
+  "kpis": {
+    "reclaimed_leisure_hours": "14.0h / 주",
+    "leisure_window_summary": "평일 19:30~21:00 · 22:00~07:00 · 주말 자유",
+    "expected_revenue": "HOLD (미션 #01 보류)",
+    "credit_remaining_percent": 88,
+    "credit_usage_percent": 12,
+    "active_tier": "Tier 2 (UI 집중)"
+  },
+  "directive": {
+    "title": "UI/UX 집중 구축 & 웹 배포 모드 (미션 #01 일시정지)",
+    "status": "HOLD_MISSIONS",
+    "persona": "하이엔드 게임 UI/UX 아트 디렉터 & 프론트엔드 아키텍트",
+    "summary": "미션 #01 및 모든 상품 제작을 즉시 일시정지(HOLD)했습니다. 오직 커맨드 센터 2.5D 모노-골드 UI/UX 완성 및 GitHub Pages 배포에만 집중 중이며, 문대표님의 디자인 검수 및 승인 후 다음 작전을 개시합니다."
+  },
+  "stations": [
+    {
+      "id": "res",
+      "code": "01 자원관리",
+      "status": "ACTIVE",
+      "agent": "Resource Sentinel",
+      "task": "크레딧 상한 100% 감시 · 잔여 88%",
+      "credit_cost": "LOW"
+    },
+    {
+      "id": "prj",
+      "code": "02 프로젝트",
+      "status": "IDLE",
+      "agent": "Mission Director",
+      "task": "미션 #01 일시정지(HOLD) · 휴게 라운지 대기",
+      "credit_cost": "0"
+    },
+    {
+      "id": "gov",
+      "code": "03 AI통제",
+      "status": "ACTIVE",
+      "agent": "Governance Core",
+      "task": "헌법 제1~11조 및 PIN/토큰 보안 통제",
+      "credit_cost": "LOW"
+    },
+    {
+      "id": "qa",
+      "code": "04 결과물검증",
+      "status": "ACTIVE",
+      "agent": "QA Gatekeeper",
+      "task": "커맨드 센터 2.5D UI/UX 무결성 검수",
+      "credit_cost": "LOW"
+    },
+    {
+      "id": "adv",
+      "code": "소환 참모석",
+      "status": "ACTIVE",
+      "agent": "UI/UX 아트 디렉터",
+      "task": "모노-골드 오소그래픽 HUD 렌더링 지휘",
+      "credit_cost": "OPT"
+    }
+  ],
+  "command_queue": [
+    {
+      "command_id": "CMD-20261206-105100",
+      "created_at": "2026-12-06T10:51:00+09:00",
+      "command": "미션 #01 전면 보류 · 2.5D 모노-골드 UI/UX 집중 구축 및 GitHub Pages 준비",
+      "execution_mode": "CLOUD_IMMEDIATE",
+      "status": "DONE"
+    }
+  ]
+}
