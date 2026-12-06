@@ -232,7 +232,7 @@ function callGeminiFlash_(commandText) {
     generationConfig: { temperature: 0.4, maxOutputTokens: 1024 }
   };
 
-  const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+  const models = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-flash'];
   for (var i = 0; i < models.length; i++) {
     try {
       const url = 'https://generativelanguage.googleapis.com/v1beta/models/' +
