@@ -659,6 +659,7 @@
   <script>
     const STORAGE_KEY = "LUN_V17_CONFIG";
     const GUIDE_HIDE_KEY = "LUN_V17_HIDE_GUIDE";
+    const HISTORY_KEY = "LUN_V18_STREAM_HISTORY";
 
     function escapeHtml(s) {
       return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
@@ -750,20 +751,34 @@
       });
     }
 
-    // Append message to the Enlarged LUN Master Stream
-    function addStreamMessage(senderType, speaker, body) {
+    // Append message to the Enlarged LUN Master Stream (with localStorage persistence!)
+    let streamHistory = [];
+    try {
+      const savedHist = localStorage.getItem(HISTORY_KEY);
+      if (savedHist) streamHistory = JSON.parse(savedHist);
+    } catch { streamHistory = []; }
+
+    function renderStreamItem(item) {
       const stream = document.getElementById("report-stream");
       const div = document.createElement("div");
-      div.className = `msg ${senderType}`;
+      div.className = `msg ${item.senderType}`;
       div.innerHTML = `
         <div class="msg-head">
-          <span>${escapeHtml(speaker)}</span>
-          <span class="msg-time">${nowTimeStr()}</span>
+          <span>${escapeHtml(item.speaker)}</span>
+          <span class="msg-time">${escapeHtml(item.time)}</span>
         </div>
-        <div class="msg-body">${escapeHtml(body)}</div>
+        <div class="msg-body">${escapeHtml(item.body)}</div>
       `;
       stream.appendChild(div);
       stream.scrollTop = stream.scrollHeight;
+    }
+
+    function addStreamMessage(senderType, speaker, body, resultId) {
+      const item = { senderType, speaker, body, time: nowTimeStr(), resultId: resultId || "" };
+      streamHistory.push(item);
+      if (streamHistory.length > 60) streamHistory = streamHistory.slice(-60);
+      try { localStorage.setItem(HISTORY_KEY, JSON.stringify(streamHistory)); } catch {}
+      renderStreamItem(item);
     }
 
     // Single Clean Focus Callout on 3D Office
@@ -1020,8 +1035,8 @@
       }
     }
 
-    // Automatic Result Polling from Google Sheets (Command_Queue DONE rows -> Auto Display!)
-    const shownResultIds = new Set();
+    // Automatic Result Polling from Google Sheets (Zero-Refresh Auto Display!)
+    const shownResultIds = new Set(streamHistory.filter(m => m.resultId).map(m => m.resultId));
 
     async function pollSheetResults() {
       if (!safeHttpUrl(config.bridgeUrl) || !config.token) return;
@@ -1032,7 +1047,6 @@
         const data = await res.json();
         if (!data.ok || !Array.isArray(data.command_queue)) return;
 
-        // Display newest DONE results automatically without the commander having to search!
         const doneItems = data.command_queue
           .filter(item => String(item.status).toUpperCase() === "DONE" && item.cloud_response)
           .reverse();
@@ -1043,7 +1057,8 @@
           addStreamMessage(
             "lun result",
             `📄 결과물 자동 도착 · [${item.command}]`,
-            item.cloud_response
+            item.cloud_response,
+            item.command_id
           );
           showToast(`📄 "${item.command}" 결과물이 도착했습니다!`);
         }
@@ -1258,14 +1273,18 @@
     animatePackets();
     syncState();
     resetToStandby("문대표님 지시 대기 중");
+    // Restore persisted chat history so refresh NEVER wipes reports!
+    if (streamHistory.length > 0) {
+      streamHistory.forEach(renderStreamItem);
+    } else {
+      addStreamMessage(
+        "lun",
+        "룬 (LUN) · 마스터룸 대기 보고",
+        "문대표님, 현재 마스터룸만 활성화되어 대기 중입니다. 불필요한 크레딧 소모나 흐름 없이 조용히 대기하고 있으니, 아래 입력창이나 추천 버튼을 눌러 첫 업무를 지시해 보세요."
+      );
+    }
     pollSheetResults();
-    setInterval(pollSheetResults, 8000);
-
-    addStreamMessage(
-      "lun",
-      "룬 (LUN) · 마스터룸 대기 보고",
-      "문대표님, 현재 마스터룸만 활성화되어 대기 중입니다. 불필요한 크레딧 소모나 흐름 없이 조용히 대기하고 있으니, 아래 입력창이나 추천 버튼을 눌러 첫 업무를 지시해 보세요."
-    );
+    setInterval(pollSheetResults, 5000);
 
     if (config.pinLocked) { openPin(); }
     else { try { if (!localStorage.getItem(GUIDE_HIDE_KEY)) openGuide(); } catch { openGuide(); } }
