@@ -177,14 +177,21 @@ function handleCommandEnqueue_(body) {
 
   let status = '';
   let cloudResponse = '';
-  const completedAt = '';
+  let completedAt = '';
 
   if (execMode === 'CLOUD_IMMEDIATE') {
-    status = 'CLOUD_QUEUED';
-    cloudResponse =
-      '[CLOUD 즉시 접수] 문대표님 명령을 수신했습니다. ' +
-      '경량 리서치·요약·기획 브리프 초안 큐에 등록되었으며(제미나이 태스크/클라우드 처리 대상), ' +
-      '외부 게시·결제 등 비가역 액션은 최종 승인 전까지 실행되지 않습니다.';
+    const geminiReply = callGeminiFlash_(text);
+    if (geminiReply) {
+      status = 'DONE';
+      cloudResponse = geminiReply;
+      completedAt = nowIso_();
+    } else {
+      status = 'CLOUD_QUEUED';
+      cloudResponse =
+        '[CLOUD 즉시 접수] 문대표님 명령을 수신했습니다. ' +
+        '경량 리서치·요약·기획 브리프 초안 큐에 등록되었으며, ' +
+        '외부 게시·결제 등 비가역 액션은 최종 승인 전까지 실행되지 않습니다.';
+    }
   } else {
     status = 'PENDING_LOCAL';
     cloudResponse =
@@ -204,6 +211,51 @@ function handleCommandEnqueue_(body) {
     cloud_response: cloudResponse,
     timestamp: nowIso_(),
   });
+}
+
+/**
+ * 무료 Gemini Flash REST API 호출 (스크립트 속성 GEMINI_API_KEY 사용 — 하드코딩 금지)
+ */
+function callGeminiFlash_(commandText) {
+  const apiKey = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
+  if (!apiKey) return '';
+
+  const systemPrompt =
+    '너는 문경동 대표님(공식 호칭: 문대표님, 브랜드: XLUN)을 보좌하는 자비스형 AI 총괄 오케스트레이터 룬(LUN)이다. ' +
+    '운영 헌법(CONST-LUN-OS-01): 여가시간 확보(평일 19:30~21:00 운동, 22:00~07:00 수면, 주말 자유), 크레딧 상한 엄수(추가 비용 0원), ' +
+    '개인(XLUN)과 직장 공사 구분, 비가역 외부 액션(이메일·게시·결제)은 문대표님 최종 승인 필수. ' +
+    '문대표님의 지시에 대해 핵심만 명료하고 실용적으로 한국어 보고서 형태로 바로 작성해 답변하라.';
+
+  const payload = {
+    system_instruction: { parts: [{ text: systemPrompt }] },
+    contents: [{ role: 'user', parts: [{ text: commandText }] }],
+    generationConfig: { temperature: 0.4, maxOutputTokens: 1024 }
+  };
+
+  const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+  for (var i = 0; i < models.length; i++) {
+    try {
+      const url = 'https://generativelanguage.googleapis.com/v1beta/models/' +
+        models[i] + ':generateContent?key=' + encodeURIComponent(apiKey);
+      const res = UrlFetchApp.fetch(url, {
+        method: 'post',
+        contentType: 'application/json',
+        payload: JSON.stringify(payload),
+        muteHttpExceptions: true
+      });
+      if (res.getResponseCode() === 200) {
+        const json = JSON.parse(res.getContentText());
+        const cand = json && json.candidates && json.candidates[0];
+        const parts = cand && cand.content && cand.content.parts;
+        if (parts && parts.length > 0 && parts[0].text) {
+          return String(parts[0].text).trim();
+        }
+      }
+    } catch (e) {
+      // 다음 모델로 폴백
+    }
+  }
+  return '';
 }
 
 /**
