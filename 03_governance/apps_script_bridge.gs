@@ -70,6 +70,15 @@ function initializeLunSheets() {
   return 'LUN v1.1 3개 시트 초기화 완료';
 }
 
+/**
+ * Gemini 외부 호출 권한(UrlFetchApp) 1회 승인 및 동작 확인용 테스트 함수
+ */
+function testGeminiBridge() {
+  const reply = callGeminiFlash_('문대표님께 룬(LUN) 24시간 자동응답 개통 완료 1줄 보고해줘');
+  Logger.log('GEMINI_TEST_REPLY: ' + reply);
+  return reply;
+}
+
 function ensureInitialized_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   if (!ss.getSheetByName(SHEET_NAMES.QUEUE) ||
