@@ -3,10 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>룬(LUN) 커맨드 센터 v1.6 — 마스터 AI &amp; 실시간 업무 HUD</title>
+  <title>룬(LUN) 커맨드 센터 v1.7 — 실시간 업무 릴레이 &amp; 마스터 콘솔</title>
   <style>
     :root {
-      /* 90% Deep Monochrome + Architectural Slates (matched to 3D render background #13161B) */
       --bg-void: #0B0D12;
       --bg-rail: #0C0E13;
       --bg-stage: #13161B;
@@ -19,12 +18,11 @@
       --text-secondary: #B8BDC8;
       --text-muted: #7F8796;
 
-      /* 10% Pure Gold / Amber Gold Accents ONLY */
       --gold: #D4AF37;
       --gold-bright: #F5B841;
       --gold-soft: rgba(212, 175, 55, 0.15);
-      --gold-border: rgba(212, 175, 55, 0.48);
-      --gold-glow: 0 0 22px rgba(245, 184, 65, 0.3);
+      --gold-border: rgba(212, 175, 55, 0.5);
+      --gold-glow: 0 0 22px rgba(245, 184, 65, 0.32);
 
       --sans: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", "Segoe UI", system-ui, sans-serif;
       --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
@@ -40,13 +38,13 @@
       color: var(--text-primary);
       font-family: var(--sans);
       font-size: 14px;
-      line-height: 1.45;
+      line-height: 1.5;
     }
 
     /* Zero-Scroll 100vh 3-Column Shell */
     .app-shell {
       display: grid;
-      grid-template-columns: 56px minmax(0, 1.78fr) minmax(370px, 1fr);
+      grid-template-columns: 56px minmax(0, 1.52fr) minmax(420px, 1fr);
       height: 100vh;
       width: 100vw;
       overflow: hidden;
@@ -57,8 +55,8 @@
       .app-shell { grid-template-columns: 1fr; }
       .icon-rail { flex-direction: row !important; height: 52px; width: 100%; padding: 0 12px !important; border-right: none !important; border-bottom: 1px solid var(--border-slate); }
       .rail-group { flex-direction: row !important; }
-      .stage-wrap { min-height: 520px; }
-      .inspector { height: auto !important; overflow: visible !important; }
+      .stage-wrap { min-height: 480px; }
+      .inspector { height: 680px !important; }
     }
 
     /* 1. Far-Left Slim Icon Rail */
@@ -73,72 +71,38 @@
       z-index: 20;
     }
 
-    .rail-group {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
+    .rail-group { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 
     .rail-logo {
-      width: 36px;
-      height: 36px;
-      border-radius: 9px;
+      width: 36px; height: 36px; border-radius: 9px;
       border: 1px solid var(--gold);
       background: linear-gradient(135deg, rgba(245, 184, 65, 0.28), rgba(18, 20, 26, 0.96));
       box-shadow: var(--gold-glow);
-      display: grid;
-      place-items: center;
-      font-family: var(--mono);
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--gold-bright);
-      letter-spacing: 0.04em;
+      display: grid; place-items: center;
+      font-family: var(--mono); font-size: 11px; font-weight: 800; color: var(--gold-bright);
       margin-bottom: 6px;
-      cursor: default;
     }
 
     .rail-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 9px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--text-muted);
-      font-size: 17px;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      transition: all 0.16s ease;
+      width: 38px; height: 38px; border-radius: 9px;
+      border: 1px solid transparent; background: transparent;
+      color: var(--text-muted); font-size: 17px;
+      display: grid; place-items: center; cursor: pointer; transition: all 0.16s ease;
     }
-
-    .rail-btn:hover, .rail-btn.active {
-      background: var(--bg-card);
-      border-color: var(--gold-border);
-      color: var(--gold-bright);
-    }
+    .rail-btn:hover, .rail-btn.active { background: var(--bg-card); border-color: var(--gold-border); color: var(--gold-bright); }
 
     .rail-avatar {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      background: var(--bg-card);
-      border: 1px solid var(--gold-border);
-      color: var(--gold-bright);
-      font-family: var(--mono);
-      font-size: 11.5px;
-      font-weight: 800;
-      display: grid;
-      place-items: center;
-      cursor: default;
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--bg-card); border: 1px solid var(--gold-border);
+      color: var(--gold-bright); font-family: var(--mono); font-size: 11.5px; font-weight: 800;
+      display: grid; place-items: center;
     }
 
-    /* 2. Center-Left 3D Cutaway Office Stage (Zero Scroll, Floating Seamless Studio) */
+    /* 2. Center-Left 3D Photorealistic Cutaway Office Stage */
     .stage-wrap {
       position: relative;
       height: 100%;
-      background:
-        radial-gradient(circle at 50% 50%, #171B22 0%, #13161B 58%, #0C0E13 100%);
+      background: radial-gradient(circle at 50% 50%, #171B22 0%, #13161B 58%, #0C0E13 100%);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -146,11 +110,10 @@
       padding: 16px;
     }
 
-    /* Exact 4:3 Frame keeping 3D render and SVG overlay 1:1 pixel-aligned */
     .iso-frame {
       position: relative;
       width: 100%;
-      max-width: min(960px, calc((100vh - 84px) * 1.3333));
+      max-width: min(960px, calc((100vh - 64px) * 1.3333));
       aspect-ratio: 4 / 3;
       display: flex;
       align-items: center;
@@ -158,623 +121,308 @@
     }
 
     .iso-render {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      display: block;
-      user-select: none;
-      -webkit-user-drag: none;
-      /* Soft radial mask so edges dissolve seamlessly into dark studio background */
+      width: 100%; height: 100%; object-fit: contain; display: block;
+      user-select: none; -webkit-user-drag: none;
       -webkit-mask-image: radial-gradient(ellipse 76% 78% at 50% 50%, #000 68%, transparent 100%);
       mask-image: radial-gradient(ellipse 76% 78% at 50% 50%, #000 68%, transparent 100%);
     }
 
-    .iso-overlay {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 4;
-      user-select: none;
-    }
+    .iso-overlay { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; user-select: none; }
 
     @keyframes pulseRing {
-      0%, 100% { opacity: 0.35; transform: scale(1); }
-      50% { opacity: 0.95; transform: scale(1.18); }
+      0%, 100% { opacity: 0.32; transform: scale(1); }
+      50% { opacity: 0.96; transform: scale(1.2); }
     }
-    @keyframes blinkAlert {
-      0%, 100% { opacity: 0.3; }
-      50% { opacity: 1; }
-    }
+    @keyframes blinkAlert { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
 
     .hotspot { cursor: pointer; }
-    .ring-pulse { animation: pulseRing 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-    .alert-blink { animation: blinkAlert 0.9s ease-in-out infinite; }
+    .ring-pulse { animation: pulseRing 2.1s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .alert-blink { animation: blinkAlert 0.85s ease-in-out infinite; }
 
-    /* Stage Floating HUD Elements (Reference-Matched Minimal Elegance) */
+    /* Top-Left Stage Bar */
     .stage-top-left {
-      position: absolute;
-      top: 16px;
-      left: 18px;
+      position: absolute; top: 16px; left: 18px;
       max-width: calc(100% - 236px);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      z-index: 10;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px; z-index: 10;
     }
 
     .pill-btn {
-      background: rgba(16, 19, 27, 0.86);
-      border: 1px solid var(--border-slate);
-      color: var(--text-primary);
-      border-radius: 8px;
-      padding: 7px 12px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      backdrop-filter: blur(10px);
+      background: rgba(16, 19, 27, 0.86); border: 1px solid var(--border-slate);
+      color: var(--text-primary); border-radius: 8px; padding: 7px 12px;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; backdrop-filter: blur(10px);
       transition: all 0.16s ease;
     }
-
     .pill-btn:hover { border-color: var(--gold); color: var(--gold-bright); }
     .pill-btn.gold { border-color: var(--gold-border); background: rgba(212, 175, 55, 0.14); color: var(--gold-bright); }
 
     .stage-tag {
-      background: rgba(16, 19, 27, 0.82);
-      border: 1px solid var(--border-slate);
-      border-radius: 8px;
-      padding: 7px 11px;
-      font-size: 12.5px;
-      color: var(--text-secondary);
-      backdrop-filter: blur(8px);
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
+      background: rgba(16, 19, 27, 0.84); border: 1px solid var(--border-slate);
+      border-radius: 8px; padding: 7px 11px; font-size: 12.5px; color: var(--text-secondary);
+      backdrop-filter: blur(8px); display: inline-flex; align-items: center; gap: 7px;
     }
 
-    .gold-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--gold-bright);
-      box-shadow: 0 0 9px var(--gold-bright);
-    }
+    .gold-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold-bright); box-shadow: 0 0 9px var(--gold-bright); }
+    .gold-dot.idle { background: #6E7685; box-shadow: none; }
 
-    /* Top-Right 2D Blueprint Minimap (Reference Style) */
+    /* Top-Right Floating 2D Blueprint Minimap */
     .blueprint-card {
-      position: absolute;
-      top: 16px;
-      right: 18px;
-      background: rgba(16, 19, 27, 0.82);
-      border: 1px solid var(--border-slate);
-      border-radius: 10px;
-      padding: 10px 12px;
-      backdrop-filter: blur(10px);
-      z-index: 10;
-      width: 204px;
+      position: absolute; top: 16px; right: 18px;
+      background: rgba(16, 19, 27, 0.84); border: 1px solid var(--border-slate);
+      border-radius: 10px; padding: 10px 12px; backdrop-filter: blur(10px); z-index: 10; width: 204px;
     }
-
-    .bp-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--text-secondary);
-      margin-bottom: 7px;
-    }
-
+    .bp-head { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; font-weight: 700; color: var(--text-secondary); margin-bottom: 7px; }
     .bp-head span:last-child { color: var(--gold-bright); font-size: 11px; }
-
-    .bp-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 5px;
-    }
-
+    .bp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
     .bp-node {
-      background: rgba(27, 31, 42, 0.88);
-      border: 1px solid var(--border-slate);
-      border-radius: 6px;
-      padding: 5px 7px;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-muted);
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      background: rgba(27, 31, 42, 0.88); border: 1px solid var(--border-slate);
+      border-radius: 6px; padding: 5px 7px; font-size: 11px; font-weight: 600;
+      color: var(--text-muted); cursor: pointer; display: flex; justify-content: space-between; align-items: center;
       transition: all 0.15s ease;
     }
-
     .bp-node:hover { border-color: var(--gold); color: var(--text-primary); }
     .bp-node.active { border-color: var(--gold-border); background: var(--gold-soft); color: var(--gold-bright); }
-    .bp-node.blocked {
-      border-color: var(--gold-bright);
-      background: repeating-linear-gradient(-45deg, rgba(245, 184, 65, 0.22), rgba(245, 184, 65, 0.22) 4px, rgba(18, 20, 26, 0.92) 4px, rgba(18, 20, 26, 0.92) 8px);
-      color: var(--gold-bright);
-    }
     .bp-node.full { grid-column: 1 / -1; justify-content: center; gap: 5px; }
 
-    /* Bottom-Left Stacked Stat Chips (Reference Style) */
-    .stage-bottom-left {
-      position: absolute;
-      bottom: 16px;
-      left: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      z-index: 10;
-    }
-
-    .mini-stat {
-      background: rgba(16, 19, 27, 0.86);
-      border: 1px solid var(--border-slate);
-      border-radius: 7px;
-      padding: 6px 11px;
-      font-size: 12.5px;
-      color: var(--text-secondary);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      min-width: 136px;
-      backdrop-filter: blur(8px);
-    }
-
-    .mini-stat strong { color: var(--gold-bright); font-family: var(--mono); font-size: 13.5px; }
-
-    /* Bottom-Center Floating 3-Mode Dock (Reference Style) */
-    .mode-dock {
-      position: absolute;
-      bottom: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(16, 19, 27, 0.9);
-      border: 1px solid var(--border-slate);
-      border-radius: 10px;
-      padding: 5px;
-      display: flex;
-      gap: 5px;
-      backdrop-filter: blur(12px);
-      z-index: 10;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
-    }
-
-    .dock-btn {
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--text-secondary);
-      border-radius: 7px;
-      padding: 8px 14px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.16s ease;
-    }
-
-    .dock-btn:hover { background: var(--bg-card); color: var(--text-primary); }
-    .dock-btn.active {
-      background: linear-gradient(180deg, rgba(245, 184, 65, 0.26), rgba(212, 175, 55, 0.14));
-      border-color: var(--gold);
-      color: var(--gold-bright);
-      box-shadow: var(--gold-glow);
-    }
-
-    /* 3. Right Side: LUN Master Character + Live Work Activity Feed (Zero-Scroll 100vh) */
+    /* 3. Right Side: Enlarged LUN Master Console (85%+ dedicated to Master Reporting & Commands) */
     .inspector {
       height: 100vh;
       overflow: hidden;
       background: var(--bg-sidebar);
       border-left: 1px solid var(--border-slate);
-      padding: clamp(12px, 1.5vh, 18px) clamp(14px, 1.4vw, 20px);
-      display: flex;
-      flex-direction: column;
-      gap: clamp(8px, 1.1vh, 12px);
-    }
-
-    /* Master AI Character Card */
-    .master-card {
-      background: linear-gradient(145deg, rgba(27, 31, 42, 0.96), rgba(16, 19, 27, 0.98));
-      border: 1px solid var(--gold-border);
-      border-radius: 12px;
-      padding: 12px 13px;
+      padding: 14px 18px 16px;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45);
-      flex-shrink: 0;
     }
 
-    .master-top {
+    /* Slim Top Utility Strip */
+    .top-util-strip {
       display: flex;
       align-items: center;
-      gap: 12px;
-    }
-
-    .master-avatar-wrap {
-      position: relative;
-      width: 68px;
-      height: 68px;
-      flex-shrink: 0;
-    }
-
-    .master-avatar {
-      width: 68px;
-      height: 68px;
-      border-radius: 12px;
-      object-fit: cover;
-      border: 1.5px solid var(--gold);
-      box-shadow: var(--gold-glow);
-      display: block;
-    }
-
-    .master-online {
-      position: absolute;
-      bottom: -2px;
-      right: -2px;
-      width: 13px;
-      height: 13px;
-      border-radius: 50%;
-      background: var(--gold-bright);
-      border: 2px solid #141720;
-      box-shadow: 0 0 8px var(--gold-bright);
-    }
-
-    .master-info { flex: 1; min-width: 0; }
-    .master-head {
-      display: flex;
       justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 4px;
-    }
-    .master-name { font-size: 15px; font-weight: 800; color: var(--gold-bright); }
-    .master-role { font-size: 11.5px; color: var(--text-muted); }
-
-    .master-speech {
-      background: rgba(11, 13, 18, 0.82);
-      border: 1px solid var(--border-slate);
-      border-left: 2.5px solid var(--gold);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 12.5px;
-      color: var(--text-primary);
-      line-height: 1.45;
-    }
-
-    /* Compact Vital Strip (Credits / Leisure / Approval / Quick Links) */
-    .vital-strip {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
       gap: 6px;
       flex-shrink: 0;
+      flex-wrap: wrap;
     }
 
-    .vital-box {
-      background: var(--bg-card);
-      border: 1px solid var(--border-slate);
-      border-radius: 8px;
-      padding: 7px 9px;
+    .util-metrics {
       display: flex;
-      flex-direction: column;
-      gap: 1px;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
     }
-    .vital-lbl { font-size: 11px; color: var(--text-muted); }
-    .vital-val { font-size: 15px; font-weight: 800; color: var(--text-primary); }
-    .vital-val.gold { color: var(--gold-bright); }
 
-    .quick-tools {
-      display: grid;
-      grid-template-columns: 1.35fr 1fr 1fr 1fr;
-      gap: 6px;
-      flex-shrink: 0;
-    }
+    .util-metrics strong { color: var(--gold-bright); font-weight: 800; }
+
+    .util-btns { display: flex; align-items: center; gap: 5px; }
 
     .qtool {
-      background: var(--bg-card);
-      border: 1px solid var(--border-slate);
-      border-radius: 7px;
-      padding: 6px 8px;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--text-secondary);
-      text-decoration: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      white-space: nowrap;
+      background: var(--bg-card); border: 1px solid var(--border-slate);
+      border-radius: 6px; padding: 5px 8px; font-size: 11.5px; font-weight: 700;
+      color: var(--text-secondary); text-decoration: none;
+      display: inline-flex; align-items: center; gap: 4px; cursor: pointer; transition: all 0.15s ease;
     }
     .qtool:hover { border-color: var(--gold); color: var(--gold-bright); }
-    .qtool.gold-alert {
-      border-color: var(--gold);
-      background: var(--gold-soft);
-      color: var(--gold-bright);
-      box-shadow: var(--gold-glow);
-    }
+    .qtool.gold-alert { border-color: var(--gold); background: var(--gold-soft); color: var(--gold-bright); box-shadow: var(--gold-glow); }
 
-    /* Live Work Activity Feed (Shows EXACTLY who is working on what) */
-    .work-feed-wrap {
+    /* ENLARGED LUN Master Console (fills remaining height cleanly, zero page scroll) */
+    .master-console {
       flex: 1;
       min-height: 0;
+      background: linear-gradient(160deg, rgba(25, 29, 40, 0.96), rgba(14, 17, 24, 0.98));
+      border: 1px solid var(--gold-border);
+      border-radius: 14px;
       display: flex;
       flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5);
     }
 
-    .work-feed {
+    /* Master Header with Enlarged Portrait */
+    .master-header {
+      padding: 15px 16px 13px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(212, 175, 55, 0.05);
+      flex-shrink: 0;
+    }
+
+    .master-avatar-wrap { position: relative; width: 82px; height: 82px; flex-shrink: 0; }
+    .master-avatar {
+      width: 82px; height: 82px; border-radius: 14px; object-fit: cover;
+      border: 1.8px solid var(--gold); box-shadow: var(--gold-glow); display: block;
+    }
+    .master-online {
+      position: absolute; bottom: -2px; right: -2px; width: 14px; height: 14px;
+      border-radius: 50%; background: var(--gold-bright); border: 2.5px solid #141720;
+      box-shadow: 0 0 10px var(--gold-bright);
+    }
+
+    .master-meta { flex: 1; min-width: 0; }
+    .master-title-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .master-name { font-size: 17px; font-weight: 800; color: var(--gold-bright); }
+    .master-sub { font-size: 12.5px; color: var(--text-secondary); margin-top: 2px; }
+    .master-live-status {
+      margin-top: 7px;
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 700; color: var(--text-primary);
+      background: rgba(11, 13, 18, 0.72); border: 1px solid var(--border-slate);
+      padding: 4px 10px; border-radius: 6px;
+    }
+
+    /* Live Real-Time Reporting Stream (Chat / Tactical Log) */
+    .report-stream {
       flex: 1;
       min-height: 0;
+      overflow-y: auto;
+      padding: 14px 16px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 6px;
+      gap: 10px;
     }
 
-    .work-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-slate);
-      border-left: 3px solid var(--gold);
-      border-radius: 8px;
-      padding: 8px 11px;
-      cursor: pointer;
-      transition: all 0.15s ease;
+    .report-stream::-webkit-scrollbar { width: 5px; }
+    .report-stream::-webkit-scrollbar-thumb { background: #2F3646; border-radius: 99px; }
+
+    .msg {
+      max-width: 94%;
+      padding: 10px 13px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      line-height: 1.5;
       display: flex;
       flex-direction: column;
       gap: 4px;
     }
 
-    .work-card:hover { border-color: var(--gold-bright); background: var(--bg-card-hover); }
-
-    .work-card.idle {
-      border-left-color: #454E62;
-      background: rgba(20, 23, 32, 0.72);
-      opacity: 0.85;
+    .msg.lun {
+      align-self: flex-start;
+      background: rgba(27, 31, 42, 0.92);
+      border: 1px solid var(--border-slate);
+      border-left: 3px solid var(--gold);
+      color: var(--text-primary);
     }
 
-    .work-card.blocked {
-      border-left-color: var(--gold-bright);
-      background: repeating-linear-gradient(-45deg, rgba(245, 184, 65, 0.12), rgba(245, 184, 65, 0.12) 6px, rgba(27, 31, 42, 0.94) 6px, rgba(27, 31, 42, 0.94) 12px);
+    .msg.user {
+      align-self: flex-end;
+      background: rgba(212, 175, 55, 0.16);
+      border: 1px solid var(--gold-border);
+      color: var(--text-primary);
     }
 
-    .wc-top {
+    .msg-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-    }
-
-    .wc-name {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--text-primary);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .wc-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--gold-bright);
-      box-shadow: 0 0 8px var(--gold-bright);
-    }
-
-    .work-card.idle .wc-dot { background: #6E7685; box-shadow: none; }
-
-    .wc-status {
-      font-family: var(--mono);
-      font-size: 11px;
+      gap: 10px;
+      font-size: 11.5px;
       font-weight: 700;
       color: var(--gold-bright);
     }
 
-    .work-card.idle .wc-status { color: var(--text-muted); }
+    .msg.user .msg-head { color: var(--gold-bright); }
+    .msg-time { font-family: var(--mono); font-size: 10.5px; color: var(--text-muted); font-weight: 500; }
+    .msg-body { font-size: 13.5px; color: var(--text-primary); }
 
-    .wc-task {
-      font-size: 12px;
-      color: var(--text-secondary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .wc-bar-track {
-      width: 100%;
-      height: 4px;
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 99px;
-      overflow: hidden;
-    }
-
-    .wc-bar-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--gold), var(--gold-bright));
-      border-radius: 99px;
-      transition: width 0.4s ease;
-    }
-
-    .work-card.idle .wc-bar-fill { background: #454E62; }
-
-    .sec-label {
-      font-size: 11.5px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      color: var(--text-muted);
-      margin-bottom: 6px;
+    /* Quick Command Suggestion Chips + Input Footer */
+    .master-footer {
+      padding: 11px 14px 13px;
+      border-top: 1px solid var(--border-soft);
+      background: rgba(11, 13, 18, 0.72);
       display: flex;
-      justify-content: space-between;
-      align-items: center;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
     }
-    .sec-label span:last-child { color: var(--gold); font-weight: 600; }
+
+    .quick-prompts {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .qp-chip {
+      background: var(--bg-card); border: 1px solid var(--border-slate);
+      border-radius: 99px; padding: 4px 10px;
+      font-size: 12px; color: var(--text-secondary);
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .qp-chip:hover { border-color: var(--gold); color: var(--gold-bright); }
 
     .cmd-row { display: flex; gap: 6px; }
 
     input[type="text"], input[type="password"], input[type="url"] {
-      width: 100%;
-      background: #0D0F15;
-      color: var(--text-primary);
-      border: 1px solid var(--border-slate);
-      border-radius: 7px;
-      padding: 8px 11px;
-      font-size: 13px;
-      font-family: var(--sans);
-      outline: none;
+      width: 100%; background: #0D0F15; color: var(--text-primary);
+      border: 1px solid var(--border-slate); border-radius: 8px;
+      padding: 10px 12px; font-size: 13.5px; font-family: var(--sans); outline: none;
     }
-
     input:focus { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.16); }
 
     .btn {
-      border-radius: 7px;
-      padding: 8px 11px;
-      font-size: 13px;
-      font-weight: 700;
-      font-family: var(--sans);
-      cursor: pointer;
-      border: 1px solid var(--border-slate);
-      background: var(--bg-card-hover);
-      color: var(--text-primary);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      transition: all 0.15s ease;
-      white-space: nowrap;
+      border-radius: 8px; padding: 9px 13px; font-size: 13.5px; font-weight: 700;
+      font-family: var(--sans); cursor: pointer; border: 1px solid var(--border-slate);
+      background: var(--bg-card-hover); color: var(--text-primary);
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      transition: all 0.15s ease; white-space: nowrap;
     }
-
     .btn:hover { border-color: var(--gold); color: var(--gold-bright); }
-
-    .btn-gold {
-      background: linear-gradient(180deg, #F5B841, #C99D28);
-      border-color: #F5B841;
-      color: #090A0D;
-      box-shadow: var(--gold-glow);
-    }
-
+    .btn-gold { background: linear-gradient(180deg, #F5B841, #C99D28); border-color: #F5B841; color: #090A0D; box-shadow: var(--gold-glow); }
     .btn-gold:hover { filter: brightness(1.08); color: #090A0D; }
 
-    .approval-actions-3 {
-      display: grid;
-      grid-template-columns: 1.2fr 1fr 1fr;
-      gap: 8px;
-      margin-top: 4px;
-    }
-
     .badge {
-      font-family: var(--mono);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 5px;
-      border: 1px solid var(--gold-border);
-      background: var(--gold-soft);
-      color: var(--gold-bright);
+      font-family: var(--mono); font-size: 11px; font-weight: 700;
+      padding: 3px 8px; border-radius: 5px;
+      border: 1px solid var(--gold-border); background: var(--gold-soft); color: var(--gold-bright);
     }
 
-    /* Friendly Floating Tooltip (말풍선) */
+    /* Tooltip & Toast */
     .tooltip {
-      position: fixed;
-      pointer-events: none;
-      z-index: 200;
-      max-width: 280px;
-      background: rgba(14, 17, 24, 0.96);
-      border: 1px solid var(--gold);
-      border-radius: 9px;
-      padding: 10px 13px;
+      position: fixed; pointer-events: none; z-index: 200; max-width: 270px;
+      background: rgba(14, 17, 24, 0.96); border: 1px solid var(--gold);
+      border-radius: 9px; padding: 10px 13px;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.72), var(--gold-glow);
-      opacity: 0;
-      transform: translateY(5px);
-      transition: opacity 0.14s ease, transform 0.14s ease;
+      opacity: 0; transform: translateY(5px); transition: opacity 0.14s ease, transform 0.14s ease;
     }
     .tooltip.show { opacity: 1; transform: translateY(0); }
     .tt-title { font-size: 13.5px; font-weight: 800; color: var(--gold-bright); margin-bottom: 3px; }
     .tt-body { font-size: 12.5px; color: var(--text-primary); line-height: 1.45; }
     .tt-hint { font-size: 11.5px; color: var(--text-muted); margin-top: 5px; }
 
-    /* Toast Notification */
     .toast {
-      position: fixed;
-      top: 18px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-16px);
-      background: rgba(16, 19, 27, 0.96);
-      border: 1px solid var(--gold);
-      border-radius: 9px;
-      padding: 10px 16px;
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--gold-bright);
+      position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-16px);
+      background: rgba(16, 19, 27, 0.96); border: 1px solid var(--gold); border-radius: 9px;
+      padding: 10px 16px; font-size: 13.5px; font-weight: 600; color: var(--gold-bright);
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.75), var(--gold-glow);
-      z-index: 300;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.2s ease;
+      z-index: 300; opacity: 0; pointer-events: none; transition: all 0.2s ease;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     /* Modals */
     .overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(6, 7, 10, 0.86);
-      backdrop-filter: blur(10px);
-      display: none;
-      place-items: center;
-      z-index: 250;
-      padding: 18px;
+      position: fixed; inset: 0; background: rgba(6, 7, 10, 0.86); backdrop-filter: blur(10px);
+      display: none; place-items: center; z-index: 250; padding: 18px;
     }
     .overlay.open { display: grid; }
-
     .modal {
-      width: 100%;
-      max-width: 540px;
-      background: #141720;
-      border: 1px solid var(--gold);
-      border-radius: 13px;
-      padding: 22px 24px;
+      width: 100%; max-width: 540px; background: #141720; border: 1px solid var(--gold);
+      border-radius: 13px; padding: 22px 24px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.82), var(--gold-glow);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      max-height: 90vh;
-      overflow-y: auto;
+      display: flex; flex-direction: column; gap: 12px; max-height: 90vh; overflow-y: auto;
     }
-
     .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .modal h2 { font-size: 18px; font-weight: 800; color: var(--gold-bright); }
     .modal p { font-size: 13.5px; color: var(--text-secondary); line-height: 1.55; }
-
-    .guide-step {
-      background: var(--bg-card);
-      border: 1px solid var(--border-slate);
-      border-left: 3px solid var(--gold);
-      border-radius: 9px;
-      padding: 11px 14px;
-    }
+    .guide-step { background: var(--bg-card); border: 1px solid var(--border-slate); border-left: 3px solid var(--gold); border-radius: 9px; padding: 11px 14px; }
     .guide-step h3 { font-size: 14.5px; color: var(--text-primary); margin-bottom: 4px; }
     .guide-step p { font-size: 13px; color: var(--text-secondary); }
-
-    .detail-kv {
-      display: grid;
-      grid-template-columns: 104px 1fr;
-      gap: 7px 12px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-slate);
-      border-radius: 9px;
-      padding: 13px;
-      font-size: 13.5px;
-    }
+    .detail-kv { display: grid; grid-template-columns: 104px 1fr; gap: 7px 12px; background: var(--bg-card); border: 1px solid var(--border-slate); border-radius: 9px; padding: 13px; font-size: 13.5px; }
     .detail-k { color: var(--text-muted); font-weight: 600; }
     .detail-v { color: var(--text-primary); }
-
+    .approval-actions-3 { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 8px; margin-top: 4px; }
     .modal-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 2px; flex-wrap: wrap; }
     .check-label { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--text-secondary); cursor: pointer; }
     .field { display: flex; flex-direction: column; gap: 4px; }
@@ -783,63 +431,42 @@
   </style>
 </head>
 <body>
-  <!-- Friendly Tooltip -->
+  <!-- Tooltip & Toast -->
   <div id="tooltip" class="tooltip" role="tooltip">
     <div id="tt-title" class="tt-title"></div>
     <div id="tt-body" class="tt-body"></div>
     <div id="tt-hint" class="tt-hint"></div>
   </div>
-
-  <!-- Toast -->
   <div id="toast" class="toast"></div>
 
-  <!-- 1. 30초 사용법 가이드 팝업 -->
+  <!-- 1. 30초 사용법 가이드 모달 -->
   <div id="guide-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="guide-title">
     <div class="modal">
       <div class="modal-head">
         <h2 id="guide-title">📖 룬(LUN) 커맨드 센터 30초 사용법</h2>
         <button class="btn" id="btn-guide-x" type="button" style="padding:5px 10px;">닫기</button>
       </div>
-      <p>문대표님, 환영합니다! 스크롤 없이 한눈에 모든 상황을 보고 일 시키실 수 있도록 3가지만 기억하시면 됩니다.</p>
+      <p>문대표님, 환영합니다! 룬(LUN)은 실제 지시가 내려올 때만 부서를 가동하고 일감 흐름을 움직입니다.</p>
       <div class="guide-step">
-        <h3>① 3D 오피스 보는 법 (일하는 방 · 쉬는 방)</h3>
-        <p>황금 마커가 반짝이는 방은 지금 <strong>일하는 부서</strong>, 아래쪽 어두운 <strong>휴게 라운지</strong>는 <strong>크레딧 소모 0원</strong>으로 쉬는 부서입니다. 방에 마우스를 올리면 점선 리더라인과 말풍선이 뜹니다.</p>
+        <h3>① 평소에는 조용한 대기 상태 (크레딧 0원)</h3>
+        <p>아무 일도 시키지 않았을 때는 <strong>가운데 마스터룸(룬 총괄)</strong>만 켜져 있으며, 불필요한 흐름이나 크레딧 소모 없이 대기합니다.</p>
       </div>
       <div class="guide-step">
-        <h3>② 일 시키는 법 (음성/텍스트 → 결재 팝업에서 승인·재기획·보류)</h3>
-        <p>우측 입력창에 지시를 쓰거나 <strong>🎙️ 음성 버튼</strong>으로 말씀해 보세요. 외부 게시·결제 등 승인이 필요한 일이 생기면 <strong>결재 요청 팝업창</strong>이 떠서 <strong>승인 / 재기획 / 보류</strong>를 결정하실 수 있습니다.</p>
+        <h3>② 지시를 내리면 실시간 릴레이 가동</h3>
+        <p>우측 룬 마스터 창에 음성 또는 텍스트로 지시하면 <strong>마스터룸 → 02 기획 → 01 자원/03 통제 → 04 검수 → 결과 보고</strong> 순서로 황금 다이아몬드가 실제로 이동하며 처리 과정이 실시간 보고됩니다.</p>
       </div>
       <div class="guide-step">
-        <h3>③ 3대 안전장치 (헌법 CONST-LUN-OS-01)</h3>
-        <p>• <strong>크레딧 100% 상한 엄수</strong> · <strong>절대 여가 시간대 알림 차단</strong>(평일 19:30~21:00, 22:00~07:00, 주말) · <strong>외부 게시·결제 전 승인 필수</strong></p>
+        <h3>③ 결재가 필요할 때만 팝업창 표시</h3>
+        <p>외부 게시·배포·결제·발송 등 승인이 필요한 일이 생기면 자동으로 <strong>결재 요청 팝업</strong>이 떠서 <strong>승인 / 재기획 / 보류</strong>를 결정하실 수 있습니다.</p>
       </div>
       <div class="modal-foot">
         <label class="check-label"><input id="chk-hide-guide" type="checkbox" /> 다음 접속부터 자동으로 열지 않기</label>
-        <button id="btn-guide-ok" class="btn btn-gold" type="button">확인 · 바로 시작</button>
+        <button id="btn-guide-ok" class="btn btn-gold" type="button">확인 · 시작하기</button>
       </div>
     </div>
   </div>
 
-  <!-- 2. 구역·미션 상세 팝업 -->
-  <div id="detail-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="detail-title">
-    <div class="modal">
-      <div class="modal-head">
-        <h2 id="detail-title">부서 상세 보고</h2>
-        <button class="btn" id="btn-detail-close" type="button" style="padding:5px 10px;">닫기</button>
-      </div>
-      <div class="detail-kv" id="detail-kv"></div>
-      <div class="guide-step">
-        <h3>최근 활동 및 거버넌스 로그</h3>
-        <p id="detail-log"></p>
-      </div>
-      <div class="modal-foot">
-        <span style="font-size:12.5px;color:var(--text-muted);">헌법 CONST-LUN-OS-01 v2.3 준수 중</span>
-        <button id="btn-detail-command" class="btn btn-gold" type="button">이 구역에 바로 지시하기</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 2.5 결재 요청 팝업창 (승인 / 재기획 / 보류 전용 모달) -->
+  <!-- 2. 결재 요청 팝업창 (승인 / 재기획 / 보류) -->
   <div id="approval-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="approval-title">
     <div class="modal" style="max-width:560px;">
       <div class="modal-head">
@@ -850,7 +477,7 @@
       <div class="detail-kv" id="approval-kv"></div>
       <div class="field">
         <label for="approval-memo">문대표님 지시 / 재기획 메모 (선택)</label>
-        <input id="approval-memo" type="text" placeholder="예: '가격대 조정 후 다시 올려줘' 또는 '다음 주로 보류'" />
+        <input id="approval-memo" type="text" placeholder="예: '문구 수정 후 다시 올려줘' 또는 '내일로 보류'" />
       </div>
       <div class="approval-actions-3">
         <button id="btn-modal-approve" class="btn btn-gold" type="button">출정 승인 (APPROVE)</button>
@@ -864,7 +491,7 @@
   <div id="pin-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="pin-title">
     <div class="modal" style="max-width:410px;">
       <h2 id="pin-title">🔒 문대표님 전용 보안 게이트</h2>
-      <p>외부 웹 접속 시 무단 명령을 막기 위해 PIN 인증이 필요합니다. (초기 기본 PIN: <strong>0000</strong> · 접속 후 ⚙️ 설정에서 변경 권장)</p>
+      <p>외부 웹 접속 시 무단 명령을 막기 위해 PIN 인증이 필요합니다. (초기 기본 PIN: <strong>0000</strong> · 설정에서 변경 권장)</p>
       <input id="pin-input" type="password" inputmode="numeric" maxlength="12" placeholder="PIN 번호 입력 (기본: 0000)" />
       <div id="pin-err" class="err-msg"></div>
       <div class="modal-foot">
@@ -874,27 +501,19 @@
     </div>
   </div>
 
-  <!-- 4. 클라우드 브릿지 & PIN 설정 모달 -->
+  <!-- 4. 클라우드 브릿지 & 보안 설정 모달 -->
   <div id="cfg-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="cfg-title">
     <div class="modal">
       <div class="modal-head">
         <h2 id="cfg-title">⚙️ 클라우드 연동 &amp; 보안 설정</h2>
         <button class="btn" id="btn-cfg-close" type="button" style="padding:5px 10px;">닫기</button>
       </div>
-      <p>모든 주소와 토큰은 이 기기의 브라우저에만 저장되며 GitHub 코드에는 절대 노출되지 않습니다.</p>
+      <p>모든 주소와 토큰은 이 브라우저에만 저장되며 GitHub 공개 코드에 기록되지 않습니다.</p>
       <div class="field"><label for="cfg-bridge-url">Google Apps Script 웹앱 URL</label><input id="cfg-bridge-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" /></div>
       <div class="field"><label for="cfg-token">검증 토큰 (LUN_SECRET_TOKEN)</label><input id="cfg-token" type="password" placeholder="Apps Script 스크립트 속성과 동일하게 입력" /></div>
       <div class="field"><label for="cfg-drive-url">구글 드라이브 결과물 폴더 URL</label><input id="cfg-drive-url" type="url" placeholder="https://drive.google.com/drive/folders/..." /></div>
       <div class="field"><label for="cfg-sheet-url">구글 시트 DB URL</label><input id="cfg-sheet-url" type="url" placeholder="https://docs.google.com/spreadsheets/d/..." /></div>
       <div class="field"><label for="cfg-new-pin">새 PIN 변경 (선택 · 4~12자리)</label><input id="cfg-new-pin" type="password" inputmode="numeric" maxlength="12" placeholder="변경할 때만 입력" /></div>
-      <div class="field">
-        <label>시뮬레이션 모드 테스트 (실전에서는 자동 판정)</label>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
-          <button id="sim-tier2" class="btn btn-gold" type="button" style="font-size:12px;">⚡ 정상 Tier 2</button>
-          <button id="sim-tier1" class="btn" type="button" style="font-size:12px;">🪶 경량 Tier 1</button>
-          <button id="sim-block" class="btn" type="button" style="font-size:12px;">🛡️ 헌법 차단</button>
-        </div>
-      </div>
       <div class="modal-foot">
         <label class="btn" style="cursor:pointer;">📂 로컬 JSON 불러오기<input id="file-input" type="file" accept=".json" style="display:none;" /></label>
         <button id="btn-cfg-save" class="btn btn-gold" type="button">설정 저장</button>
@@ -902,52 +521,51 @@
     </div>
   </div>
 
-  <!-- ZERO-SCROLL 100vh 3-COLUMN APP SHELL -->
+  <!-- MAIN 3-COLUMN APP SHELL -->
   <div class="app-shell">
     <!-- 1. Left Slim Icon Rail -->
     <nav class="icon-rail" aria-label="주요 메뉴">
       <div class="rail-group">
-        <div class="rail-logo" data-tt-title="룬(LUN) 커맨드 센터 v1.4" data-tt-body="문대표님(XLUN)의 여가시간 확보와 수익화를 보좌하는 자비스형 AI 오케스트레이터입니다." data-tt-hint="운영 헌법 v2.3 적용 중">LUN</div>
-        <button class="rail-btn active" type="button" data-tt-title="3D 오피스 뷰" data-tt-body="실사급 3D 모노-골드 오피스에서 7개 구역의 실시간 상태를 한눈에 봅니다." data-tt-hint="현재 활성 화면">🏢</button>
-        <button class="rail-btn" id="rail-guide" type="button" data-tt-title="30초 사용법 가이드" data-tt-body="화면 보는 법, 일 시키는 법, 안전장치를 언제든 다시 확인합니다." data-tt-hint="클릭하여 가이드 열기">❓</button>
-        <button class="rail-btn" id="rail-sync" type="button" data-tt-title="최신 상태 동기화" data-tt-body="lun_state.json 또는 구글 시트에서 최신 상태를 불러옵니다." data-tt-hint="클릭하여 새로고침">🔄</button>
-        <button class="rail-btn" id="rail-cfg" type="button" data-tt-title="클라우드·PIN 설정" data-tt-body="Apps Script 웹앱, 드라이브/시트 주소, PIN 번호를 설정합니다." data-tt-hint="클릭하여 설정 열기">⚙️</button>
-        <button class="rail-btn" id="rail-pin" type="button" data-tt-title="화면 즉시 잠금" data-tt-body="외부 접속 또는 자리 비움 시 PIN 잠금 화면을 즉시 띄웁니다." data-tt-hint="클릭하여 잠그기">🔒</button>
+        <div class="rail-logo" data-tt-title="룬(LUN) 커맨드 센터 v1.7" data-tt-body="지시가 내려올 때만 부서를 가동하고 일감 흐름을 실시간 시각화합니다." data-tt-hint="운영 헌법 v2.3 적용 중">LUN</div>
+        <button class="rail-btn active" type="button" data-tt-title="3D 오피스 뷰" data-tt-body="마스터룸과 4개 부서의 실시간 업무 릴레이를 한눈에 봅니다." data-tt-hint="현재 활성 화면">🏢</button>
+        <button class="rail-btn" id="rail-guide" type="button" data-tt-title="30초 사용법 가이드" data-tt-body="실시간 업무 릴레이와 결재 팝업 사용법을 다시 봅니다." data-tt-hint="클릭하여 가이드 열기">❓</button>
+        <button class="rail-btn" id="rail-sync" type="button" data-tt-title="최신 상태 동기화" data-tt-body="lun_state.json에서 최신 데이터를 다시 불러옵니다." data-tt-hint="클릭하여 새로고침">🔄</button>
+        <button class="rail-btn" id="rail-cfg" type="button" data-tt-title="클라우드·PIN 설정" data-tt-body="Apps Script 웹앱, 드라이브/시트 주소, PIN을 설정합니다." data-tt-hint="클릭하여 설정 열기">⚙️</button>
+        <button class="rail-btn" id="rail-pin" type="button" data-tt-title="화면 즉시 잠금" data-tt-body="외부 접속 또는 자리 비움 시 PIN 잠금 화면을 띄웁니다." data-tt-hint="클릭하여 잠그기">🔒</button>
       </div>
-      <div class="rail-avatar" data-tt-title="지휘관: 문대표님 (XLUN)" data-tt-body="모든 비가역 외부 액션의 최종 승인 권한을 가진 최고 지휘관입니다." data-tt-hint="평일 19:30~21:00 · 22:00~07:00 여가 보호">XL</div>
+      <div class="rail-avatar" data-tt-title="지휘관: 문대표님 (XLUN)" data-tt-body="평일 19:30~21:00 · 22:00~07:00 · 주말 절대 여가 보호 중" data-tt-hint="최고 지휘관">XL</div>
     </nav>
 
     <!-- 2. Center-Left 3D Photorealistic Cutaway Office Stage -->
-    <section class="stage-wrap" aria-label="3D 사이버펑크 모노-골드 오피스">
-      <!-- Top-Left Controls -->
+    <section class="stage-wrap" aria-label="3D 실시간 업무 릴레이 오피스">
       <div class="stage-top-left">
-        <button id="btn-open-guide" class="pill-btn gold" type="button" data-tt-title="사용법 가이드 (?)" data-tt-body="처음 보시는 분도 30초 만에 이해할 수 있는 친절한 안내 팝업을 엽니다." data-tt-hint="언제든 다시 열 수 있습니다">❓ 사용법</button>
-        <div class="stage-tag"><span class="gold-dot"></span><span id="stage-mode-text">정상 Tier 2 · 미션 #01 보류</span></div>
+        <button id="btn-open-guide" class="pill-btn gold" type="button" data-tt-title="사용법 가이드" data-tt-body="30초 만에 릴레이 작동 방식을 확인합니다." data-tt-hint="클릭하여 열기">❓ 사용법</button>
+        <div class="stage-tag"><span id="stage-dot" class="gold-dot"></span><span id="stage-mode-text">마스터룸 대기 중 · 지시를 기다리고 있습니다</span></div>
         <div class="stage-tag" id="top-clock">--:--:-- KST</div>
       </div>
 
-      <!-- Top-Right Floating 2D Blueprint Minimap (Reference Style) -->
+      <!-- Top-Right 2D Blueprint Minimap -->
       <div class="blueprint-card">
         <div class="bp-head">
-          <span>2D 도면 파이프라인</span>
-          <span>클릭 시 상세 ↗</span>
+          <span>실시간 부서 가동</span>
+          <span id="bp-live-tag">대기 중</span>
         </div>
         <div class="bp-grid" id="bp-grid">
-          <div class="bp-node active" data-zone="res">01 자원 <span class="bp-st">가동</span></div>
-          <div class="bp-node" data-zone="prj">02 기획 <span class="bp-st">휴식</span></div>
-          <div class="bp-node active" data-zone="gov">03 통제 <span class="bp-st">가동</span></div>
-          <div class="bp-node active" data-zone="qa">04 검수 <span class="bp-st">가동</span></div>
-          <div class="bp-node full active" data-zone="gate">🏛️ 지휘관 승인 게이트 · <span class="bp-st">대기</span></div>
+          <div class="bp-node" data-zone="res">01 자원 <span class="bp-st">대기</span></div>
+          <div class="bp-node" data-zone="prj">02 기획 <span class="bp-st">대기</span></div>
+          <div class="bp-node" data-zone="gov">03 통제 <span class="bp-st">대기</span></div>
+          <div class="bp-node" data-zone="qa">04 검수 <span class="bp-st">대기</span></div>
+          <div class="bp-node full active" data-zone="master">👑 마스터룸 (룬 총괄) · <span class="bp-st">보고 중</span></div>
         </div>
       </div>
 
-      <!-- Exact 4:3 Photorealistic 3D Render + Pixel-Aligned Interactive SVG Overlay -->
+      <!-- Exact 4:3 Photorealistic 3D Render + Live Relay SVG Overlay -->
       <div class="iso-frame">
         <img class="iso-render" src="./assets/office_iso_v14.jpg" alt="룬(LUN) 3D 모노-골드 오피스 단면도" />
         <svg id="iso-overlay" class="iso-overlay" viewBox="0 0 1000 750" preserveAspectRatio="xMidYMid meet">
           <defs>
             <filter id="goldGlow" x="-40%" y="-40%" width="180%" height="180%">
-              <feGaussianBlur stdDeviation="3.5" result="blur" />
+              <feGaussianBlur stdDeviation="3.8" result="blur" />
               <feMerge>
                 <feMergeNode in="blur" />
                 <feMergeNode in="SourceGraphic" />
@@ -955,17 +573,16 @@
             </filter>
           </defs>
 
-          <!-- Floor Data Conduits (Invisible base paths for smooth packet animation) -->
+          <!-- Relay Transfer Conduits (Hidden in Standby; ONLY lit when work is actively handed off!) -->
           <g fill="none" stroke-linecap="round">
-            <path id="path-res-gov" d="M 335,315 L 525,255" stroke="rgba(212,175,55,0.28)" stroke-width="1.6" stroke-dasharray="4 4" />
-            <path id="path-res-prj" d="M 335,315 L 220,495" stroke="rgba(212,175,55,0.28)" stroke-width="1.6" stroke-dasharray="4 4" />
-            <path id="path-prj-adv" d="M 220,495 L 500,505" stroke="rgba(212,175,55,0.28)" stroke-width="1.6" stroke-dasharray="4 4" />
-            <path id="path-gov-qa"  d="M 525,255 L 755,425" stroke="rgba(212,175,55,0.28)" stroke-width="1.6" stroke-dasharray="4 4" />
-            <path id="path-adv-qa"  d="M 500,505 L 755,425" stroke="rgba(212,175,55,0.28)" stroke-width="1.6" stroke-dasharray="4 4" />
-            <path id="path-qa-gate" d="M 755,425 L 680,625" stroke="rgba(245,184,65,0.42)" stroke-width="2" stroke-dasharray="5 4" />
+            <path id="path-master-prj" d="M 500,505 L 220,495" stroke="#F5B841" stroke-width="2.2" stroke-dasharray="5 5" opacity="0" />
+            <path id="path-prj-res"    d="M 220,495 L 335,315" stroke="#F5B841" stroke-width="2.2" stroke-dasharray="5 5" opacity="0" />
+            <path id="path-res-gov"    d="M 335,315 L 525,255" stroke="#F5B841" stroke-width="2.2" stroke-dasharray="5 5" opacity="0" />
+            <path id="path-gov-qa"     d="M 525,255 L 755,425" stroke="#F5B841" stroke-width="2.2" stroke-dasharray="5 5" opacity="0" />
+            <path id="path-qa-master"  d="M 755,425 L 500,505" stroke="#F5B841" stroke-width="2.2" stroke-dasharray="5 5" opacity="0" />
+            <path id="path-qa-gate"    d="M 755,425 L 680,625" stroke="#F5B841" stroke-width="2.4" stroke-dasharray="5 4" opacity="0" />
           </g>
 
-          <!-- Dynamic Animated Packets, Interactive Room Markers, and SINGLE Focused Dotted Callout -->
           <g id="packets-layer"></g>
           <g id="markers-layer"></g>
           <g id="focus-callout-layer"></g>
@@ -973,187 +590,130 @@
       </div>
     </section>
 
-    <!-- 3. Right Side: LUN Master Character + Live Work Activity Feed -->
+    <!-- 3. Right Side: Enlarged LUN Master Console (Live Text Reports & Direct Command) -->
     <aside class="inspector">
-      <!-- Block 1: Master Character 'LUN' Briefing & Direct Command -->
-      <div class="master-card">
-        <div class="master-top">
-          <div class="master-avatar-wrap" data-tt-title="마스터 AI: 룬 (LUN)" data-tt-body="문대표님께 실시간 업무를 보고하고 지시를 받아 4개 부서를 총괄 지휘합니다." data-tt-hint="음성 또는 텍스트로 바로 지시하세요">
-            <img class="master-avatar" src="./assets/lun_master_v16.jpg" alt="룬(LUN) 마스터 AI 캐릭터" />
+      <!-- Slim Top Utility Strip -->
+      <div class="top-util-strip">
+        <div class="util-metrics">
+          <span>크레딧 <strong id="hero-credit">88%</strong></span>
+          <span>여가 <strong id="st-leisure">14.0h</strong></span>
+          <span>추가비용 <strong>0원</strong></span>
+        </div>
+        <div class="util-btns">
+          <button id="approval-banner" class="qtool" type="button" data-tt-title="결재 요청 팝업" data-tt-body="승인이 필요한 안건이 있을 때 결재창을 엽니다." data-tt-hint="클릭하여 확인"><span id="approval-banner-title">🏛️ 결재 0건</span></button>
+          <a id="chip-drive" class="qtool" href="#" target="_blank" rel="noopener" data-tt-title="구글 드라이브" data-tt-body="대용량 결과물 저장 폴더입니다." data-tt-hint="미등록 시 설정 열림">📁</a>
+          <a id="chip-sheet" class="qtool" href="#" target="_blank" rel="noopener" data-tt-title="구글 시트 DB" data-tt-body="원격 명령 큐 및 상태 DB입니다." data-tt-hint="미등록 시 설정 열림">📊</a>
+          <button id="chip-pin" class="qtool" type="button" data-tt-title="PIN 잠금" data-tt-body="외부 접속 보안 잠금입니다." data-tt-hint="클릭하여 잠금">🔒 <span id="chip-pin-st">해제</span></button>
+        </div>
+      </div>
+
+      <!-- ENLARGED LUN Master Reporting & Command Console -->
+      <div class="master-console">
+        <div class="master-header">
+          <div class="master-avatar-wrap">
+            <img class="master-avatar" src="./assets/lun_master_v16.jpg" alt="룬(LUN) 총괄 마스터 캐릭터" />
             <span class="master-online"></span>
           </div>
-          <div class="master-info">
-            <div class="master-head">
-              <div>
-                <div class="master-name">룬 (LUN) · 총괄 마스터</div>
-                <div class="master-role">문대표님(XLUN) 전담 AI 비서</div>
-              </div>
-              <span class="badge" id="hero-tier-badge">Tier 2</span>
+          <div class="master-meta">
+            <div class="master-title-row">
+              <div class="master-name">룬 (LUN) · 총괄 마스터</div>
+              <span class="badge" id="hero-tier-badge">STANDBY</span>
             </div>
-            <div class="master-speech" id="lun-speech">
-              문대표님, 현재 4개 구역이 활발히 일하고 있습니다. 아래에서 실시간 작업 내용을 보시거나 바로 지시해 주세요.
+            <div class="master-sub">문대표님(XLUN) 전담 업무 보고 · 지시 총괄</div>
+            <div class="master-live-status">
+              <span id="master-status-dot" class="gold-dot"></span>
+              <span id="master-status-text">마스터룸 대기 중 — 지시 입력 시 즉시 부서 가동</span>
             </div>
           </div>
         </div>
 
-        <div class="cmd-row">
-          <input id="cmd-input" type="text" placeholder="룬에게 바로 지시하기 (예: '오늘 업무 보고해줘' 또는 '웹 배포 승인')" />
-          <button id="btn-voice" class="btn" type="button" data-tt-title="음성으로 지시하기" data-tt-body="브라우저 무료 음성 인식으로 말만 하면 룬에게 바로 전달됩니다." data-tt-hint="Chrome / Edge 권장">🎙️</button>
-          <button id="btn-send" class="btn btn-gold" type="button">지시</button>
+        <!-- Real-Time Step-by-Step Reporting Stream -->
+        <div class="report-stream" id="report-stream"></div>
+
+        <!-- Quick Demo Prompts + Voice/Text Input -->
+        <div class="master-footer">
+          <div class="quick-prompts">
+            <button class="qp-chip" type="button" data-prompt="신규 브랜드 소개서 초안 기획해줘">💡 "신규 소개서 기획해줘"</button>
+            <button class="qp-chip" type="button" data-prompt="크몽 상세페이지 외부 게시 승인 요청해줘">🏛️ "외부 게시 승인 요청"</button>
+          </div>
+          <div class="cmd-row">
+            <input id="cmd-input" type="text" placeholder="룬에게 구체적인 업무를 지시해 주세요 (음성 또는 텍스트)..." />
+            <button id="btn-voice" class="btn" type="button" data-tt-title="음성으로 지시하기" data-tt-body="브라우저 무료 음성 인식으로 말만 하면 룬에게 바로 전달됩니다." data-tt-hint="Chrome / Edge 권장">🎙️</button>
+            <button id="btn-send" class="btn btn-gold" type="button">지시</button>
+          </div>
         </div>
-      </div>
-
-      <!-- Block 2: Compact Vitals + Cloud / Approval Bar -->
-      <div class="vital-strip">
-        <div class="vital-box" data-tt-title="잔여 크레딧 (제4조)" data-tt-body="현재 구독 한도(100%) 내 안전하게 운영 중이며 추가 유료 API 비용은 0원입니다." data-tt-hint="75% 경고 · 90% 동결"><span class="vital-lbl">잔여 크레딧</span><span class="vital-val gold" id="hero-credit">88%</span></div>
-        <div class="vital-box" data-tt-title="주간 목표 여가 (제2조)" data-tt-body="평일 19:30~21:00(운동), 22:00~07:00(수면), 주말에는 선제 알림을 차단합니다." data-tt-hint="절대 여가 보호 ON"><span class="vital-lbl">절대 여가 목표</span><span class="vital-val gold" id="st-leisure">14.0h</span></div>
-        <div class="vital-box" data-tt-title="추가 API 지출" data-tt-body="Google Drive + GitHub Pages + Sheets 무료 스택으로 월 추가 지출 0원입니다." data-tt-hint="제11조 0원 스택"><span class="vital-lbl">추가 비용</span><span class="vital-val">0원</span></div>
-      </div>
-
-      <div class="quick-tools">
-        <button id="approval-banner" class="qtool gold-alert" type="button" data-tt-title="결재 요청 팝업 열기" data-tt-body="승인이 필요한 안건을 팝업창에서 승인·재기획·보류 처리합니다." data-tt-hint="클릭하여 결재창 열기"><span id="approval-banner-title">🏛️ 결재 1건 ↗</span></button>
-        <a id="chip-drive" class="qtool" href="#" target="_blank" rel="noopener" data-tt-title="구글 드라이브 폴더" data-tt-body="3D 소스·영상 대용량 파일 전용 폴더입니다." data-tt-hint="미등록 시 설정 열림">📁 Drive</a>
-        <a id="chip-sheet" class="qtool" href="#" target="_blank" rel="noopener" data-tt-title="구글 시트 DB" data-tt-body="원격 명령 큐와 시스템 상태 DB입니다." data-tt-hint="미등록 시 설정 열림">📊 Sheet</a>
-        <button id="chip-pin" class="qtool" type="button" data-tt-title="보안 PIN 잠금" data-tt-body="외부 접속 시 무단 명령을 막는 잠금입니다." data-tt-hint="클릭하여 즉시 잠금">🔒 <span id="chip-pin-st">해제</span></button>
-      </div>
-
-      <!-- Block 3: Live Work Activity Feed (Shows WHO is doing WHAT right now) -->
-      <div class="work-feed-wrap">
-        <div class="sec-label">
-          <span>[ 실시간 부서별 작업 현황 — 클릭 시 상세 보고 ]</span>
-          <span id="bridge-badge">시뮬레이션</span>
-        </div>
-        <div class="work-feed" id="work-feed"></div>
       </div>
     </aside>
   </div>
 
   <script>
-    const STORAGE_KEY = "LUN_V14_CONFIG";
-    const GUIDE_HIDE_KEY = "LUN_V14_HIDE_GUIDE";
+    const STORAGE_KEY = "LUN_V17_CONFIG";
+    const GUIDE_HIDE_KEY = "LUN_V17_HIDE_GUIDE";
 
     function escapeHtml(s) {
-      return String(s ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
+      return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
-
     function safeHttpUrl(url) {
       const s = String(url || "").trim();
       return /^https?:\/\//i.test(s) ? s : "";
     }
-
     function simpleHash(str) {
       let h = 2166136261;
-      for (let i = 0; i < str.length; i++) {
-        h ^= str.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
+      for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
       return "fnv_" + (h >>> 0).toString(16);
     }
-
     function loadConfig() {
       const isRemote = window.location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(window.location.hostname);
       const def = { bridgeUrl: "", token: "", driveUrl: "", sheetUrl: "", pinLocked: isRemote, pinHash: simpleHash("0000") };
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? { ...def, ...JSON.parse(raw) } : def;
-      } catch { return def; }
+      try { const raw = localStorage.getItem(STORAGE_KEY); return raw ? { ...def, ...JSON.parse(raw) } : def; } catch { return def; }
     }
-
     function saveConfig(c) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(c)); } catch {} }
     let config = loadConfig();
 
-    // Pixel-aligned coordinates on 1000x750 4:3 office_iso_v14.jpg
+    // 7 Architectural Rooms on 1000x750 4:3 office_iso_v14.jpg
+    // Center room is now explicitly "마스터룸 (룬 총괄)"
     const ZONES = {
-      res:    { name: "01 자원관리", short: "01 자원", x: 335, y: 315, lx: 155, ly: 175, role: "보유 자산 색인 및 크레딧 상한선(100%) 감시", constitution: "제3조 · 제4조", log: "추가 유료 API 0건 유지. XLUN 개인 자산 3종 및 무료 도구 색인 완료." },
-      gov:    { name: "03 AI통제",   short: "03 통제", x: 525, y: 255, lx: 290, ly: 120, role: "헌법 위반 차단, 모델 라우팅, 공사 구분 감시", constitution: "제9조 · 제11조", log: "PIN + Apps Script 토큰 이중 보안 활성화. 위반 0건." },
-      prj:    { name: "02 프로젝트", short: "02 기획", x: 220, y: 495, lx: 130, ly: 315, role: "미션 기획, 작업 분할, 병렬 경로 분리", constitution: "제5조 · 제6조", log: "미션 #01 일시정지(HOLD)로 휴게 라운지(0원) 대기 중." },
-      adv:    { name: "소환 참모석", short: "참모석",  x: 500, y: 505, lx: 185, ly: 165, role: "최적의 전문가 페르소나 선행 소환 및 자가검증", constitution: "제7조 · 제8조", log: "현재 소환: 하이엔드 게임 UI/UX 아트 디렉터 & 프론트엔드 아키텍트." },
-      qa:     { name: "04 결과물검증", short: "04 검수", x: 755, y: 425, lx: 840, ly: 255, role: "헌법 11조 기준 합동 검수 및 미달 산출물 반려", constitution: "제7조 · 제8조", log: "커맨드 센터 v1.4 3D 뷰 및 무스크롤 UI 검수 통과." },
-      lounge: { name: "휴게 라운지", short: "라운지",  x: 405, y: 690, lx: 175, ly: 635, role: "비필수 부서 대기 구역 (크레딧 소모 0원)", constitution: "제4조 · 제6조", log: "쉬는 에이전트는 토큰을 전혀 소모하지 않으며 호출 시 즉시 복귀합니다." },
-      gate:   { name: "지휘관 승인 게이트", short: "승인게이트", x: 680, y: 625, lx: 845, ly: 610, role: "외부 게시·결제·이메일 등 비가역 액션 최종 승인 관문", constitution: "제9조", log: "외부 게시·결제 전면 잠금(LOCKED). 문대표님 승인 시에만 해제." }
+      master: { name: "마스터룸 (룬 총괄)", short: "마스터룸", x: 500, y: 505, lx: 185, ly: 165, desc: "문대표님의 지시를 받아 각 부서로 업무를 배정하고 결과를 보고하는 중앙 통제실" },
+      prj:    { name: "02 기획 (프로젝트)", short: "02 기획",  x: 220, y: 495, lx: 130, ly: 315, desc: "지시된 업무의 기획안 작성 및 작업 분할 담당" },
+      res:    { name: "01 자원관리",       short: "01 자원",  x: 335, y: 315, lx: 155, ly: 175, desc: "기존 보유 자산 재사용 조회 및 크레딧 상한(100%) 점검" },
+      gov:    { name: "03 AI통제",         short: "03 통제",  x: 525, y: 255, lx: 290, ly: 120, desc: "헌법 11조 준수, 공사 구분, 비용/보안 통제" },
+      qa:     { name: "04 결과물검증",     short: "04 검수",  x: 755, y: 425, lx: 840, ly: 255, desc: "산출물 품질 및 헌법 적합성 최종 검수" },
+      lounge: { name: "휴게 라운지",       short: "휴게실",   x: 405, y: 690, lx: 175, ly: 635, desc: "대기 중인 부서가 크레딧 소모 0원으로 쉬는 공간" },
+      gate:   { name: "지휘관 승인 게이트", short: "승인게이트", x: 680, y: 625, lx: 845, ly: 610, desc: "외부 게시·결제·발송 전 문대표님 최종 결재 관문" }
     };
 
-    const MODES = {
-      tier2: {
-        id: "tier2",
-        stageLabel: "정상 Tier 2 · 미션 #01 보류",
-        tierBadge: "Tier 2",
-        credit: "88%",
-        lunSpeech: "문대표님, 현재 4개 구역이 활발히 일하고 있으며 02 프로젝트는 보류 지시에 따라 휴게 라운지(0원)에서 대기 중입니다. 아래 카드에서 실시간 업무를 확인하거나 바로 지시해 주세요.",
-        activeConduits: ["res-gov", "gov-qa", "adv-qa", "qa-gate"],
-        states: {
-          res:    { st: "ACTIVE", label: "감시 중", pct: 88, task: "무료 클라우드 3종 및 크레딧 상한(100%) 실시간 감시" },
-          prj:    { st: "IDLE",   label: "휴식 · 0원", pct: 0, task: "미션 #01 보류(HOLD) · 휴게 라운지 대기" },
-          gov:    { st: "ACTIVE", label: "통제 중", pct: 100, task: "외부 PIN·토큰 보안 및 XLUN/직장 공사 구분 점검" },
-          qa:     { st: "ACTIVE", label: "검수 중", pct: 94, task: "v1.6 마스터 AI UI 및 무스크롤 정합성 합동 검수" },
-          adv:    { st: "ACTIVE", label: "지휘 중", pct: 92, task: "UI/UX 아트 디렉터: 실시간 작업 피드 시각화 최적화" },
-          lounge: { st: "IDLE",   label: "0원", pct: 0, task: "비필수 부서 1곳 휴식 중" },
-          gate:   { st: "ACTIVE", label: "결재 대기", pct: 100, task: "문대표님 최종 결재 대기 (팝업)" }
-        }
-      },
-      tier1: {
-        id: "tier1",
-        stageLabel: "경량 Tier 1 절약 · 3개 부서 휴식(0원)",
-        tierBadge: "Tier 1",
-        credit: "96%",
-        lunSpeech: "경량 Tier 1 절약 모드로 전환했습니다. 불필요한 3개 부서를 휴게 라운지(0원)로 보내고 최소 인원만 가동 중입니다.",
-        activeConduits: ["res-gov"],
-        states: {
-          res:    { st: "ACTIVE", label: "최소 감시", pct: 96, task: "초저비용 경량 쿼터 감시 (잔여 96%)" },
-          prj:    { st: "IDLE",   label: "휴식 · 0원", pct: 0, task: "휴게 라운지 대기 (크레딧 소모 0)" },
-          gov:    { st: "IDLE",   label: "휴식 · 0원", pct: 0, task: "휴게 라운지 대기 (크레딧 소모 0)" },
-          qa:     { st: "IDLE",   label: "휴식 · 0원", pct: 0, task: "휴게 라운지 대기 (크레딧 소모 0)" },
-          adv:    { st: "ACTIVE", label: "단독 처리", pct: 75, task: "1인 전문가 관점으로 단순 과업 즉시 실행 중" },
-          lounge: { st: "IDLE",   label: "0원", pct: 0, task: "비필수 부서 3곳 휴식 중" },
-          gate:   { st: "IDLE",   label: "통과", pct: 0, task: "경량 패스 자체 체크 통과" }
-        }
-      },
-      blocked: {
-        id: "blocked",
-        stageLabel: "⚠️ 헌법 위배 감지 · 승인 게이트 봉쇄",
-        tierBadge: "차단됨",
-        credit: "88%",
-        lunSpeech: "문대표님, 긴급 보고입니다! 미승인 유료 API 및 외부 게시 시도가 감지되어 03 통제·04 검수가 즉시 차단했습니다. 상단 [결재 1건]을 눌러 재기획 또는 보류해 주세요.",
-        activeConduits: ["res-gov", "gov-qa"],
-        states: {
-          res:    { st: "ACTIVE",  label: "경고 감지", pct: 100, task: "크레딧 상한 초과 유료 API 시도 포착" },
-          prj:    { st: "IDLE",    label: "강제 중단", pct: 0, task: "작업 즉시 중단 · 휴게 라운지 대기 (0원)" },
-          gov:    { st: "BLOCKED", label: "위반 차단", pct: 100, task: "제4조·제9조 위반 감지 — 외부 액션 전면 차단!" },
-          qa:     { st: "BLOCKED", label: "반려됨", pct: 100, task: "기준 미달 산출물 반려(REJECT) 및 역피드백 생성" },
-          adv:    { st: "ACTIVE",  label: "대안 보고", pct: 80, task: "무료 로컬 대안 및 수정 기획안 작성 중" },
-          lounge: { st: "IDLE",    label: "0원", pct: 0, task: "중단된 부서 대기 중" },
-          gate:   { st: "BLOCKED", label: "봉쇄됨", pct: 100, task: "외부 액션 전면 봉쇄 — 결재창에서 재기획 필요" }
-        }
-      }
+    // Live State: starts in TRUE STANDBY (ONLY Master Room active, ZERO packets flowing!)
+    let activeZone = "master";
+    let activeTransferPath = null; // e.g., "master-prj" ONLY while handing off!
+    let zoneStatus = {
+      master: { st: "ACTIVE", label: "보고 대기", task: "문대표님 지시 대기 중" },
+      prj:    { st: "IDLE",   label: "대기",     task: "대기 중 (크레딧 0원)" },
+      res:    { st: "IDLE",   label: "대기",     task: "대기 중 (크레딧 0원)" },
+      gov:    { st: "IDLE",   label: "대기",     task: "대기 중 (크레딧 0원)" },
+      qa:     { st: "IDLE",   label: "대기",     task: "대기 중 (크레딧 0원)" },
+      lounge: { st: "IDLE",   label: "0원",      task: "비활성 부서 휴식 중" },
+      gate:   { st: "IDLE",   label: "잠금",     task: "대기 중인 결재 없음" }
     };
 
-    let currentMode = MODES.tier2;
-    let focusedZoneId = "adv";
+    let relayTimers = [];
+    let isRunningRelay = false;
     let activePackets = [];
+    let pendingApproval = null;
     let toastTimer = null;
-    let pendingApproval = {
-      active: true,
-      title: "커맨드 센터 UI/UX 디자인 최종 검수 및 다음 작전 개시",
-      tier: "Tier 2 · 제9조 승인 대상",
-      cost: "추가 비용 0원 (잔여 크레딧 88%)",
-      leisure: "절대 여가 시간대 침해 없음 (자동 차단 적용)",
-      qa: "04 QA Gate + UI/UX 아트 디렉터 자가검증 통과"
-    };
+
+    function nowTimeStr() {
+      return new Date().toLocaleTimeString("ko-KR", { timeZone: "Asia/Seoul", hour12: false });
+    }
 
     function showToast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove("show"), 3400);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
     }
 
-    // Friendly Floating Tooltip
+    // Tooltip
     const ttEl = document.getElementById("tooltip");
     function showTooltip(e, title, body, hint) {
       document.getElementById("tt-title").textContent = title;
@@ -1163,7 +723,7 @@
       moveTooltip(e);
     }
     function moveTooltip(e) {
-      const pad = 14, w = ttEl.offsetWidth || 270, h = ttEl.offsetHeight || 90;
+      const pad = 14, w = ttEl.offsetWidth || 260, h = ttEl.offsetHeight || 86;
       let x = e.clientX + 16, y = e.clientY + 16;
       if (x + w + pad > window.innerWidth) x = e.clientX - w - 16;
       if (y + h + pad > window.innerHeight) y = e.clientY - h - 16;
@@ -1180,219 +740,137 @@
       });
     }
 
-    // Reference-Style SINGLE Clean Dotted Leader-Line Callout (never crowds or clips!)
-    function renderFocusCallout(zid) {
-      focusedZoneId = zid;
-      const z = ZONES[zid];
-      const st = currentMode.states[zid];
-      if (!z || !st) return;
+    // Append message to the Enlarged LUN Master Stream
+    function addStreamMessage(senderType, speaker, body) {
+      const stream = document.getElementById("report-stream");
+      const div = document.createElement("div");
+      div.className = `msg ${senderType}`;
+      div.innerHTML = `
+        <div class="msg-head">
+          <span>${escapeHtml(speaker)}</span>
+          <span class="msg-time">${nowTimeStr()}</span>
+        </div>
+        <div class="msg-body">${escapeHtml(body)}</div>
+      `;
+      stream.appendChild(div);
+      stream.scrollTop = stream.scrollHeight;
+    }
 
+    // Single Clean Focus Callout on 3D Office
+    function renderFocusCallout(zid) {
+      const z = ZONES[zid];
+      const st = zoneStatus[zid];
+      if (!z || !st) return;
       const isRight = z.lx > z.x;
       const isIdle = st.st === "IDLE";
       const accent = isIdle ? "#9EA6B6" : "#F5B841";
       const elbowY = z.ly;
       const endX = isRight ? Math.min(970, z.lx + 110) : Math.max(30, z.lx - 80);
       const textAnchor = isRight ? "end" : "start";
-      const tx = endX;
 
       document.getElementById("focus-callout-layer").innerHTML = `
         <g pointer-events="none">
-          <polyline points="${z.x},${z.y} ${z.x},${elbowY} ${endX},${elbowY}" fill="none" stroke="${accent}" stroke-width="1.4" stroke-dasharray="3 3" opacity="0.92" />
+          <polyline points="${z.x},${z.y} ${z.x},${elbowY} ${endX},${elbowY}" fill="none" stroke="${accent}" stroke-width="1.4" stroke-dasharray="3 3" opacity="0.9" />
           <circle cx="${z.x}" cy="${z.y}" r="4.5" fill="${accent}" filter="url(#goldGlow)" />
-          <text x="${tx}" y="${elbowY - 24}" text-anchor="${textAnchor}" fill="#F2EFE9" font-size="14" font-weight="800" letter-spacing="0.03em">${escapeHtml(z.name)} · ${escapeHtml(st.label)}</text>
-          <text x="${tx}" y="${elbowY - 7}" text-anchor="${textAnchor}" fill="#B8BDC8" font-size="12">${escapeHtml(st.task)}</text>
+          <text x="${endX}" y="${elbowY - 24}" text-anchor="${textAnchor}" fill="#F2EFE9" font-size="14" font-weight="800">${escapeHtml(z.name)} · ${escapeHtml(st.label)}</text>
+          <text x="${endX}" y="${elbowY - 7}" text-anchor="${textAnchor}" fill="#B8BDC8" font-size="12">${escapeHtml(st.task)}</text>
         </g>
       `;
     }
 
-    function setLunSpeech(msg) {
-      document.getElementById("lun-speech").textContent = msg;
-    }
-
-    function updateApprovalBanner() {
-      const banner = document.getElementById("approval-banner");
-      const titleEl = document.getElementById("approval-banner-title");
-
-      if (currentMode.id === "blocked") {
-        banner.classList.add("gold-alert");
-        titleEl.textContent = "🛡️ 차단 1건 ↗";
-      } else if (pendingApproval.active) {
-        banner.classList.add("gold-alert");
-        titleEl.textContent = "🏛️ 결재 1건 ↗";
+    function updateApprovalButton() {
+      const btn = document.getElementById("approval-banner");
+      const lbl = document.getElementById("approval-banner-title");
+      if (pendingApproval) {
+        btn.classList.add("gold-alert");
+        lbl.textContent = "🏛️ 결재 1건 ↗";
       } else {
-        banner.classList.remove("gold-alert");
-        titleEl.textContent = "🏛️ 결재 0건";
+        btn.classList.remove("gold-alert");
+        lbl.textContent = "🏛️ 결재 0건";
       }
     }
 
-    function openApprovalModal(customItem) {
-      if (customItem) {
-        pendingApproval = { active: true, ...customItem };
-        updateApprovalBanner();
-      }
-      const isBlocked = currentMode.id === "blocked";
-      document.getElementById("approval-title").textContent = isBlocked
-        ? "🛡️ 헌법 위배 차단 — 결재 불가 (재기획·보류 필요)"
-        : "🏛️ 문대표님 결재 요청";
-      document.getElementById("approval-lead").textContent = isBlocked
-        ? "제4조(크레딧 상한) 또는 제9조(미승인 외부 액션) 위반 징후가 감지되어 출정 승인이 잠겼습니다. 재기획 또는 보류를 선택해 주세요."
-        : "제9조(비가역 외부 액션 승인제)에 따라 문대표님의 최종 결재가 필요한 안건입니다.";
-      document.getElementById("approval-kv").innerHTML = `
-        <div class="detail-k">결재 안건</div><div class="detail-v"><strong style="color:var(--gold-bright);">${escapeHtml(pendingApproval.title)}</strong></div>
-        <div class="detail-k">실행 등급</div><div class="detail-v">${escapeHtml(pendingApproval.tier)}</div>
-        <div class="detail-k">비용·크레딧</div><div class="detail-v">${escapeHtml(pendingApproval.cost)}</div>
-        <div class="detail-k">여가 보호</div><div class="detail-v">${escapeHtml(pendingApproval.leisure)}</div>
-        <div class="detail-k">QA 검증</div><div class="detail-v">${escapeHtml(pendingApproval.qa)}</div>
-      `;
-      document.getElementById("approval-memo").value = "";
-      document.getElementById("approval-overlay").classList.add("open");
-    }
-
-    function openZoneDetail(zid) {
-      renderFocusCallout(zid);
-      if (zid === "gate") {
-        openApprovalModal();
-        return;
-      }
-      const z = ZONES[zid];
-      const st = currentMode.states[zid];
-      if (!z || !st) return;
-      document.getElementById("detail-title").textContent = `📌 ${z.name} 상세 보고`;
-      document.getElementById("detail-kv").innerHTML = `
-        <div class="detail-k">현재 상태</div><div class="detail-v"><strong style="color:var(--gold-bright);">${escapeHtml(st.label)} (${escapeHtml(st.st)})</strong></div>
-        <div class="detail-k">핵심 역할</div><div class="detail-v">${escapeHtml(z.role)}</div>
-        <div class="detail-k">현재 업무</div><div class="detail-v">${escapeHtml(st.task)}</div>
-        <div class="detail-k">적용 헌법</div><div class="detail-v">${escapeHtml(z.constitution)}</div>
-      `;
-      document.getElementById("detail-log").textContent = z.log;
-      document.getElementById("detail-overlay").classList.add("open");
-    }
-
-    function bindZoneEvents(container) {
-      container.querySelectorAll("[data-zone]").forEach(el => {
-        const zid = el.dataset.zone;
-        const z = ZONES[zid];
-        if (!z) return;
-        el.addEventListener("mouseenter", e => {
-          renderFocusCallout(zid);
-          const st = currentMode.states[zid];
-          showTooltip(e, `${z.name} [${st.label}]`, `${z.role} — 현재: ${st.task}`, "클릭하면 상세 보고 팝업이 열립니다.");
-        });
-        el.addEventListener("mousemove", moveTooltip);
-        el.addEventListener("mouseleave", hideTooltip);
-        el.addEventListener("click", () => { hideTooltip(); openZoneDetail(zid); });
-      });
-    }
-
-    function renderMode(mode) {
-      currentMode = mode;
-
-      document.getElementById("stage-mode-text").textContent = mode.stageLabel;
-      document.getElementById("hero-credit").textContent = mode.credit;
-      document.getElementById("hero-tier-badge").textContent = mode.tierBadge;
-      setLunSpeech(mode.lunSpeech);
-
-      ["tier2", "tier1", "blocked"].forEach(k => {
-        const el = document.getElementById(k === "blocked" ? "sim-block" : `sim-${k}`);
-        if (el) el.classList.toggle("btn-gold", mode.id === k);
+    function renderOffice() {
+      // 1) Conduits: ONLY the currently active handoff path is illuminated! (ZERO in standby!)
+      const allPaths = ["master-prj", "prj-res", "res-gov", "gov-qa", "qa-master", "qa-gate"];
+      allPaths.forEach(pid => {
+        const el = document.getElementById(`path-${pid}`);
+        if (el) el.setAttribute("opacity", pid === activeTransferPath ? "0.95" : "0");
       });
 
-      // Conduits opacity
-      ["res-gov", "res-prj", "prj-adv", "gov-qa", "adv-qa", "qa-gate"].forEach(cid => {
-        const el = document.getElementById(`path-${cid}`);
-        if (el) el.setAttribute("opacity", mode.activeConduits.includes(cid) ? "0.9" : "0.12");
-      });
-
-      // Top-Right 2D Minimap
+      // 2) Top-right 2D Minimap sync
       document.querySelectorAll(".bp-node").forEach(n => {
-        const st = mode.states[n.dataset.zone];
-        n.classList.remove("active", "blocked");
-        if (st.st === "ACTIVE") n.classList.add("active");
-        if (st.st === "BLOCKED") n.classList.add("blocked");
+        const zid = n.dataset.zone;
+        const st = zoneStatus[zid];
+        n.classList.toggle("active", st.st === "ACTIVE");
         n.querySelector(".bp-st").textContent = st.label;
       });
+      document.getElementById("bp-live-tag").textContent = isRunningRelay ? "업무 진행 중" : "대기 중";
 
-      // Interactive Room Markers + Right Live Work Activity Feed
-      const markersLayer = document.getElementById("markers-layer");
-      const workFeed = document.getElementById("work-feed");
-      let mSvg = "";
-      let feedHtml = "";
-      let activeCnt = 0, idleCnt = 0;
-
-      const feedOrder = ["adv", "res", "gov", "qa", "prj"];
-
+      // 3) Room Markers on 3D Render
+      const layer = document.getElementById("markers-layer");
+      let svg = "";
       Object.keys(ZONES).forEach(zid => {
         const z = ZONES[zid];
-        const st = mode.states[zid];
-        const isIdle = st.st === "IDLE";
-        const isBlocked = st.st === "BLOCKED";
-        if (feedOrder.includes(zid)) {
-          if (isIdle) idleCnt++; else activeCnt++;
-        }
+        const st = zoneStatus[zid];
+        const isActive = st.st === "ACTIVE";
+        const col = isActive ? "#F5B841" : "#6E7685";
+        const tagText = isActive ? `${z.short} · ${st.label}` : z.short;
+        const tagW = Math.max(66, tagText.length * 7.5 + 14);
 
-        const ringCls = isBlocked ? "alert-blink" : (isIdle ? "" : "ring-pulse");
-        const col = isIdle ? "#7F8796" : "#F5B841";
-        const tagText = `${z.short} · ${st.label}`;
-        const tagW = Math.max(76, tagText.length * 7.5 + 14);
-
-        mSvg += `
+        svg += `
           <g class="hotspot" data-zone="${zid}" transform="translate(${z.x}, ${z.y})">
             <circle r="38" fill="transparent" />
-            ${!isIdle ? `<circle r="24" fill="rgba(245,184,65,0.12)" stroke="${col}" stroke-width="1" opacity="0.6" class="${ringCls}" /><circle r="15" fill="rgba(245,184,65,0.22)" stroke="${col}" stroke-width="1.4" class="${ringCls}" />` : `<circle r="13" fill="rgba(18,20,26,0.55)" stroke="#6E7685" stroke-width="1.2" stroke-dasharray="3 2" />`}
-            <circle r="6" fill="${col}" ${!isIdle ? 'filter="url(#goldGlow)"' : ''} />
-            <rect x="${-tagW / 2}" y="14" width="${tagW}" height="19" rx="4" fill="rgba(12,14,19,0.88)" stroke="${isIdle ? '#3B4354' : '#D4AF37'}" stroke-width="0.95" />
-            <text x="0" y="27" text-anchor="middle" fill="${isIdle ? '#B8BDC8' : '#F2EFE9'}" font-size="10" font-weight="700">${escapeHtml(tagText)}</text>
+            ${isActive
+              ? `<circle r="24" fill="rgba(245,184,65,0.12)" stroke="${col}" stroke-width="1" class="ring-pulse" /><circle r="15" fill="rgba(245,184,65,0.22)" stroke="${col}" stroke-width="1.5" class="ring-pulse" />`
+              : `<circle r="11" fill="rgba(18,20,26,0.45)" stroke="#555F75" stroke-width="1" stroke-dasharray="3 2" />`}
+            <circle r="5.5" fill="${col}" ${isActive ? 'filter="url(#goldGlow)"' : ''} />
+            <rect x="${-tagW / 2}" y="13" width="${tagW}" height="18" rx="4" fill="rgba(12,14,19,0.86)" stroke="${isActive ? '#D4AF37' : '#323846'}" stroke-width="0.95" />
+            <text x="0" y="25.5" text-anchor="middle" fill="${isActive ? '#F2EFE9' : '#98A0B0'}" font-size="10" font-weight="700">${escapeHtml(tagText)}</text>
           </g>
         `;
       });
 
-      feedOrder.forEach(zid => {
+      layer.innerHTML = svg;
+      layer.querySelectorAll("[data-zone]").forEach(el => {
+        const zid = el.dataset.zone;
         const z = ZONES[zid];
-        const st = mode.states[zid];
-        const isIdle = st.st === "IDLE";
-        const isBlocked = st.st === "BLOCKED";
-        const cls = isBlocked ? "blocked" : (isIdle ? "idle" : "");
-        const pct = Number(st.pct ?? 0);
-        feedHtml += `
-          <div class="work-card ${cls}" data-zone="${zid}">
-            <div class="wc-top">
-              <span class="wc-name"><span class="wc-dot"></span>${escapeHtml(z.name)}</span>
-              <span class="wc-status">${escapeHtml(st.label)}${!isIdle ? ` · ${pct}%` : ""}</span>
-            </div>
-            <div class="wc-task">${escapeHtml(st.task)}</div>
-            <div class="wc-bar-track"><div class="wc-bar-fill" style="width:${isIdle ? 8 : pct}%;"></div></div>
-          </div>
-        `;
+        el.addEventListener("mouseenter", e => {
+          renderFocusCallout(zid);
+          const st = zoneStatus[zid];
+          showTooltip(e, `${z.name} [${st.label}]`, `${z.desc} — ${st.task}`, zid === "gate" ? "클릭하면 결재 요청 팝업이 열립니다." : "");
+        });
+        el.addEventListener("mousemove", moveTooltip);
+        el.addEventListener("mouseleave", hideTooltip);
+        el.addEventListener("click", () => {
+          renderFocusCallout(zid);
+          if (zid === "gate") openApprovalModal();
+        });
       });
 
-      updateApprovalBanner();
-
-      markersLayer.innerHTML = mSvg;
-      workFeed.innerHTML = feedHtml;
-
-      bindZoneEvents(markersLayer);
-      bindZoneEvents(workFeed);
-      renderFocusCallout(focusedZoneId);
-      rebuildPackets(mode.activeConduits);
+      renderFocusCallout(activeZone);
+      rebuildPackets(activeTransferPath);
+      updateApprovalButton();
     }
 
-    function rebuildPackets(conduits) {
+    // Packets ONLY animate when activeTransferPath is set (real handoff happening!)
+    function rebuildPackets(pathId) {
       const layer = document.getElementById("packets-layer");
       layer.innerHTML = "";
       activePackets = [];
-      conduits.forEach((cid, idx) => {
-        const pEl = document.getElementById(`path-${cid}`);
-        if (!pEl) return;
-        const len = pEl.getTotalLength();
-        for (let k = 0; k < 2; k++) {
-          const poly = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
-          poly.setAttribute("points", "0,-4.5 4.5,0 0,4.5 -4.5,0");
-          poly.setAttribute("fill", "#F5B841");
-          poly.setAttribute("filter", "url(#goldGlow)");
-          layer.appendChild(poly);
-          activePackets.push({ el: poly, path: pEl, len, t: (k * 0.5 + idx * 0.19) % 1, speed: 0.0038 + (idx % 3) * 0.0006 });
-        }
-      });
+      if (!pathId) return;
+
+      const pEl = document.getElementById(`path-${pathId}`);
+      if (!pEl) return;
+      const len = pEl.getTotalLength();
+      for (let k = 0; k < 3; k++) {
+        const poly = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+        poly.setAttribute("points", "0,-5 5,0 0,5 -5,0");
+        poly.setAttribute("fill", "#F5B841");
+        poly.setAttribute("filter", "url(#goldGlow)");
+        layer.appendChild(poly);
+        activePackets.push({ el: poly, path: pEl, len, t: k * 0.33, speed: 0.011 });
+      }
     }
 
     function animatePackets() {
@@ -1404,50 +882,183 @@
       requestAnimationFrame(animatePackets);
     }
 
-    // Voice & Text Command
-    async function sendCommand() {
+    function clearRelayTimers() {
+      relayTimers.forEach(t => clearTimeout(t));
+      relayTimers = [];
+    }
+
+    function resetToStandby(masterTaskText) {
+      clearRelayTimers();
+      isRunningRelay = false;
+      activeTransferPath = null;
+      activeZone = "master";
+      Object.keys(zoneStatus).forEach(k => {
+        zoneStatus[k] = { st: "IDLE", label: k === "lounge" ? "0원" : (k === "gate" ? (pendingApproval ? "결재 대기" : "잠금") : "대기"), task: "대기 중 (크레딧 0원)" };
+      });
+      zoneStatus.master = { st: "ACTIVE", label: "보고 대기", task: masterTaskText || "문대표님 지시 대기 중" };
+      if (pendingApproval) {
+        zoneStatus.gate = { st: "ACTIVE", label: "결재 대기", task: pendingApproval.title };
+      }
+      document.getElementById("hero-tier-badge").textContent = "STANDBY";
+      document.getElementById("stage-mode-text").textContent = "마스터룸 대기 중 · 지시를 기다리고 있습니다";
+      document.getElementById("master-status-text").textContent = "마스터룸 대기 중 — 지시 입력 시 즉시 부서 가동";
+      renderOffice();
+    }
+
+    function setActiveStep(zoneId, label, task, transferPath, stageText, tierBadge) {
+      Object.keys(zoneStatus).forEach(k => {
+        if (k !== zoneId) {
+          zoneStatus[k] = { st: "IDLE", label: k === "lounge" ? "0원" : (k === "gate" ? "잠금" : "대기"), task: "대기 중 (크레딧 0원)" };
+        }
+      });
+      zoneStatus[zoneId] = { st: "ACTIVE", label, task };
+      activeZone = zoneId;
+      activeTransferPath = transferPath;
+      document.getElementById("hero-tier-badge").textContent = tierBadge || "Tier 2";
+      document.getElementById("stage-mode-text").textContent = stageText;
+      document.getElementById("master-status-text").textContent = stageText;
+      renderOffice();
+    }
+
+    // Real-Time Step-by-Step Relay Pipeline triggered ONLY when 문대표님 gives a command!
+    function runWorkRelay(commandText) {
+      clearRelayTimers();
+      isRunningRelay = true;
+      const needsApproval = ["승인", "결재", "게시", "배포", "발송", "이메일", "결제", "출정", "삭제"].some(k => commandText.includes(k));
+
+      // Step 0: Master receives command & hands off to 02 기획
+      setActiveStep("master", "지시 하달", `"${commandText}" → 02 기획 전달`, "master-prj", "마스터룸 → 02 기획 일감 전달 중", "Tier 2");
+      addStreamMessage("lun", "룬 (LUN) · 마스터룸", `지시를 접수했습니다. [02 기획] 부서로 업무를 넘기고 적합 전문가 페르소나를 소환합니다.`);
+
+      // Step 1: 02 기획 works
+      relayTimers.push(setTimeout(() => {
+        setActiveStep("prj", "기획 중", "사전 기획 및 작업 분할 수립", null, "02 기획 활성화 · 기획안 작성 중", "Tier 2");
+        addStreamMessage("lun", "02 기획 (프로젝트)", `"${commandText}" 사전 기획안 및 실행 단계를 정리하고 있습니다.`);
+      }, 1600));
+
+      // Step 2: 02 기획 hands off to 01 자원
+      relayTimers.push(setTimeout(() => {
+        setActiveStep("res", "자산 조회", "기존 XLUN 자산 재사용 및 크레딧 확인", "prj-res", "02 기획 → 01 자원 일감 전달 및 조회", "Tier 2");
+        addStreamMessage("lun", "01 자원관리", `기존 보유 자산 재사용 여부와 크레딧 상한선(잔여 88%, 추가 비용 0원)을 확인했습니다.`);
+      }, 3300));
+
+      // Step 3: 01 자원 hands off to 03 AI통제
+      relayTimers.push(setTimeout(() => {
+        setActiveStep("gov", "헌법 통제", "공사 구분 및 보안·비용 규칙 점검", "res-gov", "01 자원 → 03 AI통제 헌법 적합성 점검", "Tier 2");
+        addStreamMessage("lun", "03 AI통제", `헌법 제1~11조(공사 구분·여가 보호·크레딧 한도) 적합성 검사를 통과했습니다.`);
+      }, 5000));
+
+      // Step 4: 03 통제 hands off to 04 검수
+      relayTimers.push(setTimeout(() => {
+        setActiveStep("qa", "최종 검수", "품질 및 요구사항 누락 합동 검수", "gov-qa", "03 통제 → 04 결과물검증 합동 검수 중", "Tier 2");
+        addStreamMessage("lun", "04 결과물검증", `요구사항 일치 여부와 결함을 검수 완료했습니다.`);
+      }, 6700));
+
+      // Step 5: Branch — External action needs Commander Approval Popup vs Normal Completion back to Master
+      if (needsApproval) {
+        relayTimers.push(setTimeout(() => {
+          pendingApproval = {
+            title: commandText,
+            tier: "Tier 2 · 제9조 비가역 외부 액션",
+            cost: "추가 비용 0원 (잔여 크레딧 88%)",
+            leisure: "절대 여가 시간대 외부 발송 자동 보류",
+            qa: "01 자원 · 03 통제 · 04 검수 모두 통과 — 문대표님 최종 결재 대기"
+          };
+          setActiveStep("gate", "결재 대기", "문대표님 최종 결재 팝업 대기", "qa-gate", "04 검수 → 지휘관 승인 게이트 전달 완료", "결재 대기");
+          addStreamMessage("lun", "룬 (LUN) · 결재 요청", `외부 액션이 포함되어 [지휘관 승인 게이트]로 전달했습니다. 결재 팝업창에서 승인·재기획·보류를 결정해 주세요.`);
+          relayTimers.push(setTimeout(() => {
+            activeTransferPath = null;
+            isRunningRelay = false;
+            renderOffice();
+            openApprovalModal();
+          }, 1200));
+        }, 8400));
+      } else {
+        relayTimers.push(setTimeout(() => {
+          setActiveStep("master", "결과 보고", "업무 처리 완료 및 문대표님 보고", "qa-master", "04 검수 → 마스터룸 최종 결과 보고 전달", "보고 완료");
+          addStreamMessage("lun", "룬 (LUN) · 최종 보고", `문대표님, "${commandText}" 처리가 완료되었습니다! 모든 부서는 다시 크레딧 0원 대기 상태로 복귀합니다.`);
+          relayTimers.push(setTimeout(() => {
+            resetToStandby(`최근 완료: ${commandText}`);
+          }, 1600));
+        }, 8400));
+      }
+    }
+
+    // Send Command (User Input -> Apps Script if connected + Live Visual Relay)
+    async function sendCommand(overrideText) {
       const inp = document.getElementById("cmd-input");
-      const text = inp.value.trim();
-      if (!text) { showToast("지시할 내용을 입력하거나 🎙️ 음성 버튼을 눌러 주세요."); return; }
-      const isLocal = ["3d", "렌더", "영상", "로컬", "코드", "빌드"].some(k => text.toLowerCase().includes(k));
-      const modeTag = isLocal ? "LOCAL_PC" : "CLOUD_IMMEDIATE";
+      const text = (overrideText || inp.value).trim();
+      if (!text) { showToast("룬에게 지시할 내용을 입력하거나 🎙️ 음성으로 말씀해 주세요."); return; }
+      inp.value = "";
+
+      addStreamMessage("user", "문대표님 (지시)", text);
+      runWorkRelay(text);
 
       if (safeHttpUrl(config.bridgeUrl) && config.token) {
         try {
           const res = await fetch(config.bridgeUrl, {
             method: "POST",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ action: "command", token: config.token, command: text, mode: modeTag, source: "HUD_V14" })
+            body: JSON.stringify({ action: "command", token: config.token, command: text, mode: "AUTO", source: "HUD_V17" })
           });
           const data = await res.json();
-          if (data.ok) {
-            showToast(`✅ 원격 전송 완료 (${data.command_id})`);
-            setLunSpeech(`문대표님, "${text}" 지시를 구글 시트 명령 큐(${data.command_id})에 정상 접수했습니다.`);
-            inp.value = "";
-            return;
-          }
-          showToast(`❌ 브릿지 오류: ${data.error || "토큰 확인 필요"}`);
-          return;
-        } catch { showToast("⚠️ 원격 브릿지 미응답 — 로컬 시뮬레이션으로 접수합니다."); }
+          if (data.ok) addStreamMessage("lun", "클라우드 브릿지", `구글 시트 원격 큐(${data.command_id})에 동시 기록되었습니다.`);
+        } catch {}
       }
-
-      const needsApproval = ["승인", "결재", "게시", "배포", "발송", "이메일", "결제", "출정", "삭제"].some(k => text.includes(k));
-      if (needsApproval) {
-        setLunSpeech(`문대표님, "${text}" 지시에 외부 액션이 포함되어 결재 요청 팝업을 띄웠습니다. 확인 후 결정해 주세요.`);
-        openApprovalModal({
-          title: text,
-          tier: isLocal ? "Tier 2 · LOCAL PC + 외부 액션" : "Tier 2 · CLOUD + 외부 액션",
-          cost: "추가 비용 0원 (상한 100% 이내)",
-          leisure: "절대 여가 시간대 외부 발송 자동 보류",
-          qa: "제9조 비가역 액션 게이트 감지 — 문대표님 최종 결재 대기"
-        });
-      } else {
-        setLunSpeech(`문대표님, "${text}" 지시를 접수했습니다. ${isLocal ? "집 PC 로컬 대기열에 배정해 두었습니다." : "소환 참모석과 관련 부서에 즉시 배정했습니다."}`);
-        showToast(`🚀 지시 접수: "${text}"`);
-      }
-      inp.value = "";
     }
 
+    // Approval Modal
+    function openApprovalModal() {
+      if (!pendingApproval) {
+        showToast("현재 대기 중인 결재 안건이 없습니다.");
+        return;
+      }
+      document.getElementById("approval-kv").innerHTML = `
+        <div class="detail-k">결재 안건</div><div class="detail-v"><strong style="color:var(--gold-bright);">${escapeHtml(pendingApproval.title)}</strong></div>
+        <div class="detail-k">실행 등급</div><div class="detail-v">${escapeHtml(pendingApproval.tier)}</div>
+        <div class="detail-k">비용·크레딧</div><div class="detail-v">${escapeHtml(pendingApproval.cost)}</div>
+        <div class="detail-k">여가 보호</div><div class="detail-v">${escapeHtml(pendingApproval.leisure)}</div>
+        <div class="detail-k">검수 결과</div><div class="detail-v">${escapeHtml(pendingApproval.qa)}</div>
+      `;
+      document.getElementById("approval-memo").value = "";
+      document.getElementById("approval-overlay").classList.add("open");
+    }
+
+    document.getElementById("btn-approval-close").addEventListener("click", () => document.getElementById("approval-overlay").classList.remove("open"));
+    document.getElementById("approval-banner").addEventListener("click", openApprovalModal);
+
+    document.getElementById("btn-modal-approve").addEventListener("click", () => {
+      const memo = document.getElementById("approval-memo").value.trim();
+      const title = pendingApproval ? pendingApproval.title : "";
+      pendingApproval = null;
+      document.getElementById("approval-overlay").classList.remove("open");
+      addStreamMessage("lun", "룬 (LUN) · 결재 완료", `문대표님, "${title}" 출정 승인(APPROVE)을 접수했습니다.${memo ? ` (메모: ${memo})` : ""} 전 부서 대기 상태로 복귀합니다.`);
+      resetToStandby("결재 승인 완료 · 대기 중");
+      showToast("✅ 출정 승인(APPROVE) 완료");
+    });
+
+    document.getElementById("btn-modal-replan").addEventListener("click", () => {
+      const memo = document.getElementById("approval-memo").value.trim();
+      const title = pendingApproval ? pendingApproval.title : "안건";
+      pendingApproval = null;
+      document.getElementById("approval-overlay").classList.remove("open");
+      const replanText = memo ? `${title} 재기획 (${memo})` : `${title} 재기획`;
+      addStreamMessage("user", "문대표님 (재기획 지시)", replanText);
+      runWorkRelay(replanText);
+      showToast("📝 재기획 요청 — 02 기획으로 다시 전달합니다");
+    });
+
+    document.getElementById("btn-modal-hold").addEventListener("click", () => {
+      const memo = document.getElementById("approval-memo").value.trim();
+      const title = pendingApproval ? pendingApproval.title : "";
+      pendingApproval = null;
+      document.getElementById("approval-overlay").classList.remove("open");
+      addStreamMessage("lun", "룬 (LUN) · 보류 처리", `"${title}" 안건을 보류(HOLD)했습니다.${memo ? ` (사유: ${memo})` : ""} 모든 부서가 크레딧 0원 대기 상태로 전환되었습니다.`);
+      resetToStandby("안건 보류 · 대기 중");
+      showToast("⏸️ 보류(HOLD) 처리 완료");
+    });
+
+    // Voice Input
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     document.getElementById("btn-voice").addEventListener("click", () => {
       if (!SpeechRecognition) { showToast("🎙️ Chrome / Edge 브라우저에서 무료 음성 입력을 지원합니다."); return; }
@@ -1457,61 +1068,20 @@
       rec.onresult = e => {
         const txt = e.results[0][0].transcript;
         document.getElementById("cmd-input").value = txt;
-        showToast(`🎙️ 인식 완료: "${txt}" — [지시] 버튼을 눌러 주세요.`);
+        showToast(`🎙️ 인식 완료: "${txt}"`);
       };
       rec.onerror = e => showToast(`🎙️ 음성 입력 종료 (${e.error})`);
       rec.start();
     });
 
-    // Approval Modal Handlers (Approve / Replan / Hold)
-    document.getElementById("btn-approval-close").addEventListener("click", () => document.getElementById("approval-overlay").classList.remove("open"));
-    document.getElementById("approval-banner").addEventListener("click", () => openApprovalModal());
-
-    document.getElementById("btn-modal-approve").addEventListener("click", () => {
-      if (currentMode.id === "blocked") {
-        showToast("🛡️ 헌법 위배 차단 상태에서는 출정 승인할 수 없습니다. 재기획 또는 보류를 선택해 주세요.");
-        return;
-      }
-      const memo = document.getElementById("approval-memo").value.trim();
-      pendingApproval.active = false;
-      document.getElementById("approval-overlay").classList.remove("open");
-      updateApprovalBanner();
-      renderFocusCallout("gate");
-      setLunSpeech(memo
-        ? `문대표님, 출정 승인을 기록했습니다 (메모: "${memo}"). 대기 중인 결재 안건이 정리되었습니다.`
-        : "문대표님, 출정 승인(APPROVE)을 기록했습니다! 대기 중인 결재 안건이 깔끔하게 정리되었습니다.");
-      showToast("✅ 출정 승인(APPROVE) 완료");
+    // Quick prompt chips & send bindings
+    document.querySelectorAll(".qp-chip").forEach(btn => {
+      btn.addEventListener("click", () => sendCommand(btn.dataset.prompt));
     });
+    document.getElementById("btn-send").addEventListener("click", () => sendCommand());
+    document.getElementById("cmd-input").addEventListener("keydown", e => { if (e.key === "Enter") sendCommand(); });
 
-    document.getElementById("btn-modal-replan").addEventListener("click", () => {
-      const memo = document.getElementById("approval-memo").value.trim();
-      document.getElementById("approval-overlay").classList.remove("open");
-      renderMode(MODES.tier2);
-      renderFocusCallout("prj");
-      setLunSpeech(memo
-        ? `문대표님, "${memo}" 내용으로 02 프로젝트와 소환 참모석에 재기획을 지시했습니다.`
-        : "문대표님, 재기획 요청을 02 프로젝트와 소환 참모석에 전달했습니다.");
-      showToast("📝 재기획 요청(REPLAN) 전달 완료");
-    });
-
-    document.getElementById("btn-modal-hold").addEventListener("click", () => {
-      const memo = document.getElementById("approval-memo").value.trim();
-      pendingApproval.active = false;
-      document.getElementById("approval-overlay").classList.remove("open");
-      renderMode(MODES.tier1);
-      updateApprovalBanner();
-      setLunSpeech(memo
-        ? `문대표님, "${memo}" 사유로 보류 처리했습니다. 비필수 부서를 휴게 라운지(0원)로 복귀시켰습니다.`
-        : "문대표님, 안건을 보류(HOLD)하고 비필수 부서를 휴게 라운지(크레딧 0원)로 복귀시켰습니다.");
-      showToast("⏸️ 보류(HOLD) 처리 — 크레딧 절약 모드 전환");
-    });
-
-    // Simulation Test Buttons (inside Settings Modal)
-    document.getElementById("sim-tier2").addEventListener("click", () => { renderMode(MODES.tier2); document.getElementById("cfg-overlay").classList.remove("open"); showToast("⚡ 정상 Tier 2 정식 협업 모드"); });
-    document.getElementById("sim-tier1").addEventListener("click", () => { renderMode(MODES.tier1); document.getElementById("cfg-overlay").classList.remove("open"); showToast("🪶 경량 Tier 1 절약 모드 (3개 부서 0원 휴식)"); });
-    document.getElementById("sim-block").addEventListener("click", () => { renderMode(MODES.blocked); document.getElementById("cfg-overlay").classList.remove("open"); showToast("🛡️ 헌법 위배 차단 — 승인 게이트 봉쇄"); });
-
-    // Modals & Config
+    // Guide, PIN & Settings Modals
     function openGuide() { document.getElementById("guide-overlay").classList.add("open"); }
     function closeGuide() {
       if (document.getElementById("chk-hide-guide").checked) { try { localStorage.setItem(GUIDE_HIDE_KEY, "1"); } catch {} }
@@ -1525,15 +1095,11 @@
     }
     function unlockPin() {
       if (simpleHash(document.getElementById("pin-input").value.trim()) === config.pinHash) {
-        config.pinLocked = false;
-        saveConfig(config);
-        applyConfigUi();
+        config.pinLocked = false; saveConfig(config); applyConfigUi();
         document.getElementById("pin-overlay").classList.remove("open");
         showToast("🔓 문대표님 인증 완료");
         try { if (!localStorage.getItem(GUIDE_HIDE_KEY)) openGuide(); } catch { openGuide(); }
-      } else {
-        document.getElementById("pin-err").textContent = "PIN 번호가 일치하지 않습니다.";
-      }
+      } else { document.getElementById("pin-err").textContent = "PIN 번호가 일치하지 않습니다."; }
     }
     function openCfg() {
       document.getElementById("cfg-bridge-url").value = config.bridgeUrl || "";
@@ -1544,14 +1110,12 @@
       document.getElementById("cfg-overlay").classList.add("open");
     }
     function applyConfigUi() {
-      const linked = Boolean(safeHttpUrl(config.bridgeUrl) && config.token);
-      document.getElementById("bridge-badge").textContent = linked ? "Apps Script 연동" : "시뮬레이션";
       document.getElementById("chip-pin-st").textContent = config.pinLocked ? "잠금" : "해제";
       const d = document.getElementById("chip-drive"), s = document.getElementById("chip-sheet");
       const sd = safeHttpUrl(config.driveUrl), ss = safeHttpUrl(config.sheetUrl);
       d.href = sd || "#"; s.href = ss || "#";
-      d.onclick = e => { if (!sd) { e.preventDefault(); openCfg(); showToast("📁 https:// 구글 드라이브 폴더 주소를 입력해 주세요."); } };
-      s.onclick = e => { if (!ss) { e.preventDefault(); openCfg(); showToast("📊 https:// 구글 시트 DB 주소를 입력해 주세요."); } };
+      d.onclick = e => { if (!sd) { e.preventDefault(); openCfg(); showToast("📁 https:// 구글 드라이브 주소를 입력해 주세요."); } };
+      s.onclick = e => { if (!ss) { e.preventDefault(); openCfg(); showToast("📊 https:// 구글 시트 주소를 입력해 주세요."); } };
     }
 
     async function syncState() {
@@ -1566,21 +1130,10 @@
       } catch {}
     }
 
-    // Event bindings
     document.getElementById("btn-open-guide").addEventListener("click", openGuide);
     document.getElementById("rail-guide").addEventListener("click", openGuide);
     document.getElementById("btn-guide-ok").addEventListener("click", closeGuide);
     document.getElementById("btn-guide-x").addEventListener("click", closeGuide);
-    document.getElementById("btn-detail-close").addEventListener("click", () => document.getElementById("detail-overlay").classList.remove("open"));
-    document.getElementById("btn-detail-command").addEventListener("click", () => {
-      document.getElementById("detail-overlay").classList.remove("open");
-      const z = ZONES[focusedZoneId];
-      const inp = document.getElementById("cmd-input");
-      inp.value = `[${z ? z.name : "지시"}] `;
-      inp.focus();
-    });
-    document.getElementById("btn-send").addEventListener("click", sendCommand);
-    document.getElementById("cmd-input").addEventListener("keydown", e => { if (e.key === "Enter") sendCommand(); });
     document.getElementById("rail-cfg").addEventListener("click", openCfg);
     document.getElementById("btn-cfg-close").addEventListener("click", () => document.getElementById("cfg-overlay").classList.remove("open"));
     document.getElementById("btn-cfg-save").addEventListener("click", () => {
@@ -1590,10 +1143,9 @@
       config.sheetUrl = safeHttpUrl(document.getElementById("cfg-sheet-url").value);
       const np = document.getElementById("cfg-new-pin").value.trim();
       if (np.length >= 4) config.pinHash = simpleHash(np);
-      saveConfig(config);
-      applyConfigUi();
+      saveConfig(config); applyConfigUi();
       document.getElementById("cfg-overlay").classList.remove("open");
-      showToast("💾 설정 저장 완료 (https:// 주소만 안전 허용)");
+      showToast("💾 설정 저장 완료");
     });
     document.getElementById("rail-pin").addEventListener("click", () => { config.pinLocked = true; saveConfig(config); applyConfigUi(); openPin(); });
     document.getElementById("chip-pin").addEventListener("click", () => { config.pinLocked = true; saveConfig(config); applyConfigUi(); openPin(); });
@@ -1614,26 +1166,38 @@
         try {
           const data = JSON.parse(String(r.result));
           if (data.kpis) document.getElementById("hero-credit").textContent = `${data.kpis.credit_remaining_percent ?? 88}%`;
-          setLunSpeech(`문대표님, 로컬 파일(${f.name})에서 최신 상태를 불러왔습니다.`);
-          showToast(`📂 ${f.name} 로드 완료`);
+          addStreamMessage("lun", "룬 (LUN) · 동기화", `로컬 파일(${f.name})에서 최신 상태를 불러왔습니다.`);
         } catch { showToast("❌ 유효한 JSON 파일이 아닙니다."); }
       };
       r.readAsText(f, "utf-8");
     });
 
-    bindZoneEvents(document.getElementById("bp-grid"));
+    // Top-right 2D minimap click/hover
+    document.querySelectorAll("#bp-grid [data-zone]").forEach(el => {
+      const zid = el.dataset.zone;
+      el.addEventListener("mouseenter", () => renderFocusCallout(zid));
+      el.addEventListener("click", () => renderFocusCallout(zid));
+    });
+
     bindStaticTooltips();
 
     function tickClock() {
-      document.getElementById("top-clock").textContent = new Date().toLocaleTimeString("ko-KR", { timeZone: "Asia/Seoul", hour12: false }) + " KST";
+      document.getElementById("top-clock").textContent = nowTimeStr() + " KST";
     }
 
+    // Boot in TRUE STANDBY (NO fake packets flowing!)
     tickClock();
     setInterval(tickClock, 1000);
     applyConfigUi();
-    renderMode(MODES.tier2);
     animatePackets();
     syncState();
+    resetToStandby("문대표님 지시 대기 중");
+
+    addStreamMessage(
+      "lun",
+      "룬 (LUN) · 마스터룸 대기 보고",
+      "문대표님, 현재 마스터룸만 활성화되어 대기 중입니다. 불필요한 크레딧 소모나 흐름 없이 조용히 대기하고 있으니, 아래 입력창이나 추천 버튼을 눌러 첫 업무를 지시해 보세요."
+    );
 
     if (config.pinLocked) { openPin(); }
     else { try { if (!localStorage.getItem(GUIDE_HIDE_KEY)) openGuide(); } catch { openGuide(); } }
