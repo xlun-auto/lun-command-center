@@ -1,0 +1,41 @@
+name: XLUN YouTube Daily Growth Tracker
+
+on:
+  schedule:
+    # 매일 아침 08:30 KST (23:30 UTC) 자동 조회수 수집 + 저성과 진단 + SEO 업그레이드안 생성
+    - cron: '30 23 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  track-youtube-growth:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run YouTube Daily Growth Tracker (@MasterXLUN)
+        env:
+          YT_CHANNEL_ID: 'UCmoPGCW5rizE-RWRJpnMLNQ'
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          LUN_BRIDGE_URL: ${{ secrets.LUN_BRIDGE_URL }}
+          LUN_SECRET_TOKEN: ${{ secrets.LUN_SECRET_TOKEN }}
+          POST_TO_DASHBOARD: 'false'
+        run: node 03_governance/youtube_growth_tracker.mjs
+
+      - name: Commit daily snapshot and growth report
+        run: |
+          if [ -n "$(git status --porcelain 02_projects/youtube_growth)" ]; then
+            git config user.name "LUN YouTube Growth Bot"
+            git config user.email "lun-bot@xlun.kr"
+            git add 02_projects/youtube_growth
+            git commit -m "chore(youtube-growth): update @MasterXLUN daily views and SEO report"
+            git push origin main
+          fi
