@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>룬(LUN) 커맨드 센터 v1.8.6 — 임원 보고서 뷰어 &amp; 24시간 AI</title>
+  <title>룬(LUN) 커맨드 센터 v1.9 — 보고서 인라인 결재 &amp; 보류함</title>
   <style>
     :root {
       --bg-void: #0B0D12;
@@ -440,12 +440,15 @@
     }
     .report-actions {
       display: flex;
-      justify-content: flex-end;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
       gap: 6px;
-      margin-top: 6px;
-      padding-top: 6px;
+      margin-top: 8px;
+      padding-top: 8px;
       border-top: 1px solid var(--border-soft);
     }
+    .report-act-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
     .mini-act-btn {
       background: rgba(16, 19, 27, 0.9);
       border: 1px solid var(--border-slate);
@@ -458,6 +461,36 @@
       transition: all 0.15s ease;
     }
     .mini-act-btn:hover { border-color: var(--gold); color: var(--gold-bright); }
+    .mini-act-btn.gold {
+      background: linear-gradient(180deg, rgba(245, 184, 65, 0.28), rgba(212, 175, 55, 0.14));
+      border-color: var(--gold);
+      color: var(--gold-bright);
+    }
+    .decision-stamp {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 5px;
+      border: 1px solid var(--gold-border);
+      background: var(--gold-soft);
+      color: var(--gold-bright);
+    }
+    .hold-list { display: flex; flex-direction: column; gap: 10px; }
+    .hold-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-slate);
+      border-left: 3px solid var(--gold);
+      border-radius: 9px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .hold-item-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .hold-item-title { font-size: 14px; font-weight: 800; color: var(--text-primary); }
+    .hold-item-time { font-family: var(--mono); font-size: 11px; color: var(--text-muted); }
+    .hold-item-preview { font-size: 12.5px; color: var(--text-secondary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
     /* Quick Command Suggestion Chips + Input Footer */
     .master-footer {
@@ -597,38 +630,37 @@
     </div>
   </div>
 
-  <!-- 2. 결재 요청 팝업창 (승인 / 재기획 / 보류) -->
-  <div id="approval-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="approval-title">
-    <div class="modal" style="max-width:560px;">
+  <!-- 2. 보류함 (보류된 기획 관리 팝업: 보기 / 승인 / 재기획 / 삭제) -->
+  <div id="holdbox-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="holdbox-title">
+    <div class="modal" style="max-width:620px;">
       <div class="modal-head">
-        <h2 id="approval-title">🏛️ 문대표님 결재 요청</h2>
-        <button class="btn" id="btn-approval-close" type="button" style="padding:5px 10px;">닫기</button>
+        <h2 id="holdbox-title">📦 보류된 기획 관리함</h2>
+        <button class="btn" id="btn-holdbox-close" type="button" style="padding:5px 10px;">닫기</button>
       </div>
-      <p id="approval-lead">제9조(비가역 외부 액션 승인제)에 따라 문대표님의 최종 결재가 필요한 안건입니다.</p>
-      <div class="detail-kv" id="approval-kv"></div>
-      <div class="field">
-        <label for="approval-memo">문대표님 지시 / 재기획 메모 (선택)</label>
-        <input id="approval-memo" type="text" placeholder="예: '문구 수정 후 다시 올려줘' 또는 '내일로 보류'" />
-      </div>
-      <div class="approval-actions-3">
-        <button id="btn-modal-approve" class="btn btn-gold" type="button">출정 승인 (APPROVE)</button>
-        <button id="btn-modal-replan" class="btn" type="button">재기획 요청</button>
-        <button id="btn-modal-hold" class="btn" type="button">보류 (HOLD)</button>
-      </div>
+      <p>보류해 두신 기획안 목록입니다. 원문을 다시 읽고 <strong>승인 · 재기획 · 삭제</strong>를 바로 처리하실 수 있습니다.</p>
+      <div id="hold-list" class="hold-list"></div>
     </div>
   </div>
 
-  <!-- 2.5 전용 임원 보고서 크게 보기 모달 -->
+  <!-- 2.5 전용 임원 보고서 크게 보기 모달 (하단 인라인 결재 버튼 포함) -->
   <div id="report-viewer-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="rv-title">
     <div class="modal" style="max-width:780px;">
       <div class="modal-head">
         <h2 id="rv-title">📄 룬(LUN) 임원 보고서</h2>
         <div style="display:flex;gap:6px;">
           <button class="btn" id="btn-rv-copy" type="button" style="padding:5px 11px;">📋 복사</button>
-          <button class="btn btn-gold" id="btn-rv-close" type="button" style="padding:5px 11px;">닫기</button>
+          <button class="btn" id="btn-rv-close" type="button" style="padding:5px 11px;">닫기</button>
         </div>
       </div>
       <div id="rv-body" class="report-rich" style="font-size:14.5px;padding:4px 2px;"></div>
+      <div class="modal-foot" style="border-top:1px solid var(--border-soft);padding-top:12px;">
+        <span id="rv-status-label" style="font-size:12.5px;color:var(--text-muted);">보고서 확인 후 아래에서 결재해 주세요</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-gold" id="btn-rv-approve" type="button">✅ 승인</button>
+          <button class="btn" id="btn-rv-replan" type="button">📝 재기획</button>
+          <button class="btn" id="btn-rv-hold" type="button">⏸️ 보류함 저장</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -686,7 +718,7 @@
       <div class="stage-top-left">
         <div class="stage-title-bar">
           <div class="stage-title-text"><span>룬(LUN)</span> 커맨드 센터</div>
-          <span class="stage-ver">v1.8.6</span>
+          <span class="stage-ver">v1.9</span>
         </div>
         <button id="btn-open-guide" class="pill-btn gold" type="button" data-tt-title="사용법 가이드" data-tt-body="30초 만에 릴레이 작동 방식을 확인합니다." data-tt-hint="클릭하여 열기">❓ 사용법</button>
         <div class="stage-tag"><span id="stage-dot" class="gold-dot"></span><span id="stage-mode-text">마스터룸 대기 중 · 지시를 기다리고 있습니다</span></div>
@@ -750,7 +782,7 @@
           <span>추가비용 <strong>0원</strong></span>
         </div>
         <div class="util-btns">
-          <button id="approval-banner" class="qtool" type="button" data-tt-title="결재 요청 팝업" data-tt-body="승인이 필요한 안건이 있을 때 결재창을 엽니다." data-tt-hint="클릭하여 확인"><span id="approval-banner-title">🏛️ 결재 0건</span></button>
+          <button id="approval-banner" class="qtool" type="button" data-tt-title="보류된 기획 관리함" data-tt-body="보류해 둔 기획안을 다시 보고 승인·재기획·삭제할 수 있습니다." data-tt-hint="클릭하여 보류함 열기"><span id="approval-banner-title">📦 보류함 0건</span></button>
           <a id="chip-drive" class="qtool" href="#" target="_blank" rel="noopener" data-tt-title="구글 드라이브" data-tt-body="대용량 결과물 저장 폴더입니다." data-tt-hint="미등록 시 설정 열림">📁</a>
           <a id="chip-sheet" class="qtool" href="#" target="_blank" rel="noopener" data-tt-title="구글 시트 DB" data-tt-body="원격 명령 큐 및 상태 DB입니다." data-tt-hint="미등록 시 설정 열림">📊</a>
           <button id="chip-pin" class="qtool" type="button" data-tt-title="PIN 잠금" data-tt-body="외부 접속 보안 잠금입니다." data-tt-hint="클릭하여 잠금">🔒 <span id="chip-pin-st">해제</span></button>
@@ -801,6 +833,7 @@
     const STORAGE_KEY = "LUN_V17_CONFIG";
     const GUIDE_HIDE_KEY = "LUN_V17_HIDE_GUIDE";
     const HISTORY_KEY = "LUN_V18_STREAM_HISTORY";
+    const HOLD_BOX_KEY = "LUN_V19_HOLD_BOX";
 
     function escapeHtml(s) {
       return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
@@ -1010,23 +1043,147 @@
       return html;
     }
 
-    let currentViewerRawText = "";
-    function openReportViewer(title, rawText) {
-      currentViewerRawText = rawText;
-      document.getElementById("rv-title").textContent = title;
-      document.getElementById("rv-body").innerHTML = renderExecutiveReport(rawText);
+    let holdItems = [];
+    try {
+      const savedHold = localStorage.getItem(HOLD_BOX_KEY);
+      if (savedHold) holdItems = JSON.parse(savedHold);
+    } catch { holdItems = []; }
+
+    function saveHoldItems() {
+      try { localStorage.setItem(HOLD_BOX_KEY, JSON.stringify(holdItems)); } catch {}
+      updateHoldBadge();
+    }
+
+    function updateHoldBadge() {
+      const btn = document.getElementById("approval-banner");
+      const lbl = document.getElementById("approval-banner-title");
+      const n = holdItems.length;
+      lbl.textContent = `📦 보류함 ${n}건${n > 0 ? " ↗" : ""}`;
+      btn.classList.toggle("gold-alert", n > 0);
+    }
+
+    let currentViewerItem = null;
+    function openReportViewer(item) {
+      currentViewerItem = item;
+      document.getElementById("rv-title").textContent = item.speaker || item.title || "📄 룬(LUN) 임원 보고서";
+      document.getElementById("rv-body").innerHTML = renderExecutiveReport(item.body);
+      document.getElementById("rv-status-label").textContent = item.decision
+        ? `현재 결재 상태: ${item.decision}`
+        : "보고서를 확인하신 뒤 아래에서 승인·재기획·보류를 선택해 주세요";
       document.getElementById("report-viewer-overlay").classList.add("open");
     }
 
-    document.getElementById("btn-rv-close").addEventListener("click", () => {
-      document.getElementById("report-viewer-overlay").classList.remove("open");
-    });
+    function handleReportDecision(item, decisionType) {
+      const cleanTitle = String(item.speaker || item.title || "기획안").replace(/^📄\s*/, "");
+      if (decisionType === "APPROVE") {
+        item.decision = "승인 완료";
+        holdItems = holdItems.filter(h => h.id !== (item.resultId || item.id));
+        saveHoldItems();
+        try { localStorage.setItem(HISTORY_KEY, JSON.stringify(streamHistory)); } catch {}
+        reRenderAllStream();
+        addStreamMessage("lun", "룬 (LUN) · 승인 접수", `문대표님, [${cleanTitle}] 보고서를 승인(APPROVE) 처리했습니다.`);
+        showToast("✅ 보고서 승인 완료");
+      } else if (decisionType === "HOLD") {
+        item.decision = "보류함 저장됨";
+        const hid = item.resultId || item.id || ("HOLD-" + Date.now());
+        if (!holdItems.some(h => h.id === hid)) {
+          holdItems.unshift({ id: hid, title: cleanTitle, body: item.body, time: item.time || nowTimeStr() });
+        }
+        saveHoldItems();
+        try { localStorage.setItem(HISTORY_KEY, JSON.stringify(streamHistory)); } catch {}
+        reRenderAllStream();
+        addStreamMessage("lun", "룬 (LUN) · 보류함 보관", `[${cleanTitle}] 보고서를 📦 보류함에 보관했습니다. 상단 '보류함'에서 언제든 승인·재기획·삭제하실 수 있습니다.`);
+        showToast("⏸️ 보류함에 보관되었습니다");
+      } else if (decisionType === "REPLAN") {
+        const memo = prompt("재기획 시 반영할 요청사항을 입력해 주세요 (취소 시 보완 재기획 진행):", "");
+        if (memo === null) return;
+        item.decision = "재기획 요청됨";
+        holdItems = holdItems.filter(h => h.id !== (item.resultId || item.id));
+        saveHoldItems();
+        try { localStorage.setItem(HISTORY_KEY, JSON.stringify(streamHistory)); } catch {}
+        reRenderAllStream();
+        const cmd = memo.trim()
+          ? `[재기획] "${cleanTitle}" 내용을 다음 요청사항을 반영해 훨씬 구체적으로 다시 작성해줘: ${memo.trim()}`
+          : `[재기획] "${cleanTitle}" 보고서를 더 구체적이고 실행 가능하게 보완해서 다시 작성해줘`;
+        sendCommand(cmd);
+      }
+    }
+
+    function openHoldBoxModal() {
+      const listEl = document.getElementById("hold-list");
+      if (holdItems.length === 0) {
+        listEl.innerHTML = `<div class="hold-item"><div class="hold-item-preview">현재 보류함에 저장된 기획안이 없습니다. 보고서 하단의 [⏸️ 보류]를 누르면 이곳에 보관됩니다.</div></div>`;
+      } else {
+        listEl.innerHTML = holdItems.map(h => `
+          <div class="hold-item" data-hid="${escapeHtml(h.id)}">
+            <div class="hold-item-head">
+              <div class="hold-item-title">${escapeHtml(h.title)}</div>
+              <span class="hold-item-time">${escapeHtml(h.time)}</span>
+            </div>
+            <div class="hold-item-preview">${escapeHtml(h.body)}</div>
+            <div class="report-act-group" style="justify-content:flex-end;">
+              <button class="mini-act-btn btn-h-view" type="button">📄 보기</button>
+              <button class="mini-act-btn gold btn-h-approve" type="button">✅ 승인</button>
+              <button class="mini-act-btn btn-h-replan" type="button">📝 재기획</button>
+              <button class="mini-act-btn btn-h-del" type="button">🗑️ 삭제</button>
+            </div>
+          </div>
+        `).join("");
+
+        listEl.querySelectorAll(".hold-item").forEach(row => {
+          const hid = row.dataset.hid;
+          const hItem = holdItems.find(x => x.id === hid);
+          if (!hItem) return;
+          row.querySelector(".btn-h-view").addEventListener("click", () => {
+            document.getElementById("holdbox-overlay").classList.remove("open");
+            openReportViewer({ speaker: hItem.title, body: hItem.body, id: hItem.id, time: hItem.time, decision: "보류 중" });
+          });
+          row.querySelector(".btn-h-approve").addEventListener("click", () => {
+            document.getElementById("holdbox-overlay").classList.remove("open");
+            handleReportDecision(hItem, "APPROVE");
+          });
+          row.querySelector(".btn-h-replan").addEventListener("click", () => {
+            document.getElementById("holdbox-overlay").classList.remove("open");
+            handleReportDecision(hItem, "REPLAN");
+          });
+          row.querySelector(".btn-h-del").addEventListener("click", () => {
+            holdItems = holdItems.filter(x => x.id !== hid);
+            saveHoldItems();
+            openHoldBoxModal();
+            showToast("🗑️ 보류된 기획을 삭제했습니다.");
+          });
+        });
+      }
+      document.getElementById("holdbox-overlay").classList.add("open");
+    }
+
+    document.getElementById("btn-holdbox-close").addEventListener("click", () => document.getElementById("holdbox-overlay").classList.remove("open"));
+    document.getElementById("btn-rv-close").addEventListener("click", () => document.getElementById("report-viewer-overlay").classList.remove("open"));
     document.getElementById("btn-rv-copy").addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(currentViewerRawText);
-        showToast("📋 보고서 내용이 클립보드에 복사되었습니다!");
-      } catch { showToast("복사 권한이 필요합니다."); }
+      if (!currentViewerItem) return;
+      try { await navigator.clipboard.writeText(currentViewerItem.body); showToast("📋 보고서 내용이 복사되었습니다!"); } catch {}
     });
+    document.getElementById("btn-rv-approve").addEventListener("click", () => {
+      if (!currentViewerItem) return;
+      document.getElementById("report-viewer-overlay").classList.remove("open");
+      handleReportDecision(currentViewerItem, "APPROVE");
+    });
+    document.getElementById("btn-rv-replan").addEventListener("click", () => {
+      if (!currentViewerItem) return;
+      document.getElementById("report-viewer-overlay").classList.remove("open");
+      handleReportDecision(currentViewerItem, "REPLAN");
+    });
+    document.getElementById("btn-rv-hold").addEventListener("click", () => {
+      if (!currentViewerItem) return;
+      document.getElementById("report-viewer-overlay").classList.remove("open");
+      handleReportDecision(currentViewerItem, "HOLD");
+    });
+
+    function reRenderAllStream() {
+      const stream = document.getElementById("report-stream");
+      stream.innerHTML = "";
+      streamHistory.forEach(renderStreamItem);
+    }
 
     function renderStreamItem(item) {
       const stream = document.getElementById("report-stream");
@@ -1034,20 +1191,37 @@
       div.className = `msg ${item.senderType}`;
       const isRichResult = String(item.senderType || "").includes("result");
 
+      const decisionHtml = item.decision
+        ? `<span class="decision-stamp">${escapeHtml(item.decision)}</span>`
+        : `<button class="mini-act-btn gold btn-r-approve" type="button">✅ 승인</button><button class="mini-act-btn btn-r-replan" type="button">📝 재기획</button><button class="mini-act-btn btn-r-hold" type="button">⏸️ 보류</button>`;
+
       div.innerHTML = `
         <div class="msg-head">
           <span>${escapeHtml(item.speaker)}</span>
           <span class="msg-time">${escapeHtml(item.time)}</span>
         </div>
         <div class="${isRichResult ? 'report-rich' : 'msg-body'}">${isRichResult ? renderExecutiveReport(item.body) : escapeHtml(item.body)}</div>
-        ${isRichResult ? `<div class="report-actions"><button class="mini-act-btn btn-expand-rv" type="button">📄 크게 보기</button><button class="mini-act-btn btn-copy-rv" type="button">📋 복사</button></div>` : ""}
+        ${isRichResult ? `
+          <div class="report-actions">
+            <div class="report-act-group">${decisionHtml}</div>
+            <div class="report-act-group">
+              <button class="mini-act-btn btn-expand-rv" type="button">📄 크게 보기</button>
+              <button class="mini-act-btn btn-copy-rv" type="button">📋 복사</button>
+            </div>
+          </div>` : ""}
       `;
 
       if (isRichResult) {
-        div.querySelector(".btn-expand-rv").addEventListener("click", () => openReportViewer(item.speaker, item.body));
+        div.querySelector(".btn-expand-rv").addEventListener("click", () => openReportViewer(item));
         div.querySelector(".btn-copy-rv").addEventListener("click", async () => {
           try { await navigator.clipboard.writeText(item.body); showToast("📋 보고서가 복사되었습니다!"); } catch {}
         });
+        const bApp = div.querySelector(".btn-r-approve");
+        const bRep = div.querySelector(".btn-r-replan");
+        const bHld = div.querySelector(".btn-r-hold");
+        if (bApp) bApp.addEventListener("click", () => handleReportDecision(item, "APPROVE"));
+        if (bRep) bRep.addEventListener("click", () => handleReportDecision(item, "REPLAN"));
+        if (bHld) bHld.addEventListener("click", () => handleReportDecision(item, "HOLD"));
       }
       stream.appendChild(div);
       stream.scrollTop = stream.scrollHeight;
@@ -1084,15 +1258,7 @@
     }
 
     function updateApprovalButton() {
-      const btn = document.getElementById("approval-banner");
-      const lbl = document.getElementById("approval-banner-title");
-      if (pendingApproval) {
-        btn.classList.add("gold-alert");
-        lbl.textContent = "🏛️ 결재 1건 ↗";
-      } else {
-        btn.classList.remove("gold-alert");
-        lbl.textContent = "🏛️ 결재 0건";
-      }
+      updateHoldBadge();
     }
 
     function renderOffice() {
@@ -1149,7 +1315,7 @@
         el.addEventListener("mouseleave", hideTooltip);
         el.addEventListener("click", () => {
           renderFocusCallout(zid);
-          if (zid === "gate") openApprovalModal();
+          if (zid === "gate") openHoldBoxModal();
         });
       });
 
@@ -1287,21 +1453,12 @@
 
       if (needsApproval) {
         relayTimers.push(setTimeout(() => {
-          pendingApproval = {
-            title: commandText,
-            tier: "Tier 2 · 제9조 비가역 외부 액션",
-            cost: "추가 비용 0원 (잔여 크레딧 88%)",
-            leisure: "절대 여가 시간대 외부 발송 자동 보류",
-            qa: "01 자원 · 03 통제 · 04 검수 모두 통과 — 문대표님 최종 결재 대기"
-          };
-          setActiveStep("gate", "결재 대기", "문대표님 최종 결재 팝업 대기", "qa-gate", "04 검수 → 지휘관 승인 게이트 전달 완료", "결재 대기");
-          addStreamMessage("lun", "룬 (LUN) · 결재 요청", `외부 액션이 포함되어 [지휘관 승인 게이트]로 전달했습니다. 결재 팝업창에서 승인·재기획·보류를 결정해 주세요.`);
+          setActiveStep("gate", "결재 준비", "보고서 확인 후 인라인 승인 대기", "qa-gate", "04 검수 → 승인 게이트 준비 완료 (보고서 하단에서 결재)", "결재 대기");
+          addStreamMessage("lun", "룬 (LUN) · 보고서 우선 안내", `외부 액션이 포함된 안건입니다. 먼저 도착하는 **보고서 전문을 확인하신 뒤** 보고서 맨 아래의 [✅ 승인 / 📝 재기획 / ⏸️ 보류] 버튼으로 결정해 주세요.`);
           relayTimers.push(setTimeout(() => {
-            activeTransferPath = null;
-            isRunningRelay = false;
-            renderOffice();
-            openApprovalModal();
-          }, 1200));
+            resetToStandby(`보고서 결재 대기: ${commandText}`);
+            pollSheetResults();
+          }, 1500));
         }, 7900));
       } else {
         relayTimers.push(setTimeout(() => {
@@ -1381,56 +1538,8 @@
       }
     }
 
-    // Approval Modal
-    function openApprovalModal() {
-      if (!pendingApproval) {
-        showToast("현재 대기 중인 결재 안건이 없습니다.");
-        return;
-      }
-      document.getElementById("approval-kv").innerHTML = `
-        <div class="detail-k">결재 안건</div><div class="detail-v"><strong style="color:var(--gold-bright);">${escapeHtml(pendingApproval.title)}</strong></div>
-        <div class="detail-k">실행 등급</div><div class="detail-v">${escapeHtml(pendingApproval.tier)}</div>
-        <div class="detail-k">비용·크레딧</div><div class="detail-v">${escapeHtml(pendingApproval.cost)}</div>
-        <div class="detail-k">여가 보호</div><div class="detail-v">${escapeHtml(pendingApproval.leisure)}</div>
-        <div class="detail-k">검수 결과</div><div class="detail-v">${escapeHtml(pendingApproval.qa)}</div>
-      `;
-      document.getElementById("approval-memo").value = "";
-      document.getElementById("approval-overlay").classList.add("open");
-    }
-
-    document.getElementById("btn-approval-close").addEventListener("click", () => document.getElementById("approval-overlay").classList.remove("open"));
-    document.getElementById("approval-banner").addEventListener("click", openApprovalModal);
-
-    document.getElementById("btn-modal-approve").addEventListener("click", () => {
-      const memo = document.getElementById("approval-memo").value.trim();
-      const title = pendingApproval ? pendingApproval.title : "";
-      pendingApproval = null;
-      document.getElementById("approval-overlay").classList.remove("open");
-      addStreamMessage("lun", "룬 (LUN) · 결재 완료", `문대표님, "${title}" 출정 승인(APPROVE)을 접수했습니다.${memo ? ` (메모: ${memo})` : ""} 전 부서 대기 상태로 복귀합니다.`);
-      resetToStandby("결재 승인 완료 · 대기 중");
-      showToast("✅ 출정 승인(APPROVE) 완료");
-    });
-
-    document.getElementById("btn-modal-replan").addEventListener("click", () => {
-      const memo = document.getElementById("approval-memo").value.trim();
-      const title = pendingApproval ? pendingApproval.title : "안건";
-      pendingApproval = null;
-      document.getElementById("approval-overlay").classList.remove("open");
-      const replanText = memo ? `${title} 재기획 (${memo})` : `${title} 재기획`;
-      addStreamMessage("user", "문대표님 (재기획 지시)", replanText);
-      runWorkRelay(replanText);
-      showToast("📝 재기획 요청 — 02 기획으로 다시 전달합니다");
-    });
-
-    document.getElementById("btn-modal-hold").addEventListener("click", () => {
-      const memo = document.getElementById("approval-memo").value.trim();
-      const title = pendingApproval ? pendingApproval.title : "";
-      pendingApproval = null;
-      document.getElementById("approval-overlay").classList.remove("open");
-      addStreamMessage("lun", "룬 (LUN) · 보류 처리", `"${title}" 안건을 보류(HOLD)했습니다.${memo ? ` (사유: ${memo})` : ""} 모든 부서가 크레딧 0원 대기 상태로 전환되었습니다.`);
-      resetToStandby("안건 보류 · 대기 중");
-      showToast("⏸️ 보류(HOLD) 처리 완료");
-    });
+    // Hold Box Modal Trigger
+    document.getElementById("approval-banner").addEventListener("click", openHoldBoxModal);
 
     // Voice Input
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
