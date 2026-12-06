@@ -33,7 +33,7 @@ function nowKst() {
 async function checkUrl(url) {
   const t0 = Date.now();
   try {
-    const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+    const res = await fetch(url, { method: 'GET', redirect: 'follow', signal: AbortSignal.timeout(15000) });
     return { ok: res.ok, status: res.status, ms: Date.now() - t0 };
   } catch (e) {
     return { ok: false, status: 0, ms: Date.now() - t0, error: e.message };

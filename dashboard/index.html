@@ -541,6 +541,20 @@
       .gamify-bar { flex-wrap: wrap; gap: 6px; }
       .ring-grid { grid-template-columns: 1fr; }
     }
+    @media (max-width: 600px) {
+      .hud-header { padding: 9px 11px; gap: 7px; }
+      .lun-avatar { width: 34px; height: 34px; }
+      .lun-name { font-size: 13px; overflow: hidden; text-overflow: ellipsis; }
+      .lun-role { font-size: 10.5px; }
+      .hud-tools { gap: 4px; }
+      .hud-tools .btn-icon { width: 28px; height: 28px; font-size: 12.5px; }
+      .hud-tools .btn-xs { padding: 4px 7px; font-size: 11px; }
+      .hide-sm { display: none; }
+      .staff-avatar { width: 24px; height: 24px; font-size: 12px; border-width: 1.5px; }
+      .staff-name { font-size: 8.5px; padding: 0 4px; }
+      .room-tag { font-size: 8.5px; padding: 1px 5px; }
+      .staff-bubble { font-size: 9.5px; padding: 3px 7px; }
+    }
   </style>
 </head>
 <body>
@@ -680,7 +694,7 @@
           </div>
           <div class="hud-tools">
             <button id="btn-sound" class="btn btn-icon" type="button" title="효과음 ON/OFF">🔊</button>
-            <button id="btn-quota" class="btn btn-xs" type="button" title="구독 크레딧 현황">⚡ 할당량</button>
+            <button id="btn-quota" class="btn btn-xs" type="button" title="구독 크레딧 현황">⚡<span class="hide-sm"> 할당량</span></button>
             <button id="btn-holdbox" class="btn btn-xs" type="button" title="보류함">⏸️ <span id="hold-count">0</span></button>
             <button id="btn-clear" class="btn btn-icon" type="button" title="화면 비우기">🧹</button>
             <button id="btn-cfg" class="btn btn-icon" type="button" title="설정">⚙️</button>
@@ -874,13 +888,13 @@
       try { localStorage.setItem(SHOWN_IDS_KEY, JSON.stringify(Array.from(shownIds).slice(-120))); } catch {}
     }
 
-    // ================= LIVING AI STAFF SIMULATION (COZY & ALIVE!) =================
+    // ================= LIVING AI STAFF SIMULATION (CONSTRAINED TO OWN ROOM ZONES!) =================
     const STAFF = {
-      lun:  { el: "agent-lun",  line: null,          home: [50, 55], roam: [[50, 55], [46, 52], [54, 57]], lines: ["대표님, 오늘도 편하게 지휘하세요 ✨", "중요한 결정만 3줄로 정리해 드립니다", "전 부서 0원 자율 가동 중 👑"], quick: "오늘 XLUN 최우선 액션 1가지만 3줄로 요약해줘" },
-      aria: { el: "agent-aria", line: "line-plan",   home: [24, 70], roam: [[24, 70], [18, 66], [30, 76], [82, 69]], lines: ["쇼츠 3초 훅 새 아이디어 정리 중 🎨", "잠시 라운지 커피 한 잔 하고 올게요 ☕", "Mission #01 2주 콘텐츠 대기 완료!"], quick: "친절한문PD 쇼츠 3초 훅 3개만 짧게 뽑아줘" },
-      noah: { el: "agent-noah", line: "line-data",   home: [31, 31], roam: [[31, 31], [23, 33], [38, 29], [48, 50]], lines: ["@MasterXLUN 조회수 매일 자동 체크 중 📈", "1호 쇼릴 반등 데이터 추적 중!", "무료 Gemini API 쿼터 여유 넉넉합니다"], quick: "@MasterXLUN 유튜브 조회수 끌어올릴 다음 주제 3개 제안해줘" },
-      eden: { el: "agent-eden", line: "line-shield", home: [71, 30], roam: [[71, 30], [66, 33], [75, 28]], lines: ["헌법 제4조 준수 · 추가 비용 0원 🛡️", "외부 게시는 대표님 승인 전 절대 차단!", "평일 저녁·주말 여가 시간 보호 중"], quick: "추가 비용 0원 헌법 기준으로 이번 주 수익화 실행안 1개 제안해줘" },
-      vera: { el: "agent-vera", line: "line-qa",     home: [73, 72], roam: [[73, 72], [68, 76], [80, 68], [52, 56]], lines: ["대시보드·랜딩 헬스체크 ALL GREEN ✅", "품질 검수 완료 후에만 보고합니다 🔬", "모바일·PC 화면 모두 최적화 완료!"], quick: "현재 XLUN 시스템과 상품 중 가장 먼저 개선할 1가지만 짚어줘" }
+      lun:  { el: "agent-lun",  line: null,          home: [50, 56], roam: [[50, 56], [47, 54], [53, 57]], lines: ["대표님, 오늘도 편하게 지휘하세요 ✨", "중요한 결정만 3줄로 정리해 드립니다", "전 부서 0원 자율 가동 중 👑"], quick: "오늘 XLUN 최우선 액션 1가지만 3줄로 요약해줘" },
+      aria: { el: "agent-aria", line: "line-plan",   home: [23, 72], roam: [[23, 72], [18, 69], [28, 76]], lines: ["쇼츠 3초 훅 새 아이디어 정리 중 🎨", "Mission #01 2주 콘텐츠 대기 완료!", "새 카피 초안 언제든 준비됐습니다 ✨"], quick: "친절한문PD 쇼츠 3초 훅 3개만 짧게 뽑아줘" },
+      noah: { el: "agent-noah", line: "line-data",   home: [31, 32], roam: [[31, 32], [25, 34], [36, 30]], lines: ["@MasterXLUN 조회수 매일 자동 체크 중 📈", "1호 쇼릴 반등 데이터 추적 중!", "무료 Gemini API 쿼터 여유 넉넉합니다"], quick: "@MasterXLUN 유튜브 조회수 끌어올릴 다음 주제 3개 제안해줘" },
+      eden: { el: "agent-eden", line: "line-shield", home: [71, 31], roam: [[71, 31], [67, 33], [75, 29]], lines: ["헌법 제4조 준수 · 추가 비용 0원 🛡️", "외부 게시는 대표님 승인 전 절대 차단!", "평일 저녁·주말 여가 시간 보호 중"], quick: "추가 비용 0원 헌법 기준으로 이번 주 수익화 실행안 1개 제안해줘" },
+      vera: { el: "agent-vera", line: "line-qa",     home: [75, 72], roam: [[75, 72], [70, 75], [81, 69]], lines: ["대시보드·랜딩 헬스체크 ALL GREEN ✅", "잠시 라운지 커피 한 잔 하고 올게요 ☕", "품질 검수 완료 후에만 보고합니다 🔬"], quick: "현재 XLUN 시스템과 상품 중 가장 먼저 개선할 1가지만 짚어줘" }
     };
 
     const staffKeys = Object.keys(STAFF);
@@ -1291,7 +1305,7 @@
             justCelebrated: true
           });
           showToast("⚡ 보고 도착! (+15분 여가)");
-        } else {
+        } else if (data.status !== "DONE") {
           addMsg({
             type: "lun",
             sender: "👑 룬 (LUN) · 팀 배정 완료",
@@ -1496,7 +1510,7 @@
       };
       rec.onend = () => vBtn.classList.remove("listening");
       rec.onerror = () => vBtn.classList.remove("listening");
-      rec.start();
+      try { rec.start(); } catch { vBtn.classList.remove("listening"); }
     });
 
     // Controls & Modals
