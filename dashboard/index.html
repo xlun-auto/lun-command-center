@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>룬(LUN) 커맨드 센터 v2.0 — 프로덕션 최적화 &amp; 24시간 AI</title>
+  <title>룬(LUN) 커맨드 센터 v2.0.1 — 실측 데이터 KPI &amp; 24시간 AI</title>
   <style>
     :root {
       --bg-void: #0B0D12;
@@ -766,7 +766,7 @@
       <div class="stage-top-left">
         <div class="stage-title-bar">
           <div class="stage-title-text"><span>룬(LUN)</span> 커맨드 센터</div>
-          <span class="stage-ver">v2.0</span>
+          <span class="stage-ver">v2.0.1</span>
         </div>
         <button id="btn-open-guide" class="pill-btn gold" type="button" data-tt-title="사용법 가이드" data-tt-body="30초 만에 릴레이 작동 방식을 확인합니다." data-tt-hint="클릭하여 열기">❓ 사용법</button>
         <div class="stage-tag"><span id="stage-dot" class="gold-dot"></span><span id="stage-mode-text">마스터룸 대기 중 · 지시를 기다리고 있습니다</span></div>
@@ -825,9 +825,9 @@
       <!-- Slim Top Utility Strip -->
       <div class="top-util-strip">
         <div class="util-metrics">
-          <span>크레딧 <strong id="hero-credit">88%</strong></span>
-          <span>여가 <strong id="st-leisure">14.0h</strong></span>
-          <span id="api-usage-metric" data-tt-title="Gemini API 일일 사용량 (제4조)" data-tt-body="무료 티어 안전 상한 100회/일 기준 실시간 호출 횟수입니다. (75회 경고 · 90회 동결 · Billing 미연결 0원)" data-tt-hint="구글 시트 기준 자동 집계">API <strong id="api-daily-count">0/100</strong></span>
+          <span id="credit-metric" style="cursor:pointer;" data-tt-title="Antigravity 잔여 크레딧 (직접 기록)" data-tt-body="구독 크레딧은 외부 API 조회가 불가하므로 가짜 숫자를 제거했습니다. 클릭해 실제 잔여 %(숫자)를 기록해 두면 전·후 소모량을 정확히 비교할 수 있습니다." data-tt-hint="클릭하여 실제 크레딧 입력">크레딧 <strong id="hero-credit">미입력 ✎</strong></span>
+          <span id="leisure-metric" data-tt-title="룬이 벌어드린 실제 여가시간 (시트 실측)" data-tt-body="구글 시트(Command_Queue)에서 룬이 실제 완료한 업무 건수로 자동 계산한 누적 절약 시간입니다. (경량 15분 · 정식 30분)" data-tt-hint="현재 여가 보호 시간대 자동 감지 중">여가 <strong id="st-leisure">+0분</strong></span>
+          <span id="api-usage-metric" data-tt-title="Gemini API 오늘 호출량 (시트 실측)" data-tt-body="무료 티어 안전 상한 100회/일 기준 오늘 실제 호출 횟수입니다. (75회 주의 · 90회 자동 동결 · Billing 미연결 0원)" data-tt-hint="구글 시트 실시간 집계">API <strong id="api-daily-count">0/100</strong></span>
         </div>
         <div class="util-btns">
           <button id="approval-banner" class="qtool" type="button" data-tt-title="보류된 기획 관리함" data-tt-body="보류해 둔 기획안을 다시 보고 승인·재기획·삭제할 수 있습니다." data-tt-hint="클릭하여 보류함 열기"><span id="approval-banner-title">📦 보류함 0건</span></button>
@@ -886,6 +886,7 @@
     const HISTORY_KEY = "LUN_V18_STREAM_HISTORY";
     const HOLD_BOX_KEY = "LUN_V19_HOLD_BOX";
     const SHOWN_IDS_KEY = "LUN_V20_SHOWN_IDS";
+    const MANUAL_CREDIT_KEY = "LUN_V20_REAL_CREDIT";
 
     function escapeHtml(s) {
       return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
@@ -1651,6 +1652,58 @@
       } catch {}
     }
 
+    function renderManualCredit() {
+      const el = document.getElementById("hero-credit");
+      if (!el) return;
+      try {
+        const saved = localStorage.getItem(MANUAL_CREDIT_KEY);
+        el.textContent = saved ? `${saved}%` : "미입력 ✎";
+      } catch {
+        el.textContent = "미입력 ✎";
+      }
+    }
+
+    function isNowLeisureProtectedKst() {
+      const now = new Date();
+      const kstParts = new Intl.DateTimeFormat("en-US", {
+        timeZone: "Asia/Seoul",
+        weekday: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      }).formatToParts(now);
+      const wd = kstParts.find(p => p.type === "weekday")?.value || "";
+      const hh = Number(kstParts.find(p => p.type === "hour")?.value || 0);
+      const mm = Number(kstParts.find(p => p.type === "minute")?.value || 0);
+      const mins = hh * 60 + mm;
+      if (wd === "Sat" || wd === "Sun") return { active: true, reason: "주말 자유 여가 보호 중" };
+      if (mins >= 19 * 60 + 30 && mins < 21 * 60) return { active: true, reason: "평일 운동·저녁(19:30~21:00) 보호 중" };
+      if (mins >= 22 * 60 || mins < 7 * 60) return { active: true, reason: "평일 휴식·수면(22:00~07:00) 보호 중" };
+      return { active: false, reason: "평일 집중 업무 시간대" };
+    }
+
+    function updateRealLeisureFromQueue(queue) {
+      const completed = (queue || []).filter(item =>
+        ["DONE", "APPROVED"].includes(String(item.status).toUpperCase())
+      );
+      let savedMinutes = 0;
+      for (const item of completed) {
+        const { tier } = classifyWorkTier(String(item.command || ""));
+        savedMinutes += (tier === "Tier 2" ? 30 : 15);
+      }
+      const el = document.getElementById("st-leisure");
+      const wrap = document.getElementById("leisure-metric");
+      const hrs = Math.floor(savedMinutes / 60);
+      const rem = savedMinutes % 60;
+      if (el) {
+        el.textContent = hrs > 0 ? `+${hrs}h ${rem}m` : `+${rem}분`;
+      }
+      if (wrap) {
+        const shield = isNowLeisureProtectedKst();
+        wrap.dataset.ttBody = `구글 시트 완료 업무 ${completed.length}건 기준 실제 절약 시간: 총 ${hrs > 0 ? `${hrs}시간 ${rem}분` : `${rem}분`} · 현재 상태: ${shield.reason}`;
+      }
+    }
+
     async function pollSheetResults() {
       if (isPolling || document.hidden || config.pinLocked) return;
       if (!safeHttpUrl(config.bridgeUrl) || !config.token) return;
@@ -1666,16 +1719,26 @@
         if (!data.ok || !Array.isArray(data.command_queue)) return;
 
         const todayKst = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
+        const totalCompleted = data.command_queue.filter(item =>
+          ["DONE", "APPROVED"].includes(String(item.status).toUpperCase())
+        ).length;
         currentDailyApiCalls = data.command_queue.filter(item =>
           String(item.created_at || "").startsWith(todayKst) &&
           ["DONE", "APPROVED"].includes(String(item.status).toUpperCase())
         ).length;
+
         const apiEl = document.getElementById("api-daily-count");
+        const apiWrap = document.getElementById("api-usage-metric");
         if (apiEl) {
           if (currentDailyApiCalls >= 90) apiEl.textContent = `${currentDailyApiCalls}/100 동결`;
           else if (currentDailyApiCalls >= 75) apiEl.textContent = `${currentDailyApiCalls}/100 주의`;
           else apiEl.textContent = `${currentDailyApiCalls}/100`;
         }
+        if (apiWrap) {
+          apiWrap.dataset.ttBody = `오늘 실제 Gemini API 호출 ${currentDailyApiCalls}회 / 100회 안전 상한 (전체 누적 ${totalCompleted}건 · 무료 티어 과금 0원)`;
+        }
+
+        updateRealLeisureFromQueue(data.command_queue);
 
         const doneItems = data.command_queue
           .filter(item => String(item.status).toUpperCase() === "DONE" && item.cloud_response)
@@ -1883,16 +1946,27 @@
     }
 
     async function syncState() {
+      renderManualCredit();
       try {
         const res = await fetch("./lun_state.json", { cache: "no-store" });
         if (!res.ok) throw new Error();
-        const data = await res.json();
-        if (data.kpis) {
-          document.getElementById("st-leisure").textContent = (data.kpis.reclaimed_leisure_hours || "14.0h").split(" ")[0];
-          document.getElementById("hero-credit").textContent = `${data.kpis.credit_remaining_percent ?? 88}%`;
-        }
+        await res.json();
       } catch {}
     }
+
+    document.getElementById("credit-metric").addEventListener("click", () => {
+      const cur = localStorage.getItem(MANUAL_CREDIT_KEY) || "";
+      const val = prompt("Antigravity 화면에 표시된 실제 잔여 크레딧(%) 숫자만 입력해 주세요 (예: 85):", cur);
+      if (val === null) return;
+      const num = val.replace(/[^0-9.]/g, "");
+      if (!num) {
+        try { localStorage.removeItem(MANUAL_CREDIT_KEY); } catch {}
+      } else {
+        try { localStorage.setItem(MANUAL_CREDIT_KEY, num); } catch {}
+      }
+      renderManualCredit();
+      showToast(num ? `✅ 실제 잔여 크레딧 ${num}% 기록 완료` : "크레딧 기록을 초기화했습니다.");
+    });
 
     document.getElementById("btn-open-guide").addEventListener("click", openGuide);
     document.getElementById("rail-guide").addEventListener("click", openGuide);
