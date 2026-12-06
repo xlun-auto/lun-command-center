@@ -1,0 +1,38 @@
+name: LUN Morning Self-Check & Briefing (07:00 KST)
+
+on:
+  schedule:
+    # 매일 아침 07:00 KST (22:00 UTC) 무인 자가 점검 + 모닝 브리핑 갱신 (0원 · 0크레딧)
+    - cron: '0 22 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  morning-self-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run LUN Morning Self-Check
+        env:
+          LUN_BRIDGE_URL: ${{ secrets.LUN_BRIDGE_URL }}
+          LUN_SECRET_TOKEN: ${{ secrets.LUN_SECRET_TOKEN }}
+        run: node 03_governance/morning_briefing.mjs
+
+      - name: Commit morning briefing snapshot
+        run: |
+          if [ -n "$(git status --porcelain 02_projects/morning_briefing.json)" ]; then
+            git config user.name "LUN Morning Bot"
+            git config user.email "lun-bot@xlun.kr"
+            git add 02_projects/morning_briefing.json
+            git commit -m "chore(morning-briefing): update daily system health & briefing"
+            git push origin main
+          fi

@@ -3,21 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LUN (룬) v3.0 — XLUN 자비스 지휘 본부</title>
+  <title>LUN (룬) v4.0 — XLUN 살아있는 AI 본부</title>
   <style>
     :root {
-      --bg: #090A0D;
-      --surface: #12141B;
-      --card: #1A1E28;
-      --card-2: #202533;
-      --border: #2B3140;
-      --border-gold: rgba(212, 175, 55, 0.45);
-      --text: #F2EFE9;
-      --muted: #A9B0BE;
+      --bg: #08090C;
+      --surface: #11131A;
+      --card: #181C26;
+      --card-hi: #202534;
+      --border: #282E3D;
+      --border-gold: rgba(212, 175, 55, 0.48);
+      --text: #F4F1EA;
+      --muted: #9FA7B8;
       --gold: #D4AF37;
       --gold-bright: #F5B841;
+      --gold-pale: #FFE7A8;
       --gold-soft: rgba(212, 175, 55, 0.14);
-      --gold-glow: 0 0 24px rgba(245, 184, 65, 0.25);
+      --gold-glow: 0 0 26px rgba(245, 184, 65, 0.28);
       --sans: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", "Segoe UI", system-ui, sans-serif;
       --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
     }
@@ -25,7 +26,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       height: 100%;
-      background: radial-gradient(circle at 18% 8%, rgba(212, 175, 55, 0.08), transparent 42%), var(--bg);
+      background: radial-gradient(circle at 15% 10%, rgba(212, 175, 55, 0.09), transparent 44%), var(--bg);
       color: var(--text);
       font-family: var(--sans);
       font-size: 14.5px;
@@ -33,222 +34,245 @@
       overflow: hidden;
     }
 
-    /* Main 50:50 Balanced Cockpit */
+    /* Mobile Tab Switcher (hidden on desktop) */
+    .mobile-tabs {
+      display: none;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+      gap: 8px;
+    }
+    .m-tab {
+      flex: 1; height: 38px; border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--card); color: var(--muted);
+      font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+    .m-tab.active {
+      background: linear-gradient(180deg, #F5B841, #C99D28);
+      border-color: #F5B841; color: #08090C;
+    }
+
+    /* Main Desktop 50:50 Living HQ + JARVIS Console */
     .cockpit {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+      grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
       height: 100vh;
       width: 100vw;
       overflow: hidden;
     }
 
-    /* LEFT WING: 3D Office HUD + Live Growth Pulse */
+    /* ================= LEFT WING: LIVING AI COMPANY HQ ================= */
     .left-wing {
       display: flex;
       flex-direction: column;
-      background: #0B0D12;
+      background: #0A0C11;
       border-right: 1px solid var(--border);
       padding: 14px 16px;
-      gap: 12px;
+      gap: 11px;
       overflow-y: auto;
     }
+    .left-wing::-webkit-scrollbar { width: 5px; }
+    .left-wing::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
 
     .brand-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
-    .brand-title {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .brand-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
     .brand-badge {
-      font-family: var(--mono);
-      font-weight: 800;
-      font-size: 13px;
-      letter-spacing: 0.08em;
-      padding: 4px 10px;
-      border-radius: 7px;
+      font-family: var(--mono); font-weight: 800; font-size: 12.5px; letter-spacing: 0.08em;
+      padding: 4px 10px; border-radius: 7px;
       background: linear-gradient(180deg, #F5B841, #C99D28);
-      color: #090A0D;
+      color: #08090C; flex-shrink: 0;
     }
-    .brand-sub {
-      font-size: 13px;
-      color: var(--muted);
-      font-weight: 600;
-    }
+    .brand-sub { font-size: 13px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .conn-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 99px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11.5px; font-weight: 700;
+      padding: 4px 10px; border-radius: 99px;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--muted); cursor: pointer; flex-shrink: 0;
     }
-    .conn-pill.live {
-      border-color: var(--border-gold);
-      color: var(--gold-bright);
-      background: var(--gold-soft);
-    }
-    .conn-dot {
-      width: 7px; height: 7px; border-radius: 50%;
-      background: var(--muted);
-    }
-    .conn-pill.live .conn-dot {
-      background: var(--gold-bright);
-      box-shadow: 0 0 8px var(--gold-bright);
-    }
+    .conn-pill.live { border-color: var(--border-gold); color: var(--gold-bright); background: var(--gold-soft); }
+    .conn-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+    .conn-pill.live .conn-dot { background: var(--gold-bright); box-shadow: 0 0 8px var(--gold-bright); }
 
-    /* Interactive 3D Office Stage */
-    .office-card {
+    /* 16:9 Living Isometric HQ Stage */
+    .hq-stage {
       position: relative;
-      border-radius: 14px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      aspect-ratio: 4 / 3;
       width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 15px;
+      overflow: hidden;
+      border: 1px solid rgba(212, 175, 55, 0.34);
+      background: #090A0D;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.6);
       flex-shrink: 0;
     }
-    .office-card.working {
-      border-color: var(--gold);
-      box-shadow: var(--gold-glow);
+    .hq-stage.working {
+      border-color: var(--gold-bright);
+      box-shadow: 0 14px 42px rgba(0, 0, 0, 0.65), var(--gold-glow);
     }
-    .office-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      filter: brightness(0.92) contrast(1.04);
-      transition: filter 0.3s ease;
+    .hq-bg {
+      width: 100%; height: 100%;
+      object-fit: cover; display: block;
+      filter: brightness(0.95) contrast(1.04);
+      transition: filter 0.35s ease;
     }
-    .office-card.working .office-img {
-      filter: brightness(1.02) contrast(1.06);
+    .hq-stage.working .hq-bg { filter: brightness(1.04) contrast(1.06); }
+
+    /* Subtle Golden Conduit Lines SVG */
+    .hq-svg {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      pointer-events: none;
+    }
+    .conduit {
+      fill: none;
+      stroke: rgba(245, 184, 65, 0.22);
+      stroke-width: 1.5;
+      stroke-dasharray: 5 5;
+      transition: stroke 0.3s, stroke-width 0.3s;
+    }
+    .conduit.hot {
+      stroke: rgba(245, 184, 65, 0.92);
+      stroke-width: 2.6;
+      animation: flowDash 1s linear infinite;
+    }
+    @keyframes flowDash {
+      to { stroke-dashoffset: -20; }
     }
 
-    /* Clickable Room Pins */
-    .room-pin {
+    /* Subtle Room Labels */
+    .room-tag {
       position: absolute;
       transform: translate(-50%, -50%);
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 4px 9px;
-      border-radius: 99px;
-      background: rgba(9, 10, 13, 0.86);
-      border: 1px solid rgba(212, 175, 55, 0.42);
-      color: var(--text);
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-      backdrop-filter: blur(6px);
-      transition: all 0.16s ease;
+      font-size: 10.5px; font-weight: 800;
+      padding: 2px 7px; border-radius: 5px;
+      background: rgba(8, 9, 12, 0.78);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      color: var(--muted);
+      pointer-events: none;
+      backdrop-filter: blur(4px);
       white-space: nowrap;
     }
-    .room-pin:hover {
-      border-color: var(--gold-bright);
-      color: var(--gold-bright);
-      transform: translate(-50%, -54%) scale(1.04);
-      box-shadow: 0 0 14px rgba(245, 184, 65, 0.32);
-    }
-    .room-pin.active {
-      background: linear-gradient(180deg, rgba(245, 184, 65, 0.95), rgba(201, 157, 40, 0.95));
-      color: #090A0D;
-      border-color: #FFF2C2;
-      box-shadow: 0 0 18px rgba(245, 184, 65, 0.55);
-    }
-    .pin-dot {
-      width: 6px; height: 6px; border-radius: 50%;
-      background: var(--gold-bright);
-    }
-    .room-pin.active .pin-dot { background: #090A0D; }
 
-    /* Honest 1-Line Live Engine Status Ticker */
+    /* Animated Living AI Staff Avatars */
+    .staff-agent {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      cursor: pointer;
+      transition: left 2.4s cubic-bezier(0.42, 0, 0.2, 1), top 2.4s cubic-bezier(0.42, 0, 0.2, 1);
+      z-index: 6;
+    }
+    .staff-avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 25%, #2A3042, #11131A);
+      border: 2px solid var(--gold);
+      display: grid; place-items: center;
+      font-size: 16px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.75), 0 0 12px rgba(212, 175, 55, 0.32);
+      animation: staffBob 2.8s ease-in-out infinite;
+      transition: transform 0.16s, box-shadow 0.2s, border-color 0.2s;
+    }
+    .staff-agent:nth-child(even) .staff-avatar { animation-delay: 0.9s; }
+    .staff-agent:hover .staff-avatar {
+      transform: scale(1.14);
+      border-color: var(--gold-pale);
+      box-shadow: 0 0 18px rgba(245, 184, 65, 0.65);
+    }
+    .staff-agent.busy .staff-avatar {
+      border-color: #FFF2C2;
+      background: linear-gradient(160deg, #F5B841, #B8871D);
+      box-shadow: 0 0 22px rgba(245, 184, 65, 0.8);
+    }
+    @keyframes staffBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+    .staff-name {
+      font-size: 10px; font-weight: 800;
+      padding: 1px 6px; border-radius: 99px;
+      background: rgba(8, 9, 12, 0.9);
+      color: var(--gold-bright);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      white-space: nowrap;
+    }
+
+    /* Charming Floating Thought Bubble (1 active at a time!) */
+    .staff-bubble {
+      position: absolute;
+      bottom: calc(100% + 6px);
+      left: 50%;
+      transform: translateX(-50%) translateY(4px);
+      background: rgba(17, 19, 26, 0.96);
+      border: 1px solid var(--gold-bright);
+      color: var(--text);
+      font-size: 11px; font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 9px;
+      white-space: nowrap;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.7);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease, transform 0.28s ease;
+      z-index: 20;
+    }
+    .staff-agent.speaking .staff-bubble {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Honest 1-Line Live Status Ticker */
     .live-ticker {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 14px;
-      border-radius: 10px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      font-size: 13px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 9px 13px; border-radius: 10px;
+      background: var(--surface); border: 1px solid var(--border);
+      font-size: 12.5px;
     }
     .live-ticker.busy {
       border-color: var(--gold);
-      background: linear-gradient(90deg, rgba(212, 175, 55, 0.14), rgba(18, 20, 27, 0.95));
+      background: linear-gradient(90deg, rgba(212, 175, 55, 0.14), rgba(17, 19, 26, 0.96));
     }
-    .ticker-left {
-      display: flex; align-items: center; gap: 8px; min-width: 0;
-    }
-    .pulse-ring {
-      width: 9px; height: 9px; border-radius: 50%;
-      background: var(--gold-bright);
-      flex-shrink: 0;
-    }
-    .live-ticker.busy .pulse-ring {
-      animation: pulseGold 1.1s infinite ease-in-out;
-    }
+    .ticker-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold-bright); flex-shrink: 0; }
+    .live-ticker.busy .pulse-dot { animation: pulseGold 1.1s infinite; }
     @keyframes pulseGold {
-      0%, 100% { transform: scale(1); opacity: 1; box-shadow: 0 0 0 0 rgba(245, 184, 65, 0.6); }
-      50% { transform: scale(1.25); opacity: 0.75; box-shadow: 0 0 0 7px rgba(245, 184, 65, 0); }
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 184, 65, 0.65); }
+      50% { transform: scale(1.25); box-shadow: 0 0 0 7px rgba(245, 184, 65, 0); }
     }
-    #ticker-text {
-      color: var(--text); font-weight: 600;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    #ticker-timer {
-      font-family: var(--mono);
-      font-size: 12px;
-      color: var(--gold-bright);
-      font-weight: 700;
-      white-space: nowrap;
-    }
+    #ticker-text { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #ticker-timer { font-family: var(--mono); font-size: 11.5px; font-weight: 800; color: var(--gold-bright); white-space: nowrap; }
 
-    /* Live @MasterXLUN YouTube Growth Pulse Widget */
-    .growth-widget {
+    /* Company Status Deck (Constitution + YouTube Growth + Quick Links) */
+    .company-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .mini-panel {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 12px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+      padding: 11px 13px;
+      display: flex; flex-direction: column; gap: 7px;
     }
-    .gw-head {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    .mp-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
     }
-    .gw-title {
-      font-size: 12.5px; font-weight: 800; color: var(--gold-bright);
-      letter-spacing: 0.03em;
+    .mp-title { font-size: 12px; font-weight: 800; color: var(--gold-bright); }
+    .mp-sub { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+    .mp-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .mp-box {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 8px; padding: 7px 9px;
     }
-    .gw-meta { font-size: 11.5px; color: var(--muted); font-family: var(--mono); }
-    .gw-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-    }
-    .gw-stat {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-    }
-    .gw-val { font-size: 17px; font-weight: 800; color: var(--text); font-family: var(--mono); }
-    .gw-val.gold { color: var(--gold-bright); }
-    .gw-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .gw-actions {
-      display: flex; gap: 8px; flex-wrap: wrap;
-    }
+    .mp-val { font-size: 15.5px; font-weight: 800; font-family: var(--mono); color: var(--text); }
+    .mp-val.gold { color: var(--gold-bright); }
+    .mp-lbl { font-size: 10.5px; color: var(--muted); margin-top: 1px; }
+    .mp-links { display: flex; gap: 6px; flex-wrap: wrap; }
 
-    /* RIGHT WING: JARVIS Master Console */
+    /* ================= RIGHT WING: JARVIS DECISION CONSOLE ================= */
     .right-wing {
       display: flex;
       flex-direction: column;
@@ -257,77 +281,49 @@
       overflow: hidden;
     }
 
-    /* Commander Dopamine HUD Header */
     .hud-header {
-      padding: 12px 16px;
+      padding: 11px 15px;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      display: flex; flex-direction: column; gap: 9px;
       flex-shrink: 0;
     }
-    .hud-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .lun-profile {
-      display: flex; align-items: center; gap: 10px;
-    }
+    .hud-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .lun-profile { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .lun-avatar {
-      width: 40px; height: 40px; border-radius: 10px;
-      object-fit: cover;
-      border: 1.5px solid var(--gold);
-      box-shadow: 0 0 12px rgba(212, 175, 55, 0.28);
+      width: 42px; height: 42px; border-radius: 11px;
+      object-fit: cover; border: 1.5px solid var(--gold);
+      box-shadow: 0 0 14px rgba(212, 175, 55, 0.3);
+      flex-shrink: 0;
     }
-    .lun-name { font-size: 15px; font-weight: 800; color: var(--text); }
-    .lun-role { font-size: 11.5px; color: var(--muted); }
+    .lun-name { font-size: 14.5px; font-weight: 800; color: var(--text); white-space: nowrap; }
+    .lun-role { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hud-tools { display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; flex-shrink: 0; }
 
-    .hud-tools {
-      display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; flex-shrink: 0;
+    /* Commander Level & Dopamine Bar */
+    .gamify-bar {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 7px 11px;
     }
-
-    /* Gamification Strip */
-    .gamify-strip {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 7px 12px;
-      flex-wrap: wrap;
+    .lv-badge {
+      font-family: var(--mono); font-size: 11px; font-weight: 800;
+      padding: 2px 7px; border-radius: 5px;
+      background: var(--gold-soft); border: 1px solid var(--border-gold);
+      color: var(--gold-bright); white-space: nowrap;
     }
-    .g-pill {
-      font-size: 12px; font-weight: 700; color: var(--text);
-      display: inline-flex; align-items: center; gap: 4px;
-      white-space: nowrap;
-    }
+    .g-pill { font-size: 11.5px; font-weight: 700; white-space: nowrap; }
     .g-pill span { color: var(--gold-bright); font-family: var(--mono); }
-    .xp-wrap {
-      flex: 1; min-width: 110px;
-      display: flex; align-items: center; gap: 8px;
-    }
-    .xp-track {
-      flex: 1; height: 7px; border-radius: 99px;
-      background: #0D0F15; overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.06);
-    }
-    .xp-fill {
-      height: 100%; width: 0%;
-      background: linear-gradient(90deg, #C99D28, #F5B841);
-      border-radius: 99px;
-      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-    }
+    .xp-wrap { flex: 1; display: flex; align-items: center; gap: 7px; min-width: 80px; }
+    .xp-track { flex: 1; height: 7px; border-radius: 99px; background: #0B0D12; overflow: hidden; }
+    .xp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #C99D28, #F5B841); border-radius: 99px; transition: width 0.5s ease; }
     .xp-lbl { font-family: var(--mono); font-size: 11px; color: var(--muted); white-space: nowrap; }
 
     /* Buttons */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-      padding: 6px 11px; border-radius: 8px;
-      font-size: 12.5px; font-weight: 700;
+      padding: 6px 10px; border-radius: 8px;
+      font-size: 12px; font-weight: 700;
       border: 1px solid var(--border);
       background: var(--card); color: var(--text);
       cursor: pointer; transition: all 0.14s ease;
@@ -336,385 +332,391 @@
     .btn:hover { border-color: var(--gold); color: var(--gold-bright); }
     .btn-gold {
       background: linear-gradient(180deg, #F5B841, #C99D28);
-      border-color: #F5B841; color: #090A0D;
+      border-color: #F5B841; color: #08090C;
     }
-    .btn-gold:hover { filter: brightness(1.07); color: #090A0D; }
-    .btn-xs { padding: 4px 9px; font-size: 11.5px; border-radius: 6px; }
-    .btn-icon { width: 32px; height: 32px; padding: 0; font-size: 14px; }
+    .btn-gold:hover { filter: brightness(1.07); color: #08090C; }
+    .btn-xs { padding: 4px 8px; font-size: 11.5px; border-radius: 6px; }
+    .btn-icon { width: 30px; height: 30px; padding: 0; font-size: 13.5px; }
 
-    /* Clean Chat & Mission Stream */
+    /* Conversation & Easy Decision Stream */
     .stream {
       flex: 1;
       overflow-y: auto;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+      padding: 15px;
+      display: flex; flex-direction: column; gap: 13px;
       scroll-behavior: smooth;
     }
     .stream::-webkit-scrollbar { width: 6px; }
     .stream::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
 
-    .msg {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      max-width: 96%;
-      animation: fadeSlide 0.2s ease-out;
-    }
-    @keyframes fadeSlide {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    .msg { display: flex; flex-direction: column; gap: 5px; max-width: 97%; animation: fadeUp 0.22s ease-out; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
     .msg.user { align-self: flex-end; max-width: 84%; }
     .msg.lun  { align-self: flex-start; width: 100%; }
 
     .msg-meta {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      font-size: 11.5px; color: var(--muted); padding: 0 4px;
+      font-size: 11px; color: var(--muted); padding: 0 3px;
     }
     .msg.user .msg-meta { justify-content: flex-end; }
-    .msg-sender { font-weight: 700; color: var(--gold-bright); }
+    .msg-sender { font-weight: 800; color: var(--gold-bright); }
     .msg.user .msg-sender { color: var(--muted); }
 
     .bubble {
-      padding: 12px 15px;
-      border-radius: 13px;
-      background: var(--surface);
-      border: 1px solid var(--border);
+      padding: 12px 14px; border-radius: 13px;
+      background: var(--surface); border: 1px solid var(--border);
       word-break: break-word;
     }
     .msg.user .bubble {
-      background: linear-gradient(160deg, rgba(212, 175, 55, 0.18), rgba(26, 30, 40, 0.96));
+      background: linear-gradient(160deg, rgba(212, 175, 55, 0.18), rgba(24, 28, 38, 0.96));
       border-color: rgba(212, 175, 55, 0.45);
-      color: var(--text);
     }
-    .msg.approval-card .bubble {
+    .msg.decision .bubble {
       border-color: var(--gold);
-      background: linear-gradient(170deg, rgba(212, 175, 55, 0.09), rgba(18, 20, 27, 0.98));
+      background: linear-gradient(170deg, rgba(212, 175, 55, 0.1), rgba(17, 19, 26, 0.98));
     }
-    .msg.celebrate .bubble {
-      animation: goldFlash 0.9s ease;
-    }
+    .msg.celebrate .bubble { animation: goldFlash 0.85s ease; }
     @keyframes goldFlash {
-      0% { box-shadow: 0 0 0 0 rgba(245, 184, 65, 0.8); border-color: #FFF1B8; }
+      0% { box-shadow: 0 0 0 0 rgba(245, 184, 65, 0.8); border-color: #FFF3C4; }
       100% { box-shadow: 0 0 0 18px rgba(245, 184, 65, 0); }
     }
 
-    /* TL;DR Snack Highlight Strip */
+    /* Constitution Auto-Decision Badge */
+    .const-strip {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 800;
+      padding: 3px 8px; border-radius: 6px;
+      margin-bottom: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .const-strip.auto { border-color: rgba(212, 175, 55, 0.35); color: var(--gold-pale); background: rgba(212, 175, 55, 0.1); }
+    .const-strip.ceo  { border-color: var(--gold-bright); color: #08090C; background: linear-gradient(90deg, #F5B841, #D4AF37); }
+
     .tldr-box {
-      background: rgba(212, 175, 55, 0.11);
+      background: rgba(212, 175, 55, 0.1);
       border-left: 3px solid var(--gold-bright);
       border-radius: 0 8px 8px 0;
-      padding: 8px 11px;
-      margin-bottom: 10px;
+      padding: 7px 10px;
+      margin-bottom: 9px;
       font-size: 13px;
-      color: var(--text);
     }
     .tldr-box strong { color: var(--gold-bright); }
 
-    /* Collapsible Report Body */
-    .report-body {
-      font-size: 13.8px;
-      color: var(--text);
-    }
+    .report-body { font-size: 13.6px; color: var(--text); }
     .report-body.collapsed {
-      max-height: 210px;
-      overflow: hidden;
-      position: relative;
-      mask-image: linear-gradient(180deg, #000 68%, transparent 100%);
-      -webkit-mask-image: linear-gradient(180deg, #000 68%, transparent 100%);
+      max-height: 190px; overflow: hidden;
+      mask-image: linear-gradient(180deg, #000 66%, transparent 100%);
+      -webkit-mask-image: linear-gradient(180deg, #000 66%, transparent 100%);
     }
     .report-body h1, .report-body h2, .report-body h3, .report-body h4 {
-      color: var(--gold-bright);
-      margin: 10px 0 5px;
-      font-size: 14.5px;
-      word-break: keep-all;
+      color: var(--gold-bright); margin: 9px 0 4px; font-size: 14px; word-break: keep-all;
     }
     .report-body p { margin: 5px 0; }
     .report-body ul, .report-body ol { padding-left: 18px; margin: 5px 0; }
     .report-body li { margin: 3px 0; }
     .report-body code {
-      font-family: var(--mono); font-size: 12px;
-      background: rgba(255, 255, 255, 0.07);
+      font-family: var(--mono); font-size: 11.8px;
+      background: rgba(255, 255, 255, 0.08);
       padding: 1px 5px; border-radius: 4px; color: var(--gold-bright);
     }
     .report-body a { color: var(--gold-bright); text-decoration: underline; }
     .report-body blockquote {
-      border-left: 2px solid var(--gold);
-      padding-left: 10px; margin: 6px 0; color: var(--muted); font-size: 13px;
+      border-left: 2px solid var(--gold); padding-left: 9px; margin: 6px 0; color: var(--muted); font-size: 12.8px;
     }
 
-    /* Action Bars (Smart Conditional!) */
     .card-actions {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 10px;
-      padding-top: 9px;
+      display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+      margin-top: 9px; padding-top: 9px;
       border-top: 1px solid rgba(255, 255, 255, 0.07);
     }
-    .approval-tag {
-      font-family: var(--mono);
-      font-size: 11px;
-      font-weight: 800;
-      padding: 3px 8px;
-      border-radius: 5px;
-      background: var(--gold-soft);
-      color: var(--gold-bright);
-      border: 1px solid var(--border-gold);
-    }
 
-    /* Quick Mission Deck (Zero Blank-Canvas Friction) */
+    /* Quick Mission Deck */
     .mission-deck {
-      padding: 10px 16px 6px;
+      padding: 8px 14px 5px;
       border-top: 1px solid var(--border);
-      background: rgba(18, 20, 27, 0.9);
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
+      background: rgba(17, 19, 26, 0.94);
+      display: flex; flex-wrap: wrap; gap: 6px;
       flex-shrink: 0;
     }
-    .mission-deck::-webkit-scrollbar { height: 4px; }
     .mission-chip {
-      padding: 5px 9px;
-      border-radius: 99px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.14s ease;
+      padding: 5px 10px; border-radius: 99px;
+      background: var(--card); border: 1px solid var(--border);
+      color: var(--text); font-size: 11.5px; font-weight: 700;
+      cursor: pointer; white-space: nowrap; transition: all 0.14s ease;
     }
     .mission-chip:hover {
-      border-color: var(--gold-bright);
-      color: var(--gold-bright);
-      background: var(--gold-soft);
-      transform: translateY(-1px);
+      border-color: var(--gold-bright); color: var(--gold-bright);
+      background: var(--gold-soft); transform: translateY(-1px);
     }
 
-    /* Command Input Footer */
+    /* Command Input Bar */
     .cmd-footer {
-      padding: 8px 16px 14px;
+      padding: 7px 14px 13px;
       background: var(--surface);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
       flex-shrink: 0;
     }
-    .cmd-row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
+    .cmd-row { display: flex; gap: 7px; align-items: center; }
     #cmd-input {
-      flex: 1;
-      height: 42px;
-      padding: 0 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 14px;
-      outline: none;
-      transition: border-color 0.15s;
+      flex: 1; height: 42px; padding: 0 13px;
+      border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 14px; outline: none;
     }
     #cmd-input:focus { border-color: var(--gold-bright); }
-    #btn-send { height: 42px; padding: 0 18px; font-size: 13.5px; }
+    #btn-send { height: 42px; padding: 0 17px; font-size: 13.5px; }
     #btn-voice { height: 42px; width: 42px; padding: 0; font-size: 16px; }
-    #btn-voice.listening {
-      border-color: var(--gold-bright);
-      background: var(--gold-soft);
-      animation: pulseGold 1s infinite;
+    #btn-voice.listening { border-color: var(--gold-bright); background: var(--gold-soft); animation: pulseGold 1s infinite; }
+
+    /* Golden Confetti Particle Canvas */
+    #fx-canvas {
+      position: fixed; inset: 0; pointer-events: none; z-index: 250;
     }
 
-    /* Modals & Overlays */
+    /* Modals */
     .overlay {
       position: fixed; inset: 0;
       background: rgba(6, 7, 10, 0.85);
       backdrop-filter: blur(8px);
-      display: none; place-items: center;
-      z-index: 100; padding: 16px;
+      display: none; place-items: center; z-index: 150; padding: 16px;
     }
     .overlay.open { display: grid; }
     .modal {
-      background: var(--surface);
-      border: 1px solid var(--gold);
-      border-radius: 14px;
-      padding: 20px;
-      width: 100%; max-width: 520px;
-      max-height: 86vh; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--gold); border-radius: 14px;
+      padding: 20px; width: 100%; max-width: 500px; max-height: 86vh; overflow-y: auto;
       display: flex; flex-direction: column; gap: 12px;
     }
-    .modal.wide { max-width: 780px; }
-    .modal h3 { color: var(--gold-bright); font-size: 17px; }
+    .modal.wide { max-width: 760px; }
+    .modal h3 { color: var(--gold-bright); font-size: 16.5px; }
     .field { display: flex; flex-direction: column; gap: 4px; }
     .field label { font-size: 12px; color: var(--muted); font-weight: 700; }
-    .field input, .field textarea {
+    .field input {
       padding: 9px 11px; border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg); color: var(--text);
-      font-size: 13.5px; font-family: var(--sans);
+      border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 13.5px;
     }
 
-    /* Quota Rings */
-    .ring-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .ring-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .ring-card {
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 10px; padding: 12px; text-align: center;
-      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      border-radius: 10px; padding: 11px; text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 5px;
     }
-    .ring-svg { width: 72px; height: 72px; transform: rotate(-90deg); }
+    .ring-svg { width: 68px; height: 68px; transform: rotate(-90deg); }
     .ring-bg { fill: none; stroke: #252A38; stroke-width: 7; }
     .ring-fg { fill: none; stroke: var(--gold-bright); stroke-width: 7; stroke-linecap: round; transition: stroke-dashoffset 0.5s ease; }
-    .ring-pct { font-family: var(--mono); font-size: 16px; font-weight: 800; color: var(--gold-bright); }
-    .ring-lbl { font-size: 11.5px; color: var(--muted); }
+    .ring-pct { font-family: var(--mono); font-size: 15px; font-weight: 800; color: var(--gold-bright); }
+    .ring-lbl { font-size: 11px; color: var(--muted); }
 
-    /* Toast */
     #toast {
       position: fixed; bottom: 20px; left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: rgba(18, 20, 27, 0.96);
-      border: 1px solid var(--gold);
-      color: var(--gold-bright);
+      transform: translateX(-50%) translateY(18px);
+      background: rgba(17, 19, 26, 0.97);
+      border: 1px solid var(--gold); color: var(--gold-bright);
       padding: 9px 16px; border-radius: 99px;
-      font-size: 13px; font-weight: 700;
-      opacity: 0; pointer-events: none;
-      transition: all 0.22s ease; z-index: 200;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+      font-size: 12.5px; font-weight: 700;
+      opacity: 0; pointer-events: none; transition: all 0.22s ease; z-index: 260;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+      max-width: 92vw; text-align: center;
     }
     #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    /* Mobile-First Inversion (<=1024px: Console First!) */
+    /* Responsive Mobile 2-Tab Mode (<=1024px) */
     @media (max-width: 1024px) {
-      html, body { overflow: auto; height: auto; }
+      .mobile-tabs { display: flex; }
       .cockpit {
-        grid-template-columns: 1fr;
-        height: auto;
-        min-height: 100vh;
+        display: block;
+        height: calc(100vh - 55px);
+        width: 100vw;
       }
-      .right-wing { order: 1; height: 84vh; min-height: 540px; }
-      .left-wing { order: 2; border-right: none; border-top: 1px solid var(--border); }
+      .left-wing, .right-wing {
+        height: 100%;
+        width: 100%;
+        border: none;
+        display: none;
+      }
+      .left-wing.mob-active, .right-wing.mob-active {
+        display: flex;
+      }
+      .company-grid { grid-template-columns: 1fr; }
+      .gamify-bar { flex-wrap: wrap; gap: 6px; }
       .ring-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
+  <canvas id="fx-canvas"></canvas>
+
+  <!-- Mobile 2-Tab Bar -->
+  <div class="mobile-tabs">
+    <button id="tab-console" class="m-tab active" type="button">💬 룬 대화 &amp; 결재</button>
+    <button id="tab-hq" class="m-tab" type="button">🏢 살아있는 AI 본부</button>
+  </div>
+
   <div class="cockpit">
-    <!-- LEFT WING: Compact 3D Office + Real-Time Status + @MasterXLUN Growth Pulse -->
-    <section class="left-wing">
+    <!-- LEFT WING: LIVING GAME-LIKE AI COMPANY HQ -->
+    <section id="pane-hq" class="left-wing">
       <div class="brand-bar">
-        <div class="brand-title">
-          <span class="brand-badge">LUN v3.0</span>
-          <span class="brand-sub">XLUN 자비스 지휘 본부</span>
+        <div class="brand-left">
+          <span class="brand-badge">LUN v4.0</span>
+          <span class="brand-sub">XLUN 살아있는 AI 회사 본부</span>
         </div>
-        <button id="btn-conn-pill" class="conn-pill" type="button" title="클라우드 브릿지 설정 열기">
+        <button id="btn-conn-pill" class="conn-pill" type="button" title="클라우드 브릿지 설정">
           <span class="conn-dot"></span>
           <span id="conn-label">연결 확인 중</span>
         </button>
       </div>
 
-      <!-- Interactive 3D Office -->
-      <div id="office-card" class="office-card">
-        <img class="office-img" src="./assets/office_iso_v14.jpg" alt="LUN 3D 커맨드 오피스" />
-        <button class="room-pin active" data-room="master" style="left:50%;top:66%;" type="button"><span class="pin-dot"></span>마스터룸</button>
-        <button class="room-pin" data-room="prj" style="left:23%;top:63%;" type="button"><span class="pin-dot"></span>02 기획</button>
-        <button class="room-pin" data-room="res" style="left:34%;top:41%;" type="button"><span class="pin-dot"></span>01 자원</button>
-        <button class="room-pin" data-room="gov" style="left:53%;top:33%;" type="button"><span class="pin-dot"></span>03 통제</button>
-        <button class="room-pin" data-room="qa" style="left:76%;top:55%;" type="button"><span class="pin-dot"></span>04 검수</button>
-        <button class="room-pin" data-room="gate" style="left:70%;top:82%;" type="button"><span class="pin-dot"></span>보류함</button>
+      <!-- 16:9 Living Isometric HQ with Walking AI Staff -->
+      <div id="hq-stage" class="hq-stage">
+        <img class="hq-bg" src="./assets/hq_living_v4.jpg" alt="XLUN 살아있는 AI 본부" />
+
+        <!-- Golden Floor Conduits -->
+        <svg class="hq-svg" viewBox="0 0 1000 562" preserveAspectRatio="none">
+          <line id="line-plan"   class="conduit" x1="500" y1="298" x2="240" y2="395" />
+          <line id="line-data"   class="conduit" x1="500" y1="298" x2="310" y2="175" />
+          <line id="line-shield" class="conduit" x1="500" y1="298" x2="710" y2="170" />
+          <line id="line-qa"     class="conduit" x1="500" y1="298" x2="740" y2="390" />
+        </svg>
+
+        <!-- Clean Subtle Room Labels -->
+        <span class="room-tag" style="left:50%;top:43%;">마스터 홀</span>
+        <span class="room-tag" style="left:20%;top:57%;">기획 스튜디오</span>
+        <span class="room-tag" style="left:28%;top:18%;">데이터·성장실</span>
+        <span class="room-tag" style="left:72%;top:17%;">헌법 통제실</span>
+        <span class="room-tag" style="left:78%;top:55%;">검수 &amp; 라운지</span>
+
+        <!-- 5 Living AI Staff Characters -->
+        <div id="agent-lun"   class="staff-agent" data-agent="lun"   style="left:50%;top:55%;">
+          <div class="staff-bubble">대표님, 오늘도 편하게 지휘하세요 ✨</div>
+          <div class="staff-avatar">👑</div>
+          <span class="staff-name">룬 · 총괄</span>
+        </div>
+        <div id="agent-aria"  class="staff-agent" data-agent="aria"  style="left:24%;top:70%;">
+          <div class="staff-bubble">새 쇼츠 훅 3개 구상 중 🎨</div>
+          <div class="staff-avatar">🎨</div>
+          <span class="staff-name">아리아 · 기획</span>
+        </div>
+        <div id="agent-noah"  class="staff-agent" data-agent="noah"  style="left:31%;top:31%;">
+          <div class="staff-bubble">유튜브 조회수 자동 추적 중 📈</div>
+          <div class="staff-avatar">📊</div>
+          <span class="staff-name">노아 · 성장</span>
+        </div>
+        <div id="agent-eden"  class="staff-agent" data-agent="eden"  style="left:71%;top:30%;">
+          <div class="staff-bubble">헌법 준수 · 추가 비용 0원 🛡️</div>
+          <div class="staff-avatar">🛡️</div>
+          <span class="staff-name">이든 · 헌법</span>
+        </div>
+        <div id="agent-vera"  class="staff-agent" data-agent="vera"  style="left:73%;top:72%;">
+          <div class="staff-bubble">시스템 헬스체크 ALL GREEN ✅</div>
+          <div class="staff-avatar">🔬</div>
+          <span class="staff-name">베라 · 검수</span>
+        </div>
       </div>
 
-      <!-- Honest Real-Time 1-Line Status Ticker -->
+      <!-- Honest Real-Time 1-Line Engine Status -->
       <div id="live-ticker" class="live-ticker">
         <div class="ticker-left">
-          <span class="pulse-ring"></span>
-          <span id="ticker-text">대기 중 · 크레딧 소모 0% (원클릭 미션 또는 지시 입력)</span>
+          <span class="pulse-dot"></span>
+          <span id="ticker-text">전 부서 자율 대기 중 · 크레딧 0% (캐릭터를 클릭해 보세요!)</span>
         </div>
-        <span id="ticker-timer">STANDBY</span>
+        <span id="ticker-timer">LIVING HQ</span>
       </div>
 
-      <!-- Live @MasterXLUN YouTube Growth Widget -->
-      <div class="growth-widget">
-        <div class="gw-head">
-          <span class="gw-title">📈 @MasterXLUN 유튜브 실시간 추적</span>
-          <span id="gw-updated" class="gw-meta">로딩 중...</span>
+      <!-- Company Pulse: Constitution Health + YouTube Growth -->
+      <div class="company-grid">
+        <div class="mini-panel">
+          <div class="mp-head">
+            <span class="mp-title">🛡️ 헌법 &amp; 본부 건강도</span>
+            <span id="health-badge" class="mp-sub">ALL GREEN</span>
+          </div>
+          <div class="mp-metrics">
+            <div class="mp-box">
+              <div id="gw-daily-api" class="mp-val gold">0/100</div>
+              <div class="mp-lbl">오늘 무료 API (0원)</div>
+            </div>
+            <div class="mp-box">
+              <div id="health-bridge" class="mp-val">정상</div>
+              <div class="mp-lbl">클라우드 브릿지</div>
+            </div>
+          </div>
+          <div class="mp-links">
+            <a class="btn btn-xs" href="https://xlun-auto.github.io/lun-command-center/02_projects/mission_01/pro_pack/xlun_product_01.html" target="_blank" rel="noopener">🚀 스타터킷 랜딩</a>
+            <a class="btn btn-xs" href="https://xlun-auto.github.io/lun-command-center/02_projects/xlun_intro_card/" target="_blank" rel="noopener">🪪 XLUN 소개카드</a>
+          </div>
         </div>
-        <div class="gw-grid">
-          <div class="gw-stat">
-            <div id="gw-total-views" class="gw-val gold">-</div>
-            <div class="gw-lbl">최신 15편 합산 조회</div>
+
+        <div class="mini-panel">
+          <div class="mp-head">
+            <span class="mp-title">📈 @MasterXLUN 성장</span>
+            <span id="gw-updated" class="mp-sub">08:30 자동</span>
           </div>
-          <div class="gw-stat">
-            <div id="gw-showreel-views" class="gw-val">-</div>
-            <div class="gw-lbl">1호 쇼릴(SsjwJhR5JTc)</div>
+          <div class="mp-metrics">
+            <div class="mp-box">
+              <div id="gw-total-views" class="mp-val gold">-</div>
+              <div class="mp-lbl">최신 15편 합산</div>
+            </div>
+            <div class="mp-box">
+              <div id="gw-showreel-views" class="mp-val">-</div>
+              <div class="mp-lbl">1호 쇼릴(SsjwJhR5JTc)</div>
+            </div>
           </div>
-          <div class="gw-stat">
-            <div id="gw-daily-api" class="gw-val">0/100</div>
-            <div class="gw-lbl">오늘 무료 API (0원)</div>
+          <div class="mp-links">
+            <a class="btn btn-xs" href="https://github.com/xlun-auto/lun-command-center/blob/main/02_projects/youtube_growth/daily_report.md" target="_blank" rel="noopener">📊 일일 조회수 리포트</a>
           </div>
-        </div>
-        <div class="gw-actions">
-          <a class="btn btn-xs" href="https://xlun-auto.github.io/lun-command-center/02_projects/mission_01/pro_pack/xlun_product_01.html" target="_blank" rel="noopener">🚀 스타터킷 랜딩</a>
-          <a class="btn btn-xs" href="https://xlun-auto.github.io/lun-command-center/02_projects/xlun_intro_card/" target="_blank" rel="noopener">🪪 XLUN 소개카드</a>
-          <a class="btn btn-xs" href="https://github.com/xlun-auto/lun-command-center/blob/main/02_projects/youtube_growth/daily_report.md" target="_blank" rel="noopener">📊 유튜브 일일리포트</a>
         </div>
       </div>
     </section>
 
-    <!-- RIGHT WING: JARVIS Master Console (Wider, Snappy, Dopamine HUD) -->
-    <main class="right-wing">
+    <!-- RIGHT WING: JARVIS EXECUTIVE CONSOLE -->
+    <main id="pane-console" class="right-wing mob-active">
       <header class="hud-header">
         <div class="hud-top">
           <div class="lun-profile">
-            <img class="lun-avatar" src="./assets/lun_master_v16.jpg" alt="룬 마스터" />
-            <div>
-              <div class="lun-name">룬 (LUN) · 자비스 마스터</div>
-              <div class="lun-role">문대표님 전담 · 0원 하이브리드 엔진</div>
+            <img class="lun-avatar" src="./assets/lun_avatar_v4.jpg" alt="룬 Chief AI" />
+            <div style="min-width:0;">
+              <div class="lun-name">룬 (LUN) · Chief AI</div>
+              <div class="lun-role">헌법 자율 판단 · 간편 요약 보고</div>
             </div>
           </div>
           <div class="hud-tools">
             <button id="btn-sound" class="btn btn-icon" type="button" title="효과음 ON/OFF">🔊</button>
-            <button id="btn-quota" class="btn btn-xs" type="button" title="Antigravity 크레딧 현황">⚡ 할당량</button>
-            <button id="btn-holdbox" class="btn btn-xs" type="button" title="보류함 열기">⏸️ 보류함 <span id="hold-count">0</span></button>
-            <button id="btn-clear" class="btn btn-xs" type="button" title="대화 화면 비우기">🧹</button>
-            <button id="btn-cfg" class="btn btn-icon" type="button" title="브릿지 & 보안 설정">⚙️</button>
+            <button id="btn-quota" class="btn btn-xs" type="button" title="구독 크레딧 현황">⚡ 할당량</button>
+            <button id="btn-holdbox" class="btn btn-xs" type="button" title="보류함">⏸️ <span id="hold-count">0</span></button>
+            <button id="btn-clear" class="btn btn-icon" type="button" title="화면 비우기">🧹</button>
+            <button id="btn-cfg" class="btn btn-icon" type="button" title="설정">⚙️</button>
           </div>
         </div>
 
-        <!-- Commander Dopamine Progression Bar -->
-        <div class="gamify-strip">
-          <div class="g-pill">🔥 <span id="g-streak">1일</span> 연속</div>
-          <div class="g-pill">⚡ 오늘 <span id="g-done">0건</span></div>
-          <div class="g-pill">🛡️ 여가 <span id="g-leisure">+0분</span></div>
-          <div class="xp-wrap" title="오늘 목표: 5미션 완료">
+        <!-- Commander Level & Dopamine Progression -->
+        <div class="gamify-bar">
+          <span id="g-level" class="lv-badge">LV.1 XLUN 본부</span>
+          <span class="g-pill">🔥 <span id="g-streak">1일</span></span>
+          <span class="g-pill">⚡ <span id="g-done">0건</span></span>
+          <span class="g-pill">🛡️ <span id="g-leisure">+0분</span></span>
+          <div class="xp-wrap" title="다음 레벨까지">
             <div class="xp-track"><div id="xp-fill" class="xp-fill"></div></div>
             <span id="xp-lbl" class="xp-lbl">0/5</span>
           </div>
         </div>
       </header>
 
-      <!-- Real Conversation & Action Stream (ZERO fake relay bubbles!) -->
+      <!-- Real Conversation & Easy CEO Decision Stream -->
       <div id="report-stream" class="stream"></div>
 
-      <!-- 1-Click Quick Mission Deck (Zero Blank-Canvas Friction) -->
+      <!-- 1-Click Quick Mission Deck -->
       <div class="mission-deck">
-        <button class="mission-chip" data-prompt="오늘 문대표님이 딱 30분 안에 끝낼 수 있는 XLUN 최우선 수익화 액션 1가지만 핵심 브리핑해줘" type="button">☀️ 오늘 최우선 액션</button>
-        <button class="mission-chip" data-prompt="친절한문PD 유튜브 쇼츠용으로 3040 직장인 타깃 3초 후킹 카피 3개만 뽑아줘" type="button">🎬 쇼츠 3초 훅 3개</button>
-        <button class="mission-chip" data-prompt="추가 비용 0원으로 이번 주에 바로 테스트할 수 있는 XLUN 디지털 상품 아이디어 1개 제안해줘" type="button">💰 0원 수익 아이디어</button>
-        <button class="mission-chip" data-prompt="@MasterXLUN 유튜브 채널 조회수를 끌어올릴 다음 업로드 주제와 제목 3안 제안해줘" type="button">📈 유튜브 다음 주제</button>
-        <button class="mission-chip" data-prompt="네이버 블로그 상위노출용 '구글 시트 AI 자동화 무료' 제목 5개만 짧게 뽑아줘" type="button">✍️ SEO 제목 5개</button>
+        <button class="mission-chip" data-agent="lun"  data-prompt="좋은 아침이야! 오늘 문대표님이 30분 안에 끝낼 XLUN 최우선 액션 1가지만 3줄로 브리핑해줘" type="button">☀️ 모닝 3줄 브리핑</button>
+        <button class="mission-chip" data-agent="aria" data-prompt="친절한문PD 유튜브 쇼츠용 3040 직장인 타깃 3초 훅 3개만 짧게 뽑아줘" type="button">🎨 쇼츠 3초 훅</button>
+        <button class="mission-chip" data-agent="noah" data-prompt="@MasterXLUN 유튜브 조회수를 올릴 다음 쇼츠 주제와 클릭률 높은 제목 3안 제안해줘" type="button">📊 유튜브 성장안</button>
+        <button class="mission-chip" data-agent="eden" data-prompt="추가 비용 0원 헌법 기준으로 이번 주 바로 테스트할 수익화 아이디어 1개와 간편 결재안 올려줘" type="button">🛡️ 0원 수익화</button>
       </div>
 
       <!-- Input Footer -->
       <div class="cmd-footer">
         <div class="cmd-row">
-          <input id="cmd-input" type="text" placeholder="룬에게 가볍게 물어보거나 미션을 지시하세요 (Enter 즉시 전송)..." autocomplete="off" />
-          <button id="btn-voice" class="btn" type="button" title="음성 지시 (Chrome/Edge)">🎙️</button>
-          <button id="btn-send" class="btn btn-gold" type="button">전송</button>
+          <input id="cmd-input" type="text" placeholder="룬에게 편하게 말하거나 미션을 던져보세요 (Enter 전송)..." autocomplete="off" />
+          <button id="btn-voice" class="btn" type="button" title="음성 지시">🎙️</button>
+          <button id="btn-send" class="btn btn-gold" type="button">지시</button>
         </div>
       </div>
     </main>
@@ -725,14 +727,14 @@
     <div class="modal wide">
       <h3 id="reader-title">보고서 상세 보기</h3>
       <div id="reader-body" class="report-body"></div>
-      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
         <button id="btn-reader-copy" class="btn" type="button">📋 복사</button>
         <button class="btn btn-gold close-modal" type="button">닫기</button>
       </div>
     </div>
   </div>
 
-  <!-- Antigravity Quota Modal -->
+  <!-- Quota Modal -->
   <div id="quota-overlay" class="overlay" role="dialog" aria-modal="true">
     <div class="modal">
       <h3>⚡ Antigravity 구독 크레딧 현황</h3>
@@ -753,7 +755,7 @@
           <div class="ring-lbl">Claude / GPT</div>
         </div>
       </div>
-      <p style="font-size:12.5px;color:var(--muted);">실측 기준: 5단계 고난이도 풀패키지 1회 소모량 약 주간 2%p (1번 무인 감시기 대기 크레딧 0%)</p>
+      <p style="font-size:12px;color:var(--muted);">실측: 대형 풀패키지 1회 ≈ 주간 2%p · 야간 클라우드 점검 0%</p>
       <div style="display:flex;justify-content:flex-end;">
         <button class="btn btn-gold close-modal" type="button">확인</button>
       </div>
@@ -763,7 +765,7 @@
   <!-- Hold Box Modal -->
   <div id="hold-overlay" class="overlay" role="dialog" aria-modal="true">
     <div class="modal">
-      <h3>⏸️ 보류함 (나중에 다시 꺼내기)</h3>
+      <h3>⏸️ 보류함 (나중에 결정할 안건)</h3>
       <div id="hold-list" style="display:flex;flex-direction:column;gap:8px;"></div>
       <div style="display:flex;justify-content:flex-end;">
         <button class="btn btn-gold close-modal" type="button">닫기</button>
@@ -771,10 +773,10 @@
     </div>
   </div>
 
-  <!-- Bridge & Security Settings Modal -->
+  <!-- Bridge Settings Modal -->
   <div id="cfg-overlay" class="overlay" role="dialog" aria-modal="true">
     <div class="modal">
-      <h3>⚙️ 클라우드 브릿지 & 보안 설정</h3>
+      <h3>⚙️ 클라우드 브릿지 &amp; 보안 설정</h3>
       <div class="field">
         <label for="cfg-url">Apps Script 웹 앱 URL</label>
         <input id="cfg-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
@@ -784,7 +786,7 @@
         <input id="cfg-token" type="password" placeholder="시크릿 토큰 입력" />
       </div>
       <div class="field">
-        <label for="cfg-pin">대시보드 잠금 PIN 변경 (선택 · 비우면 유지)</label>
+        <label for="cfg-pin">잠금 PIN 변경 (선택 · 비우면 유지)</label>
         <input id="cfg-pin" type="password" maxlength="8" placeholder="새 PIN (기본 0000)" />
       </div>
       <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
@@ -797,23 +799,23 @@
   <!-- PIN Lock Modal -->
   <div id="pin-overlay" class="overlay" role="dialog" aria-modal="true">
     <div class="modal" style="max-width:340px;text-align:center;">
-      <h3>🔐 LUN 지휘관 인증</h3>
-      <p style="font-size:13px;color:var(--muted);">문대표님 전용 원격 지휘 본부입니다.</p>
-      <input id="pin-input" type="password" maxlength="8" placeholder="PIN 입력 (기본 0000)" style="text-align:center;font-size:18px;letter-spacing:0.3em;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);" />
-      <button id="btn-pin-unlock" class="btn btn-gold" type="button" style="height:40px;">지휘 본부 입장</button>
+      <h3>🔐 LUN 지휘관 입장</h3>
+      <p style="font-size:13px;color:var(--muted);">문대표님 전용 XLUN AI 본부입니다.</p>
+      <input id="pin-input" type="password" maxlength="8" placeholder="PIN (기본 0000)" style="text-align:center;font-size:18px;letter-spacing:0.3em;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);" />
+      <button id="btn-pin-unlock" class="btn btn-gold" type="button" style="height:40px;">입장하기</button>
     </div>
   </div>
 
   <div id="toast"></div>
 
   <script>
-    // Backward-compatible localStorage keys (preserves 문대표님's saved Bridge URL, Token, PIN, Hold Box!)
+    // 100% Backward-Compatible Storage Keys
     const STORAGE_KEY       = "LUN_V17_CONFIG";
     const HOLD_BOX_KEY      = "LUN_V19_HOLD_BOX";
     const SHOWN_IDS_KEY     = "LUN_V20_SHOWN_IDS";
     const MANUAL_CREDIT_KEY = "LUN_V20_REAL_CREDIT";
-    const STREAM_V3_KEY     = "LUN_V30_STREAM";
-    const GAMIFY_V3_KEY     = "LUN_V30_GAMIFY";
+    const STREAM_V4_KEY     = "LUN_V40_STREAM";
+    const GAMIFY_V4_KEY     = "LUN_V40_GAMIFY";
 
     function escapeHtml(s) {
       return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
@@ -827,42 +829,31 @@
       for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
       return "fnv_" + (h >>> 0).toString(16);
     }
-
-    function loadConfig() {
-      const isRemote = window.location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(window.location.hostname);
-      const def = { bridgeUrl: "", token: "", pinLocked: isRemote, pinHash: simpleHash("0000") };
-      try { const raw = localStorage.getItem(STORAGE_KEY); return raw ? { ...def, ...JSON.parse(raw) } : def; } catch { return def; }
-    }
-    function saveConfig(c) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(c)); } catch {} }
-
     function safeJson(key, fallback) {
       try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch { return fallback; }
     }
+    function loadConfig() {
+      const isRemote = window.location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(window.location.hostname);
+      const def = { bridgeUrl: "", token: "", pinLocked: isRemote, pinHash: simpleHash("0000") };
+      return { ...def, ...safeJson(STORAGE_KEY, {}) };
+    }
+    function saveConfig(c) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(c)); } catch {} }
 
     let config = loadConfig();
     let shownIds = new Set(Array.isArray(safeJson(SHOWN_IDS_KEY, [])) ? safeJson(SHOWN_IDS_KEY, []) : []);
     let holdBox = Array.isArray(safeJson(HOLD_BOX_KEY, [])) ? safeJson(HOLD_BOX_KEY, []) : [];
-    let streamItems = Array.isArray(safeJson(STREAM_V3_KEY, [])) ? safeJson(STREAM_V3_KEY, []) : [];
+    let streamItems = Array.isArray(safeJson(STREAM_V4_KEY, [])) ? safeJson(STREAM_V4_KEY, []) : [];
     let quotaState = safeJson(MANUAL_CREDIT_KEY, { gemini_weekly: 79, gemini_5h: 100, claude_gpt: 100 });
     let gamify = (() => {
       const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
-      const def = { streak: 1, lastDate: today, todayDone: 0, soundOn: true };
-      try {
-        const saved = JSON.parse(localStorage.getItem(GAMIFY_V3_KEY) || "null");
-        if (!saved) return def;
-        if (saved.lastDate !== today) {
-          const prev = new Date(saved.lastDate + "T00:00:00+09:00");
-          const cur  = new Date(today + "T00:00:00+09:00");
-          const diffDays = Math.round((cur - prev) / 86400000);
-          return {
-            streak: diffDays === 1 ? (saved.streak || 1) + 1 : 1,
-            lastDate: today,
-            todayDone: 0,
-            soundOn: saved.soundOn !== false
-          };
-        }
-        return { ...def, ...saved };
-      } catch { return def; }
+      const def = { streak: 1, lastDate: today, todayDone: 0, totalDone: 3, soundOn: true };
+      const saved = safeJson(GAMIFY_V4_KEY, null);
+      if (!saved) return def;
+      if (saved.lastDate !== today) {
+        const diff = Math.round((new Date(today + "T00:00:00+09:00") - new Date(saved.lastDate + "T00:00:00+09:00")) / 86400000);
+        return { ...def, ...saved, streak: diff === 1 ? (saved.streak || 1) + 1 : 1, lastDate: today, todayDone: 0 };
+      }
+      return { ...def, ...saved };
     })();
 
     let currentDailyApiCalls = 0;
@@ -872,9 +863,10 @@
     let isPolling = false;
     let readerRawText = "";
     let toastTimer = null;
+    let morningData = null;
 
-    function saveGamify() { try { localStorage.setItem(GAMIFY_V3_KEY, JSON.stringify(gamify)); } catch {} }
-    function saveStream() { try { localStorage.setItem(STREAM_V3_KEY, JSON.stringify(streamItems.slice(-40))); } catch {} }
+    function saveGamify() { try { localStorage.setItem(GAMIFY_V4_KEY, JSON.stringify(gamify)); } catch {} }
+    function saveStream() { try { localStorage.setItem(STREAM_V4_KEY, JSON.stringify(streamItems.slice(-40))); } catch {} }
     function saveHoldBox() { try { localStorage.setItem(HOLD_BOX_KEY, JSON.stringify(holdBox.slice(-30))); } catch {} }
     function markShown(id) {
       if (!id) return;
@@ -882,26 +874,126 @@
       try { localStorage.setItem(SHOWN_IDS_KEY, JSON.stringify(Array.from(shownIds).slice(-120))); } catch {}
     }
 
-    // 0원 Web Audio API Subtle Chime (Dopamine Feedback!)
+    // ================= LIVING AI STAFF SIMULATION (COZY & ALIVE!) =================
+    const STAFF = {
+      lun:  { el: "agent-lun",  line: null,          home: [50, 55], roam: [[50, 55], [46, 52], [54, 57]], lines: ["대표님, 오늘도 편하게 지휘하세요 ✨", "중요한 결정만 3줄로 정리해 드립니다", "전 부서 0원 자율 가동 중 👑"], quick: "오늘 XLUN 최우선 액션 1가지만 3줄로 요약해줘" },
+      aria: { el: "agent-aria", line: "line-plan",   home: [24, 70], roam: [[24, 70], [18, 66], [30, 76], [82, 69]], lines: ["쇼츠 3초 훅 새 아이디어 정리 중 🎨", "잠시 라운지 커피 한 잔 하고 올게요 ☕", "Mission #01 2주 콘텐츠 대기 완료!"], quick: "친절한문PD 쇼츠 3초 훅 3개만 짧게 뽑아줘" },
+      noah: { el: "agent-noah", line: "line-data",   home: [31, 31], roam: [[31, 31], [23, 33], [38, 29], [48, 50]], lines: ["@MasterXLUN 조회수 매일 자동 체크 중 📈", "1호 쇼릴 반등 데이터 추적 중!", "무료 Gemini API 쿼터 여유 넉넉합니다"], quick: "@MasterXLUN 유튜브 조회수 끌어올릴 다음 주제 3개 제안해줘" },
+      eden: { el: "agent-eden", line: "line-shield", home: [71, 30], roam: [[71, 30], [66, 33], [75, 28]], lines: ["헌법 제4조 준수 · 추가 비용 0원 🛡️", "외부 게시는 대표님 승인 전 절대 차단!", "평일 저녁·주말 여가 시간 보호 중"], quick: "추가 비용 0원 헌법 기준으로 이번 주 수익화 실행안 1개 제안해줘" },
+      vera: { el: "agent-vera", line: "line-qa",     home: [73, 72], roam: [[73, 72], [68, 76], [80, 68], [52, 56]], lines: ["대시보드·랜딩 헬스체크 ALL GREEN ✅", "품질 검수 완료 후에만 보고합니다 🔬", "모바일·PC 화면 모두 최적화 완료!"], quick: "현재 XLUN 시스템과 상품 중 가장 먼저 개선할 1가지만 짚어줘" }
+    };
+
+    const staffKeys = Object.keys(STAFF);
+    let speakIdx = 0;
+
+    function tickLivingHQ() {
+      // Gently walk 1 random idle staff member between their desk / lounge / master hall
+      if (inFlightCount === 0) {
+        const k = staffKeys[Math.floor(Math.random() * staffKeys.length)];
+        const s = STAFF[k];
+        const el = document.getElementById(s.el);
+        if (el) {
+          const pos = s.roam[Math.floor(Math.random() * s.roam.length)];
+          el.style.left = pos[0] + "%";
+          el.style.top = pos[1] + "%";
+        }
+      }
+      // Show 1 charming speech bubble at a time (never cluttered!)
+      staffKeys.forEach(k => document.getElementById(STAFF[k].el)?.classList.remove("speaking"));
+      const speaker = STAFF[staffKeys[speakIdx % staffKeys.length]];
+      speakIdx++;
+      const sEl = document.getElementById(speaker.el);
+      if (sEl) {
+        const bubble = sEl.querySelector(".staff-bubble");
+        if (bubble) bubble.textContent = speaker.lines[Math.floor(Math.random() * speaker.lines.length)];
+        sEl.classList.add("speaking");
+      }
+    }
+
+    function activateStaffForMission(agentKey, customBubble) {
+      staffKeys.forEach(k => {
+        const s = STAFF[k];
+        document.getElementById(s.el)?.classList.remove("busy", "speaking");
+        if (s.line) document.getElementById(s.line)?.classList.remove("hot");
+      });
+      if (!agentKey) return;
+      const target = STAFF[agentKey] || STAFF.lun;
+      const el = document.getElementById(target.el);
+      if (el) {
+        el.style.left = target.home[0] + "%";
+        el.style.top = target.home[1] + "%";
+        el.classList.add("busy", "speaking");
+        const b = el.querySelector(".staff-bubble");
+        if (b && customBubble) b.textContent = customBubble;
+      }
+      if (target.line) document.getElementById(target.line)?.classList.add("hot");
+    }
+
+    // Click any AI staff character for fun interaction!
+    document.querySelectorAll(".staff-agent").forEach(el => {
+      el.addEventListener("click", () => {
+        const key = el.dataset.agent;
+        const s = STAFF[key];
+        if (!s) return;
+        playChime("send");
+        activateStaffForMission(key, s.lines[0]);
+        const inp = document.getElementById("cmd-input");
+        inp.value = s.quick;
+        inp.focus();
+        showToast(`✨ ${el.querySelector(".staff-name").textContent} 호출! Enter를 누르면 바로 실행합니다.`);
+      });
+    });
+
+    // ================= 0원 WEB AUDIO CHIME & GOLDEN CONFETTI =================
     function playChime(type = "done") {
       if (!gamify.soundOn) return;
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
         const now = ctx.currentTime;
-        const notes = type === "approve" ? [523.25, 659.25, 783.99] : type === "send" ? [440] : [587.33, 880];
-        notes.forEach((freq, idx) => {
+        const notes = type === "approve" ? [523.25, 659.25, 783.99, 1046.5] : type === "send" ? [440] : [587.33, 880];
+        notes.forEach((freq, i) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = "sine";
-          osc.frequency.setValueAtTime(freq, now + idx * 0.075);
-          gain.gain.setValueAtTime(0.0001, now + idx * 0.075);
-          gain.gain.exponentialRampToValueAtTime(0.06, now + idx * 0.075 + 0.015);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.075 + 0.22);
+          osc.frequency.setValueAtTime(freq, now + i * 0.065);
+          gain.gain.setValueAtTime(0.0001, now + i * 0.065);
+          gain.gain.exponentialRampToValueAtTime(0.055, now + i * 0.065 + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.065 + 0.22);
           osc.connect(gain); gain.connect(ctx.destination);
-          osc.start(now + idx * 0.075);
-          osc.stop(now + idx * 0.075 + 0.24);
+          osc.start(now + i * 0.065); osc.stop(now + i * 0.065 + 0.24);
         });
       } catch {}
+    }
+
+    function launchGoldConfetti() {
+      const cvs = document.getElementById("fx-canvas");
+      const ctx = cvs.getContext("2d");
+      cvs.width = window.innerWidth; cvs.height = window.innerHeight;
+      const parts = Array.from({ length: 38 }, () => ({
+        x: cvs.width * (0.35 + Math.random() * 0.3),
+        y: cvs.height * 0.45,
+        vx: (Math.random() - 0.5) * 9,
+        vy: -4 - Math.random() * 7,
+        size: 4 + Math.random() * 4,
+        alpha: 1,
+        color: Math.random() > 0.4 ? "#F5B841" : "#FFE7A8"
+      }));
+      let frames = 0;
+      function step() {
+        ctx.clearRect(0, 0, cvs.width, cvs.height);
+        parts.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.vy += 0.25; p.alpha -= 0.022;
+          if (p.alpha > 0) {
+            ctx.globalAlpha = p.alpha;
+            ctx.fillStyle = p.color;
+            ctx.fillRect(p.x, p.y, p.size, p.size * 0.6);
+          }
+        });
+        ctx.globalAlpha = 1;
+        if (++frames < 48) requestAnimationFrame(step);
+        else ctx.clearRect(0, 0, cvs.width, cvs.height);
+      }
+      requestAnimationFrame(step);
     }
 
     function showToast(msg) {
@@ -912,49 +1004,44 @@
       toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
     }
 
-    // Honest Real-Time Status Ticker (ZERO Fake 8s Theater!)
-    function setLiveStatus(busy, text, activeRoom = "master") {
-      const ticker = document.getElementById("live-ticker");
-      const office = document.getElementById("office-card");
+    function setLiveStatus(busy, text, agentKey = "lun") {
       document.getElementById("ticker-text").textContent = text;
-      ticker.classList.toggle("busy", busy);
-      office.classList.toggle("working", busy);
-
-      document.querySelectorAll(".room-pin").forEach(p => {
-        p.classList.toggle("active", p.dataset.room === activeRoom);
-      });
+      document.getElementById("live-ticker").classList.toggle("busy", busy);
+      document.getElementById("hq-stage").classList.toggle("working", busy);
 
       if (busy) {
+        activateStaffForMission(agentKey, "열심히 처리 중입니다 ⚡");
         if (!timerInterval) {
           startMs = Date.now();
           document.getElementById("ticker-timer").textContent = "0초";
           timerInterval = setInterval(() => {
-            const sec = Math.floor((Date.now() - startMs) / 1000);
-            document.getElementById("ticker-timer").textContent = `${sec}초 경과`;
+            document.getElementById("ticker-timer").textContent = `${Math.floor((Date.now() - startMs) / 1000)}초`;
           }, 1000);
         }
       } else {
-        clearInterval(timerInterval);
-        timerInterval = null;
-        document.getElementById("ticker-timer").textContent = "STANDBY";
+        clearInterval(timerInterval); timerInterval = null;
+        document.getElementById("ticker-timer").textContent = "LIVING HQ";
+        activateStaffForMission(null);
       }
     }
 
-    // Smart Actionability Classifier (Casual Q&A -> NO Approval Buttons! Real Deliverables/External -> Gold Approval Bar!)
-    function isActionableApproval(commandText, bodyText) {
-      const combined = `${commandText || ""} ${bodyText || ""}`;
-      if (/\[승인 필요\]|최종 승인|완료 보고|크몽|스마트스토어|유튜브.*교체|메일 발송|배포 완료|라이브 프리뷰|PRO PACK/i.test(combined)) {
-        return true;
+    // ================= CONSTITUTION AUTO-INTERPRETER =================
+    function evaluateConstitution(cmdText, bodyText) {
+      const combined = `${cmdText || ""} ${bodyText || ""}`;
+      if (/\[승인 필요\]|최종 승인|간편 결재|완료 보고|크몽|스마트스토어|유튜브.*교체|메일 발송|배포 완료|라이브 프리뷰|PRO PACK/i.test(combined)) {
+        return { mode: "CEO_DECISION", label: "🟡 헌법 제9조 · 대표님 간편 결재 필요" };
       }
-      // Casual questions ending in ? or asking "뭐야/왜/어떻게/설명" -> NO bureaucracy!
-      const q = String(commandText || "").trim();
-      if (/\?$|알려줘|설명해|뭐야|왜|가능할까|어떻게|뽑아줘|제안해줘|브리핑/.test(q) && !/배포|발송|게시|등록|교체/.test(q)) {
-        return false;
-      }
-      return false;
+      return { mode: "AUTO_RUN", label: "🟢 헌법 자율 처리 완료 · 추가 비용 0원" };
     }
 
-    // Safe Lightweight Markdown Renderer
+    function pickAgentForPrompt(text) {
+      if (/유튜브|조회수|쇼릴|데이터|분석/i.test(text)) return "noah";
+      if (/쇼츠|블로그|훅|기획|카피|제목/i.test(text)) return "aria";
+      if (/헌법|수익|비용|승인|보안/i.test(text)) return "eden";
+      if (/검수|점검|테스트|오류|품질/i.test(text)) return "vera";
+      return "lun";
+    }
+
     function renderMd(md) {
       let html = escapeHtml(md || "");
       html = html.replace(/^###\s+(.+)$/gm, "<h3>$1</h3>");
@@ -972,21 +1059,25 @@
       return `<p>${html}</p>`;
     }
 
-    // Extract 1-Line TL;DR for Long Reports
     function extractTldr(md) {
       const lines = String(md || "").split("\n").map(l => l.replace(/^[#>*\-\s]+/, "").trim()).filter(l => l.length > 14);
       if (lines.length < 4) return "";
       const pick = lines.find(l => !/^문대표님/.test(l)) || lines[0];
-      return pick.length > 110 ? pick.slice(0, 110) + "…" : pick;
+      return pick.length > 105 ? pick.slice(0, 105) + "…" : pick;
     }
 
     function renderGamify() {
+      const total = gamify.totalDone || gamify.todayDone || 0;
+      const lv = Math.floor(total / 5) + 1;
+      const titles = ["XLUN 시드", "XLUN 스튜디오", "XLUN 자동화 공장", "XLUN AI 제국"];
+      const lvTitle = titles[Math.min(titles.length - 1, lv - 1)];
+      document.getElementById("g-level").textContent = `LV.${lv} ${lvTitle}`;
       document.getElementById("g-streak").textContent = `${gamify.streak}일`;
       document.getElementById("g-done").textContent = `${gamify.todayDone}건`;
       document.getElementById("g-leisure").textContent = `+${gamify.todayDone * 15}분`;
-      const pct = Math.min(100, Math.round((gamify.todayDone / 5) * 100));
-      document.getElementById("xp-fill").style.width = `${pct}%`;
-      document.getElementById("xp-lbl").textContent = `${gamify.todayDone}/5`;
+      const inLv = total % 5;
+      document.getElementById("xp-fill").style.width = `${Math.round((inLv / 5) * 100)}%`;
+      document.getElementById("xp-lbl").textContent = `${inLv}/5`;
       document.getElementById("btn-sound").textContent = gamify.soundOn ? "🔊" : "🔇";
       document.getElementById("hold-count").textContent = String(holdBox.length);
     }
@@ -994,8 +1085,7 @@
     function renderQuota() {
       const setRing = (id, pctId, val) => {
         const v = Math.max(0, Math.min(100, Number(val) || 0));
-        const circ = 201;
-        document.getElementById(id).style.strokeDashoffset = String(circ - (circ * v) / 100);
+        document.getElementById(id).style.strokeDashoffset = String(201 - (201 * v) / 100);
         document.getElementById(pctId).textContent = `${v}%`;
       };
       setRing("ring-g-week", "pct-g-week", quotaState.gemini_weekly ?? 79);
@@ -1007,13 +1097,20 @@
       const box = document.getElementById("report-stream");
       box.innerHTML = "";
       if (streamItems.length === 0) {
+        const healthTxt = morningData && morningData.overall_health === "ALL_GREEN" ? "전 시스템 ALL GREEN" : "본부 정상 대기 중";
+        const ytTxt = morningData && morningData.youtube ? `유튜브 합산 ${Number(morningData.youtube.totalViews || 0).toLocaleString()}회 (1호 쇼릴 ${morningData.youtube.showreelViews}회)` : "@MasterXLUN 매일 08:30 자동 추적";
         box.innerHTML = `
           <div class="msg lun">
-            <div class="msg-meta"><span class="msg-sender">룬 (LUN) · 준비 완료</span><span>NOW</span></div>
+            <div class="msg-meta"><span class="msg-sender">👑 룬 (LUN) · v4.0 업그레이드 완료</span><span>READY</span></div>
             <div class="bubble">
-              <div class="tldr-box"><strong>🎯 LUN v3.0 업그레이드 완료:</strong> 가짜 대기 연극과 불필요한 결재 버튼을 모두 제거했습니다.</div>
+              <div class="const-strip auto">🟢 헌법 자율 운영 가동 · ${escapeHtml(healthTxt)} · 추가 비용 0원</div>
+              <div class="tldr-box"><strong>☀️ 좋은 아침입니다, 문대표님!</strong> 밤새 살아있는 AI 본부(v4.0)로 완전 업그레이드되었습니다.</div>
               <div class="report-body">
-                <p>문대표님, 아래 <strong>원클릭 미션 버튼</strong>을 누르시거나 편하게 질문해 주세요. 일반 질문은 가볍게 자비스처럼 답하고, 실제 외부 배포·승인이 필요한 안건에만 결재 바를 띄웁니다.</p>
+                <ul>
+                  <li><strong>살아있는 AI 팀:</strong> 좌측 본부에서 5명의 AI 팀원이 자율 근무 중입니다. 캐릭터를 클릭하면 바로 미션을 시킬 수 있습니다.</li>
+                  <li><strong>헌법 자동 판단:</strong> 가벼운 질문은 알아서 깔끔히 답하고, 진짜 결정이 필요한 안건만 간편 결재 카드로 올립니다.</li>
+                  <li><strong>실시간 현황:</strong> ${escapeHtml(ytTxt)}</li>
+                </ul>
               </div>
             </div>
           </div>`;
@@ -1022,40 +1119,38 @@
 
       streamItems.forEach((item, idx) => {
         const div = document.createElement("div");
-        const isApproval = item.type === "lun" && item.needsApproval;
-        div.className = `msg ${item.type}${isApproval ? " approval-card" : ""}${item.justCelebrated ? " celebrate" : ""}`;
-
+        const isDecision = item.type === "lun" && item.constMode === "CEO_DECISION";
+        div.className = `msg ${item.type}${isDecision ? " decision" : ""}${item.justCelebrated ? " celebrate" : ""}`;
         const meta = `<div class="msg-meta"><span class="msg-sender">${escapeHtml(item.sender)}</span><span>${escapeHtml(item.time || "")}</span></div>`;
 
         if (item.type === "user") {
           div.innerHTML = `${meta}<div class="bubble">${escapeHtml(item.text)}</div>`;
         } else {
-          const isLong = String(item.text || "").length > 420;
+          const isLong = String(item.text || "").length > 380;
           const tldr = isLong ? extractTldr(item.text) : "";
+          const constBadge = item.constLabel ? `<div class="const-strip ${isDecision ? "ceo" : "auto"}">${escapeHtml(item.constLabel)}</div>` : "";
           const tldrHtml = tldr ? `<div class="tldr-box"><strong>🎯 핵심 요약:</strong> ${escapeHtml(tldr)}</div>` : "";
           const collapseBtn = isLong ? `<button class="btn btn-xs toggle-expand" type="button">📖 전문 펼치기</button>` : "";
 
           let actionsHtml = "";
-          if (isApproval && !item.decided) {
+          if (isDecision && !item.decided) {
             actionsHtml = `
               <div class="card-actions">
-                <span class="approval-tag">결재 필요</span>
-                <button class="btn btn-xs btn-gold act-approve" data-idx="${idx}" type="button">✅ 승인 (+15분)</button>
-                <button class="btn btn-xs act-replan" data-idx="${idx}" type="button">📝 재기획</button>
-                <button class="btn btn-xs act-hold" data-idx="${idx}" type="button">⏸️ 보류</button>
+                <button class="btn btn-xs btn-gold act-approve" data-idx="${idx}" type="button">✅ 승인 · 진행 (+15분)</button>
+                <button class="btn btn-xs act-replan" data-idx="${idx}" type="button">✏️ 방향 수정</button>
+                <button class="btn btn-xs act-hold" data-idx="${idx}" type="button">⏸️ 나중에</button>
                 ${collapseBtn}
-                <button class="btn btn-xs act-read" data-idx="${idx}" type="button">🔍 크게 보기</button>
-                <button class="btn btn-xs act-copy" data-idx="${idx}" type="button">📋 복사</button>
+                <button class="btn btn-xs act-read" data-idx="${idx}" type="button">🔍 크게</button>
               </div>`;
           } else if (item.type === "lun" && !item.isSystemNote) {
-            const decidedBadge = item.decided ? `<span class="approval-tag">${escapeHtml(item.decided)}</span>` : "";
+            const doneTag = item.decided ? `<span class="const-strip auto" style="margin:0;">${escapeHtml(item.decided)}</span>` : "";
             actionsHtml = `
               <div class="card-actions">
-                ${decidedBadge}
+                ${doneTag}
                 ${collapseBtn}
-                <button class="btn btn-xs act-followup" data-q="방금 답변을 3줄 핵심 실행 체크리스트로만 압축해줘" type="button">⚡ 3줄 압축</button>
-                <button class="btn btn-xs act-followup" data-q="방금 내용을 바로 실행할 수 있는 구체적 액션 플랜으로 발전시켜줘" type="button">🚀 액션 플랜</button>
-                <button class="btn btn-xs act-read" data-idx="${idx}" type="button">🔍 크게 보기</button>
+                <button class="btn btn-xs act-followup" data-q="방금 답변을 3줄 핵심 체크리스트로만 압축해줘" type="button">⚡ 3줄 압축</button>
+                <button class="btn btn-xs act-followup" data-q="방금 내용을 바로 실행할 수 있는 1단계 액션으로 만들어줘" type="button">🚀 바로 실행안</button>
+                <button class="btn btn-xs act-read" data-idx="${idx}" type="button">🔍 크게</button>
                 <button class="btn btn-xs act-copy" data-idx="${idx}" type="button">📋 복사</button>
               </div>`;
           }
@@ -1063,6 +1158,7 @@
           div.innerHTML = `
             ${meta}
             <div class="bubble">
+              ${constBadge}
               ${tldrHtml}
               <div class="report-body${isLong ? " collapsed" : ""}">${renderMd(item.text)}</div>
               ${actionsHtml}
@@ -1070,7 +1166,6 @@
         }
         box.appendChild(div);
       });
-
       box.scrollTop = box.scrollHeight;
     }
 
@@ -1081,28 +1176,25 @@
       renderStream();
     }
 
-    // Event Delegation for Card Buttons
+    // Card Button Actions
     document.getElementById("report-stream").addEventListener("click", async (e) => {
       const btn = e.target.closest("button");
       if (!btn) return;
-
       if (btn.classList.contains("toggle-expand")) {
         const body = btn.closest(".bubble").querySelector(".report-body");
-        const isCol = body.classList.toggle("collapsed");
-        btn.textContent = isCol ? "📖 전문 펼치기" : "🔼 접기";
+        btn.textContent = body.classList.toggle("collapsed") ? "📖 전문 펼치기" : "🔼 접기";
         return;
       }
       if (btn.classList.contains("act-followup")) {
         sendCommand(btn.dataset.q);
         return;
       }
-
       const idx = Number(btn.dataset.idx);
       const item = streamItems[idx];
       if (!item) return;
 
       if (btn.classList.contains("act-copy")) {
-        try { await navigator.clipboard.writeText(item.text); showToast("📋 클립보드에 복사되었습니다!"); } catch {}
+        try { await navigator.clipboard.writeText(item.text); showToast("📋 복사 완료!"); } catch {}
       } else if (btn.classList.contains("act-read")) {
         readerRawText = item.text;
         document.getElementById("reader-title").textContent = item.sender || "보고서 상세 보기";
@@ -1110,84 +1202,70 @@
         document.getElementById("reader-overlay").classList.add("open");
       } else if (btn.classList.contains("act-hold")) {
         holdBox.unshift({ title: item.command || item.sender, text: item.text, at: new Date().toLocaleString("ko-KR") });
-        saveHoldBox();
-        item.decided = "⏸️ 보류함 보관됨";
+        saveHoldBox(); item.decided = "⏸️ 보류함 보관됨";
         saveStream(); renderGamify(); renderStream();
-        showToast("⏸️ 보류함에 안전하게 보관했습니다.");
+        showToast("⏸️ 보류함에 보관했습니다.");
       } else if (btn.classList.contains("act-replan")) {
         const inp = document.getElementById("cmd-input");
-        inp.value = `[재기획 요청] "${item.command || "이전 안건"}" 방향을 더 간결하고 실전 중심으로 다시 작성해줘: `;
+        inp.value = `[방향 수정] "${item.command || "이전 안건"}" 이렇게 바꿔줘: `;
         inp.focus();
-        showToast("📝 재기획 지시를 입력하고 Enter를 누르세요.");
       } else if (btn.classList.contains("act-approve")) {
         await handleApprove(idx);
       }
     });
 
-    // Safe Approval Handler (65s timeout + ZERO raw "signal timed out" errors!)
     async function handleApprove(idx) {
       const item = streamItems[idx];
       if (!item) return;
       item.decided = "✅ 승인 완료";
       item.justCelebrated = true;
-      gamify.todayDone++;
+      gamify.todayDone++; gamify.totalDone = (gamify.totalDone || 0) + 1;
       saveGamify(); saveStream();
       playChime("approve");
+      launchGoldConfetti();
       renderGamify(); renderStream();
-      showToast("✅ 승인 완료! (+15분 여가 확보)");
+      showToast("✅ 승인 완료! (+15분 여가 & XP 획득)");
 
       if (!safeHttpUrl(config.bridgeUrl) || !config.token) return;
       try {
         const opts = {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "approve",
-            token: config.token,
-            command_id: item.commandId || "",
-            title: item.command || item.sender,
-            body: item.text
-          })
+          body: JSON.stringify({ action: "approve", token: config.token, command_id: item.commandId || "", title: item.command || item.sender, body: item.text })
         };
         if (typeof AbortSignal !== "undefined" && AbortSignal.timeout) opts.signal = AbortSignal.timeout(65000);
         const res = await fetch(config.bridgeUrl, opts);
         const data = await res.json();
-        if (data.ok && data.mail_sent) {
-          showToast(`📧 승인 기록 + 본인 메일(${data.mail_target}) 발송 완료!`);
-        }
+        if (data.ok && data.mail_sent) showToast(`📧 승인 + 본인 메일(${data.mail_target}) 발송 완료!`);
       } catch {
-        // Silent graceful fallback — approval is already recorded locally & sheet syncs next poll
         showToast("✅ 승인 반영됨 (백그라운드 시트 동기화 중)");
       }
     }
 
-    // Send Command (Honest Status, 65s Timeout, Seamless Background Receive!)
-    async function sendCommand(overrideText) {
+    async function sendCommand(overrideText, agentOverride) {
       const inp = document.getElementById("cmd-input");
       const text = (overrideText || inp.value).trim();
       if (!text) return;
-      if (currentDailyApiCalls >= 90) {
-        showToast("🛡️ 오늘 무료 API 안전 상한(90/100) 도달");
-        return;
-      }
+      if (currentDailyApiCalls >= 90) { showToast("🛡️ 오늘 무료 API 안전 상한(90/100)"); return; }
 
       inp.value = "";
       playChime("send");
       addMsg({ type: "user", sender: "문대표님", text });
 
       if (!safeHttpUrl(config.bridgeUrl) || !config.token) {
-        addMsg({ type: "lun", sender: "룬 (LUN) · 연결 필요", text: "우측 상단 ⚙️ 설정에서 Apps Script 브릿지 URL과 토큰을 입력해 주세요.", isSystemNote: true });
+        addMsg({ type: "lun", sender: "👑 룬 (LUN)", text: "우측 상단 ⚙️ 설정에서 Apps Script URL과 토큰을 입력해 주세요.", isSystemNote: true });
         return;
       }
 
+      const agentKey = agentOverride || pickAgentForPrompt(text);
       inFlightCount++;
-      setLiveStatus(true, `룬 AI 처리 중 · "${text.slice(0, 26)}${text.length > 26 ? "…" : ""}"`, "prj");
+      setLiveStatus(true, `${STAFF[agentKey].lines[0].split(" ")[0]} 팀 가동 중 · "${text.slice(0, 24)}${text.length > 24 ? "…" : ""}"`, agentKey);
 
       try {
         const opts = {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "command", token: config.token, command: text, mode: "AUTO", source: "HUD_V30" })
+          body: JSON.stringify({ action: "command", token: config.token, command: text, mode: "AUTO", source: "HUD_V40" })
         };
         if (typeof AbortSignal !== "undefined" && AbortSignal.timeout) opts.signal = AbortSignal.timeout(65000);
         const res = await fetch(config.bridgeUrl, opts);
@@ -1197,25 +1275,27 @@
 
         if (data.status === "DONE" && data.cloud_response && !shownIds.has(data.command_id)) {
           markShown(data.command_id);
-          gamify.todayDone++;
+          gamify.todayDone++; gamify.totalDone = (gamify.totalDone || 0) + 1;
           currentDailyApiCalls++;
           saveGamify(); renderGamify();
           playChime("done");
+          const cEval = evaluateConstitution(text, data.cloud_response);
           addMsg({
             type: "lun",
-            sender: "룬 (LUN)",
+            sender: "👑 룬 (LUN)",
             command: text,
             commandId: data.command_id,
             text: data.cloud_response,
-            needsApproval: isActionableApproval(text, data.cloud_response),
+            constMode: cEval.mode,
+            constLabel: cEval.label,
             justCelebrated: true
           });
-          showToast("⚡ 답변 도착! (+15분 여가)");
+          showToast("⚡ 보고 도착! (+15분 여가)");
         } else {
           addMsg({
             type: "lun",
-            sender: "룬 (LUN) · 무인 엔진 접수",
-            text: `명령(\`${data.command_id}\`)이 접수되었습니다. 1번(집 PC) 또는 2번(클라우드) 엔진이 처리를 마치면 이곳에 자동으로 도착합니다.`,
+            sender: "👑 룬 (LUN) · 팀 배정 완료",
+            text: `명령(\`${data.command_id}\`)을 담당 팀에 배정했습니다. 완료되는 즉시 이곳에 자동으로 보고됩니다.`,
             isSystemNote: true
           });
           setTimeout(() => pollSheet(), 5000);
@@ -1225,26 +1305,25 @@
         if (isTimeout) {
           addMsg({
             type: "lun",
-            sender: "룬 (LUN) · 백그라운드 수신 중",
-            text: "⏳ 무료 클라우드 AI 응답이 평소보다 조금 길어져 백그라운드 수신으로 전환했습니다. 완료되는 즉시 이 창에 자동으로 도착합니다.",
+            sender: "👑 룬 (LUN) · 백그라운드 수신",
+            text: "⏳ 무료 클라우드 AI 응답이 평소보다 조금 길어져 백그라운드 수신으로 전환했습니다. 완료되는 즉시 자동으로 도착합니다.",
             isSystemNote: true
           });
           setTimeout(() => pollSheet(), 4000);
         } else {
           addMsg({
             type: "lun",
-            sender: "룬 (LUN) · 연결 확인 필요",
-            text: `브릿지 연결에 일시 문제가 있었습니다 (${err.message || "네트워크 확인"}). 잠시 후 다시 시도해 주세요.`,
+            sender: "👑 룬 (LUN) · 일시 연결 지연",
+            text: `브릿지 연결이 잠시 흔들렸습니다 (${err.message || "네트워크 확인"}). 잠시 후 다시 시도해 주세요.`,
             isSystemNote: true
           });
         }
       } finally {
         inFlightCount = Math.max(0, inFlightCount - 1);
-        if (inFlightCount === 0) setLiveStatus(false, "대기 중 · 크레딧 소모 0% (원클릭 미션 또는 지시 입력)", "master");
+        if (inFlightCount === 0) setLiveStatus(false, "전 부서 자율 대기 중 · 크레딧 0% (캐릭터를 클릭해 보세요!)", "lun");
       }
     }
 
-    // Background Sheet Poll (Syncs DONE, WAITING_HOME_PC, IN_PROGRESS, Quota)
     async function pollSheet() {
       if (isPolling || !safeHttpUrl(config.bridgeUrl) || !config.token) return;
       isPolling = true;
@@ -1258,10 +1337,9 @@
         const data = await res.json();
         if (!data.ok) return;
 
-        // Connected indicator
-        const pill = document.getElementById("btn-conn-pill");
-        pill.classList.add("live");
-        document.getElementById("conn-label").textContent = "클라우드 연결됨";
+        document.getElementById("btn-conn-pill").classList.add("live");
+        document.getElementById("conn-label").textContent = "본부 실시간 연결됨";
+        document.getElementById("health-bridge").textContent = "정상";
 
         if (data.state && data.state.antigravity_quota) {
           quotaState = { ...quotaState, ...data.state.antigravity_quota };
@@ -1278,12 +1356,12 @@
           ).length;
           document.getElementById("gw-daily-api").textContent = `${currentDailyApiCalls}/100`;
 
-          // Reflect real IN_PROGRESS status from Engine 1 / Engine 2 on live ticker!
           const running = data.command_queue.find(i => String(i.status || "").toUpperCase() === "IN_PROGRESS");
           if (running && inFlightCount === 0) {
-            setLiveStatus(true, `엔진 실행 중 · "${String(running.command || "").slice(0, 26)}"`, "qa");
+            const ag = pickAgentForPrompt(running.command || "");
+            setLiveStatus(true, `실시간 작업 중 · "${String(running.command || "").slice(0, 24)}"`, ag);
           } else if (!running && inFlightCount === 0) {
-            setLiveStatus(false, "대기 중 · 크레딧 소모 0% (원클릭 미션 또는 지시 입력)", "master");
+            setLiveStatus(false, "전 부서 자율 대기 중 · 크레딧 0% (캐릭터를 클릭해 보세요!)", "lun");
           }
 
           const arrived = data.command_queue
@@ -1295,21 +1373,25 @@
             if (shownIds.has(row.command_id)) continue;
             markShown(row.command_id);
             gotNew = true;
-            gamify.todayDone++;
+            gamify.todayDone++; gamify.totalDone = (gamify.totalDone || 0) + 1;
+            const cEval = row.status === "WAITING_HOME_PC"
+              ? { mode: "AUTO_RUN", label: "🏠 집 PC 오프라인 · 클라우드 보조 안내" }
+              : evaluateConstitution(row.command, row.cloud_response);
             addMsg({
               type: "lun",
-              sender: row.status === "WAITING_HOME_PC" ? "🏠 클라우드 보조 엔진 안내" : `📄 완료 도착 · ${String(row.command || "").slice(0, 28)}`,
+              sender: row.status === "WAITING_HOME_PC" ? "🏠 클라우드 보조 엔진" : `📄 완료 보고 · ${String(row.command || "").slice(0, 26)}`,
               command: row.command,
               commandId: row.command_id,
               text: row.cloud_response,
-              needsApproval: row.status === "DONE" && isActionableApproval(row.command, row.cloud_response),
+              constMode: cEval.mode,
+              constLabel: cEval.label,
               justCelebrated: true
             });
           }
           if (gotNew) {
             saveGamify(); renderGamify();
             playChime("done");
-            showToast("📄 새 결과물이 도착했습니다!");
+            showToast("📄 새 보고서가 도착했습니다!");
           }
         }
       } catch {} finally {
@@ -1317,51 +1399,36 @@
       }
     }
 
-    // Load Live @MasterXLUN YouTube Growth Snapshot (0원 GitHub Pages JSON)
-    async function loadYouTubeGrowth() {
+    async function loadCloudSnapshots() {
       try {
         const res = await fetch("../02_projects/youtube_growth/history.json?t=" + Date.now(), { cache: "no-store" });
-        if (!res.ok) return;
-        const data = await res.json();
-        const dates = Object.keys(data.snapshots || {}).sort();
-        if (dates.length === 0) return;
-        const latest = data.snapshots[dates[dates.length - 1]] || {};
-        const total = Object.values(latest).reduce((s, v) => s + Number(v || 0), 0);
-        const showreel = latest["SsjwJhR5JTc"] ?? "-";
-        document.getElementById("gw-total-views").textContent = total.toLocaleString();
-        document.getElementById("gw-showreel-views").textContent = `${showreel}회`;
-        document.getElementById("gw-updated").textContent = `${dates[dates.length - 1]} 기준`;
-      } catch {
-        document.getElementById("gw-updated").textContent = "매일 08:30 갱신";
-      }
+        if (res.ok) {
+          const data = await res.json();
+          const dates = Object.keys(data.snapshots || {}).sort();
+          if (dates.length > 0) {
+            const latest = data.snapshots[dates[dates.length - 1]] || {};
+            const total = Object.values(latest).reduce((s, v) => s + Number(v || 0), 0);
+            document.getElementById("gw-total-views").textContent = total.toLocaleString();
+            document.getElementById("gw-showreel-views").textContent = `${latest["SsjwJhR5JTc"] ?? "-"}회`;
+            document.getElementById("gw-updated").textContent = `${dates[dates.length - 1]}`;
+          }
+        }
+      } catch {}
+
+      try {
+        const res = await fetch("../02_projects/morning_briefing.json?t=" + Date.now(), { cache: "no-store" });
+        if (res.ok) {
+          morningData = await res.json();
+          document.getElementById("health-badge").textContent = morningData.overall_health === "ALL_GREEN" ? "ALL GREEN" : "점검 필요";
+          if (morningData.bridge && morningData.bridge.ms) {
+            document.getElementById("health-bridge").textContent = `${(morningData.bridge.ms / 1000).toFixed(1)}초`;
+          }
+          if (streamItems.length === 0) renderStream();
+        }
+      } catch {}
     }
 
-    // Interactive 3D Office Room Clicks (Real Useful Actions!)
-    document.querySelectorAll(".room-pin").forEach(pin => {
-      pin.addEventListener("click", () => {
-        const room = pin.dataset.room;
-        if (room === "res") {
-          renderQuota();
-          document.getElementById("quota-overlay").classList.add("open");
-        } else if (room === "gate") {
-          renderHoldBoxModal();
-          document.getElementById("hold-overlay").classList.add("open");
-        } else if (room === "prj") {
-          const inp = document.getElementById("cmd-input");
-          inp.value = "XLUN 신규 미니 프로젝트 기획안 1페이지로 짜줘: ";
-          inp.focus();
-          showToast("💡 02 기획실 활성화 — 주제를 이어서 입력해 주세요");
-        } else if (room === "gov") {
-          showToast("🛡️ 03 통제실: 추가 비용 0원 · 여가 보호 · 제9조 승인 게이트 정상");
-        } else if (room === "qa") {
-          showToast("✅ 04 검수실: 독립 QA Gate + 실브라우저 시각 검수 대기 중");
-        } else {
-          pollSheet();
-          showToast("⚡ 마스터룸 동기화 확인 중...");
-        }
-      });
-    });
-
+    // Hold Box Modal
     function renderHoldBoxModal() {
       const list = document.getElementById("hold-list");
       if (holdBox.length === 0) {
@@ -1372,7 +1439,7 @@
         <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
           <div style="min-width:0;">
             <div style="font-weight:700;font-size:13px;color:var(--gold-bright);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(h.title || "보류 안건")}</div>
-            <div style="font-size:11.5px;color:var(--muted);">${escapeHtml(h.at || h.time || "")}</div>
+            <div style="font-size:11px;color:var(--muted);">${escapeHtml(h.at || h.time || "")}</div>
           </div>
           <div style="display:flex;gap:6px;flex-shrink:0;">
             <button class="btn btn-xs hold-restore" data-i="${i}" type="button">꺼내기</button>
@@ -1388,27 +1455,39 @@
       if (btn.classList.contains("hold-restore")) {
         const h = holdBox.splice(i, 1)[0];
         saveHoldBox(); renderGamify(); renderHoldBoxModal();
-        addMsg({ type: "lun", sender: `⏸️ 보류함 복원 · ${h.title || "보류 안건"}`, command: h.title || "", text: h.text || h.body || "", needsApproval: true });
+        addMsg({ type: "lun", sender: `⏸️ 보류함 복원 · ${h.title || "보류 안건"}`, command: h.title || "", text: h.text || h.body || "", constMode: "CEO_DECISION", constLabel: "🟡 보류함 복원 · 간편 결재" });
         document.getElementById("hold-overlay").classList.remove("open");
       } else if (btn.classList.contains("hold-del")) {
-        holdBox.splice(i, 1);
-        saveHoldBox(); renderGamify(); renderHoldBoxModal();
+        holdBox.splice(i, 1); saveHoldBox(); renderGamify(); renderHoldBoxModal();
       }
     });
 
-    // Quick Mission Deck Clicks
-    document.querySelectorAll(".mission-chip").forEach(chip => {
-      chip.addEventListener("click", () => sendCommand(chip.dataset.prompt));
+    // Mobile 2-Tab Switcher
+    document.getElementById("tab-console").addEventListener("click", () => {
+      document.getElementById("tab-console").classList.add("active");
+      document.getElementById("tab-hq").classList.remove("active");
+      document.getElementById("pane-console").classList.add("mob-active");
+      document.getElementById("pane-hq").classList.remove("mob-active");
+    });
+    document.getElementById("tab-hq").addEventListener("click", () => {
+      document.getElementById("tab-hq").classList.add("active");
+      document.getElementById("tab-console").classList.remove("active");
+      document.getElementById("pane-hq").classList.add("mob-active");
+      document.getElementById("pane-console").classList.remove("mob-active");
     });
 
-    // Voice Input (0원 Browser SpeechRecognition)
+    // Quick Mission Deck
+    document.querySelectorAll(".mission-chip").forEach(c => {
+      c.addEventListener("click", () => sendCommand(c.dataset.prompt, c.dataset.agent));
+    });
+
+    // Voice Input
     document.getElementById("btn-voice").addEventListener("click", () => {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) { showToast("Chrome 또는 Edge에서 음성 지시를 지원합니다."); return; }
+      if (!SR) { showToast("Chrome / Edge에서 음성 지시를 지원합니다."); return; }
       const vBtn = document.getElementById("btn-voice");
       const rec = new SR();
-      rec.lang = "ko-KR";
-      rec.interimResults = false;
+      rec.lang = "ko-KR"; rec.interimResults = false;
       vBtn.classList.add("listening");
       rec.onresult = (ev) => {
         const said = ev.results[0][0].transcript;
@@ -1420,22 +1499,18 @@
       rec.start();
     });
 
-    // Header Controls & Modals
+    // Controls & Modals
     document.getElementById("btn-send").addEventListener("click", () => sendCommand());
-    document.getElementById("cmd-input").addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !e.isComposing) sendCommand();
-    });
+    document.getElementById("cmd-input").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) sendCommand(); });
     document.getElementById("btn-sound").addEventListener("click", () => {
-      gamify.soundOn = !gamify.soundOn;
-      saveGamify(); renderGamify();
+      gamify.soundOn = !gamify.soundOn; saveGamify(); renderGamify();
       if (gamify.soundOn) playChime("send");
       showToast(gamify.soundOn ? "🔊 효과음 ON" : "🔇 효과음 OFF");
     });
     document.getElementById("btn-quota").addEventListener("click", () => { renderQuota(); document.getElementById("quota-overlay").classList.add("open"); });
     document.getElementById("btn-holdbox").addEventListener("click", () => { renderHoldBoxModal(); document.getElementById("hold-overlay").classList.add("open"); });
-    document.getElementById("btn-clear").addEventListener("click", () => {
-      streamItems = []; saveStream(); renderStream(); showToast("🧹 대화 화면을 깔끔히 비웠습니다.");
-    });
+    document.getElementById("btn-clear").addEventListener("click", () => { streamItems = []; saveStream(); renderStream(); showToast("🧹 화면을 깔끔히 정리했습니다."); });
+
     const openCfg = () => {
       document.getElementById("cfg-url").value = config.bridgeUrl || "";
       document.getElementById("cfg-token").value = config.token || "";
@@ -1451,34 +1526,29 @@
       if (newPin) config.pinHash = simpleHash(newPin);
       saveConfig(config);
       document.getElementById("cfg-overlay").classList.remove("open");
-      showToast("✅ 브릿지 설정이 저장되었습니다!");
+      showToast("✅ 브릿지 설정 저장 완료!");
       pollSheet();
     });
     document.getElementById("btn-reader-copy").addEventListener("click", async () => {
-      try { await navigator.clipboard.writeText(readerRawText); showToast("📋 전문이 복사되었습니다!"); } catch {}
+      try { await navigator.clipboard.writeText(readerRawText); showToast("📋 전문 복사 완료!"); } catch {}
     });
 
-    document.querySelectorAll(".close-modal").forEach(b => b.addEventListener("click", () => {
-      b.closest(".overlay").classList.remove("open");
-    }));
+    document.querySelectorAll(".close-modal").forEach(b => b.addEventListener("click", () => b.closest(".overlay").classList.remove("open")));
     document.querySelectorAll(".overlay").forEach(ov => {
       if (ov.id === "pin-overlay") return;
       ov.addEventListener("click", (e) => { if (e.target === ov) ov.classList.remove("open"); });
     });
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        document.querySelectorAll(".overlay.open").forEach(ov => { if (ov.id !== "pin-overlay") ov.classList.remove("open"); });
-      }
+      if (e.key === "Escape") document.querySelectorAll(".overlay.open").forEach(ov => { if (ov.id !== "pin-overlay") ov.classList.remove("open"); });
     });
 
-    // PIN Unlock
     function unlockPin() {
       const val = document.getElementById("pin-input").value.trim();
       if (simpleHash(val) === config.pinHash) {
         document.getElementById("pin-overlay").classList.remove("open");
         startSession();
       } else {
-        showToast("🔐 PIN 번호가 일치하지 않습니다.");
+        showToast("🔐 PIN이 일치하지 않습니다.");
       }
     }
     document.getElementById("btn-pin-unlock").addEventListener("click", unlockPin);
@@ -1488,10 +1558,12 @@
       renderGamify();
       renderQuota();
       renderStream();
-      loadYouTubeGrowth();
+      loadCloudSnapshots();
       pollSheet();
+      tickLivingHQ();
+      setInterval(tickLivingHQ, 4500);
       setInterval(pollSheet, 8000);
-      setInterval(loadYouTubeGrowth, 60000);
+      setInterval(loadCloudSnapshots, 60000);
     }
 
     if (config.pinLocked) {
