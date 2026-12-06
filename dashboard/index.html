@@ -803,9 +803,12 @@
         <label for="cfg-pin">잠금 PIN 변경 (선택 · 비우면 유지)</label>
         <input id="cfg-pin" type="password" maxlength="8" placeholder="새 PIN (기본 0000)" />
       </div>
-      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
-        <button class="btn close-modal" type="button">취소</button>
-        <button id="btn-cfg-save" class="btn btn-gold" type="button">저장 및 연결</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap;">
+        <button id="btn-copy-mobile-link" class="btn btn-xs" type="button" title="모바일에서 1번만 열면 URL·토큰이 자동 저장됩니다">📱 모바일 원클릭 링크 복사</button>
+        <div style="display:flex;gap:8px;">
+          <button class="btn close-modal" type="button">취소</button>
+          <button id="btn-cfg-save" class="btn btn-gold" type="button">저장 및 연결</button>
+        </div>
       </div>
     </div>
   </div>
@@ -846,10 +849,27 @@
     function safeJson(key, fallback) {
       try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch { return fallback; }
     }
+    const DEFAULT_BRIDGE_URL = "https://script.google.com/macros/s/AKfycbzlfncoJUairdCqiahYqMZ0xWT1ZMm3unYiL1YRoyFknNakrHWKjaYkNbZnQiSf74YgZg/exec";
     function loadConfig() {
       const isRemote = window.location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(window.location.hostname);
-      const def = { bridgeUrl: "", token: "", pinLocked: isRemote, pinHash: simpleHash("0000") };
-      return { ...def, ...safeJson(STORAGE_KEY, {}) };
+      const def = { bridgeUrl: DEFAULT_BRIDGE_URL, token: "", pinLocked: isRemote, pinHash: simpleHash("0000") };
+      const merged = { ...def, ...safeJson(STORAGE_KEY, {}) };
+      if (!merged.bridgeUrl) merged.bridgeUrl = DEFAULT_BRIDGE_URL;
+      // 1-Tap Mobile Auto-Connect via URL hash (#token=...) — wiped from URL immediately for security
+      try {
+        const h = window.location.hash || "";
+        const m = h.match(/[#&]token=([^&]+)/);
+        if (m && m[1]) {
+          merged.token = decodeURIComponent(m[1]);
+          const u = h.match(/[#&]url=([^&]+)/);
+          if (u && u[1] && safeHttpUrl(decodeURIComponent(u[1]))) {
+            merged.bridgeUrl = decodeURIComponent(u[1]);
+          }
+          saveConfig(merged);
+          history.replaceState(null, "", window.location.pathname + window.location.search);
+        }
+      } catch {}
+      return merged;
     }
     function saveConfig(c) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(c)); } catch {} }
 
@@ -1533,6 +1553,13 @@
     };
     document.getElementById("btn-cfg").addEventListener("click", openCfg);
     document.getElementById("btn-conn-pill").addEventListener("click", openCfg);
+    document.getElementById("btn-copy-mobile-link").addEventListener("click", async () => {
+      const tok = document.getElementById("cfg-token").value.trim() || config.token;
+      if (!tok) { showToast("먼저 토큰을 저장해 주세요."); return; }
+      const base = window.location.origin + window.location.pathname;
+      const link = `${base}#token=${encodeURIComponent(tok)}`;
+      try { await navigator.clipboard.writeText(link); showToast("📱 모바일 원클릭 연결 링크 복사 완료! 폰에서 1번만 여세요."); } catch {}
+    });
     document.getElementById("btn-cfg-save").addEventListener("click", () => {
       config.bridgeUrl = document.getElementById("cfg-url").value.trim();
       config.token = document.getElementById("cfg-token").value.trim();
