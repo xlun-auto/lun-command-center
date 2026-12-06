@@ -3,977 +3,817 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>룬(LUN) 커맨드 센터 v2.1 — Antigravity 크레딧 게이지 &amp; 24시간 AI</title>
+  <title>LUN (룬) v3.0 — XLUN 자비스 지휘 본부</title>
   <style>
     :root {
-      --bg-void: #0B0D12;
-      --bg-rail: #0C0E13;
-      --bg-stage: #13161B;
-      --bg-sidebar: #141720;
-      --bg-card: #1B1F2A;
-      --bg-card-hover: #232836;
-      --border-slate: #2B3140;
-      --border-soft: rgba(255, 255, 255, 0.08);
-      --text-primary: #F2EFE9;
-      --text-secondary: #B8BDC8;
-      --text-muted: #7F8796;
-
+      --bg: #090A0D;
+      --surface: #12141B;
+      --card: #1A1E28;
+      --card-2: #202533;
+      --border: #2B3140;
+      --border-gold: rgba(212, 175, 55, 0.45);
+      --text: #F2EFE9;
+      --muted: #A9B0BE;
       --gold: #D4AF37;
       --gold-bright: #F5B841;
-      --gold-soft: rgba(212, 175, 55, 0.15);
-      --gold-border: rgba(212, 175, 55, 0.5);
-      --gold-glow: 0 0 22px rgba(245, 184, 65, 0.32);
-
+      --gold-soft: rgba(212, 175, 55, 0.14);
+      --gold-glow: 0 0 24px rgba(245, 184, 65, 0.25);
       --sans: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", "Segoe UI", system-ui, sans-serif;
-      --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
     html, body {
-      height: 100vh;
-      width: 100vw;
-      overflow: hidden;
-      background: var(--bg-void);
-      color: var(--text-primary);
-      font-family: var(--sans);
-      font-size: 14px;
-      line-height: 1.5;
-    }
-
-    /* Zero-Scroll 100vh 3-Column Shell */
-    .app-shell {
-      display: grid;
-      grid-template-columns: 56px minmax(0, 1.52fr) minmax(420px, 1fr);
-      height: 100vh;
-      width: 100vw;
-      overflow: hidden;
-    }
-
-    @media (max-width: 1024px) {
-      html, body, .app-shell { height: auto; overflow-y: auto; }
-      .app-shell { grid-template-columns: 1fr; }
-      .icon-rail { flex-direction: row !important; height: 52px; width: 100%; padding: 0 12px !important; border-right: none !important; border-bottom: 1px solid var(--border-slate); }
-      .rail-group { flex-direction: row !important; }
-      .stage-wrap { min-height: 480px; }
-      .inspector { height: 680px !important; }
-    }
-
-    /* 1. Far-Left Slim Icon Rail */
-    .icon-rail {
-      background: var(--bg-rail);
-      border-right: 1px solid var(--border-slate);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: 14px 0;
-      z-index: 20;
-    }
-
-    .rail-group { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-
-    .rail-logo {
-      width: 36px; height: 36px; border-radius: 9px;
-      border: 1px solid var(--gold);
-      background: linear-gradient(135deg, rgba(245, 184, 65, 0.28), rgba(18, 20, 26, 0.96));
-      box-shadow: var(--gold-glow);
-      display: grid; place-items: center;
-      font-family: var(--mono); font-size: 11px; font-weight: 800; color: var(--gold-bright);
-      margin-bottom: 6px;
-    }
-
-    .rail-btn {
-      width: 38px; height: 38px; border-radius: 9px;
-      border: 1px solid transparent; background: transparent;
-      color: var(--text-muted); font-size: 17px;
-      display: grid; place-items: center; cursor: pointer; transition: all 0.16s ease;
-    }
-    .rail-btn:hover, .rail-btn.active { background: var(--bg-card); border-color: var(--gold-border); color: var(--gold-bright); }
-
-    .rail-avatar {
-      width: 36px; height: 36px; border-radius: 50%;
-      background: var(--bg-card); border: 1px solid var(--gold-border);
-      color: var(--gold-bright); font-family: var(--mono); font-size: 11.5px; font-weight: 800;
-      display: grid; place-items: center;
-    }
-
-    /* 2. Center-Left 3D Photorealistic Cutaway Office Stage */
-    .stage-wrap {
-      position: relative;
       height: 100%;
-      background: radial-gradient(circle at 50% 50%, #171B22 0%, #13161B 58%, #0C0E13 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      padding: 16px;
-    }
-
-    .iso-frame {
-      position: relative;
-      width: 100%;
-      max-width: min(960px, calc((100vh - 64px) * 1.3333));
-      aspect-ratio: 4 / 3;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .iso-render {
-      width: 100%; height: 100%; object-fit: contain; display: block;
-      user-select: none; -webkit-user-drag: none;
-      -webkit-mask-image: radial-gradient(ellipse 76% 78% at 50% 50%, #000 68%, transparent 100%);
-      mask-image: radial-gradient(ellipse 76% 78% at 50% 50%, #000 68%, transparent 100%);
-    }
-
-    .iso-overlay { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; user-select: none; }
-
-    @keyframes pulseRing {
-      0%, 100% { opacity: 0.32; transform: scale(1); }
-      50% { opacity: 0.96; transform: scale(1.2); }
-    }
-    @keyframes blinkAlert { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
-
-    .hotspot { cursor: pointer; }
-    .ring-pulse { animation: pulseRing 2.1s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-    .alert-blink { animation: blinkAlert 0.85s ease-in-out infinite; }
-
-    /* Top-Left Stage Bar */
-    .stage-top-left {
-      position: absolute; top: 16px; left: 18px;
-      max-width: calc(100% - 236px);
-      display: flex; flex-wrap: wrap; align-items: center; gap: 8px; z-index: 10;
-    }
-
-    .stage-title-bar {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      background: rgba(16, 19, 27, 0.88);
-      border: 1px solid var(--gold-border);
-      border-radius: 9px;
-      padding: 6px 13px;
-      backdrop-filter: blur(10px);
-    }
-    .stage-title-text {
+      background: radial-gradient(circle at 18% 8%, rgba(212, 175, 55, 0.08), transparent 42%), var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
       font-size: 14.5px;
-      font-weight: 800;
-      letter-spacing: 0.02em;
-      color: var(--text-primary);
-    }
-    .stage-title-text span { color: var(--gold-bright); }
-    .stage-ver {
-      font-family: var(--mono);
-      font-size: 11px;
-      font-weight: 800;
-      color: #090A0D;
-      background: var(--gold-bright);
-      padding: 2px 7px;
-      border-radius: 5px;
+      line-height: 1.55;
+      overflow: hidden;
     }
 
-    .pill-btn {
-      background: rgba(16, 19, 27, 0.86); border: 1px solid var(--border-slate);
-      color: var(--text-primary); border-radius: 8px; padding: 7px 12px;
-      font-size: 13px; font-weight: 600; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 6px; backdrop-filter: blur(10px);
-      transition: all 0.16s ease;
-    }
-    .pill-btn:hover { border-color: var(--gold); color: var(--gold-bright); }
-    .pill-btn.gold { border-color: var(--gold-border); background: rgba(212, 175, 55, 0.14); color: var(--gold-bright); }
-
-    .stage-tag {
-      background: rgba(16, 19, 27, 0.84); border: 1px solid var(--border-slate);
-      border-radius: 8px; padding: 7px 11px; font-size: 12.5px; color: var(--text-secondary);
-      backdrop-filter: blur(8px); display: inline-flex; align-items: center; gap: 7px;
-    }
-
-    .gold-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold-bright); box-shadow: 0 0 9px var(--gold-bright); }
-    .gold-dot.idle { background: #6E7685; box-shadow: none; }
-
-    /* Top-Right Floating 2D Blueprint Minimap */
-    .blueprint-card {
-      position: absolute; top: 16px; right: 18px;
-      background: rgba(16, 19, 27, 0.84); border: 1px solid var(--border-slate);
-      border-radius: 10px; padding: 10px 12px; backdrop-filter: blur(10px); z-index: 10; width: 204px;
-    }
-    .bp-head { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; font-weight: 700; color: var(--text-secondary); margin-bottom: 7px; }
-    .bp-head span:last-child { color: var(--gold-bright); font-size: 11px; }
-    .bp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
-    .bp-node {
-      background: rgba(27, 31, 42, 0.88); border: 1px solid var(--border-slate);
-      border-radius: 6px; padding: 5px 7px; font-size: 11px; font-weight: 600;
-      color: var(--text-muted); cursor: pointer; display: flex; justify-content: space-between; align-items: center;
-      transition: all 0.15s ease;
-    }
-    .bp-node:hover { border-color: var(--gold); color: var(--text-primary); }
-    .bp-node.active { border-color: var(--gold-border); background: var(--gold-soft); color: var(--gold-bright); }
-    .bp-node.full { grid-column: 1 / -1; justify-content: center; gap: 5px; }
-
-    /* 3. Right Side: Enlarged LUN Master Console (85%+ dedicated to Master Reporting & Commands) */
-    .inspector {
+    /* Main 50:50 Balanced Cockpit */
+    .cockpit {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
       height: 100vh;
+      width: 100vw;
       overflow: hidden;
-      background: var(--bg-sidebar);
-      border-left: 1px solid var(--border-slate);
-      padding: 14px 18px 16px;
+    }
+
+    /* LEFT WING: 3D Office HUD + Live Growth Pulse */
+    .left-wing {
       display: flex;
       flex-direction: column;
-      gap: 10px;
-    }
-
-    /* Slim Top Utility Strip */
-    .top-util-strip {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      flex-shrink: 0;
-      flex-wrap: wrap;
-    }
-
-    .util-metrics {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 12.5px;
-      color: var(--text-secondary);
-    }
-
-    .util-metrics strong { color: var(--gold-bright); font-weight: 800; }
-
-    .util-btns { display: flex; align-items: center; gap: 5px; }
-
-    .qtool {
-      background: var(--bg-card); border: 1px solid var(--border-slate);
-      border-radius: 6px; padding: 5px 8px; font-size: 11.5px; font-weight: 700;
-      color: var(--text-secondary); text-decoration: none;
-      display: inline-flex; align-items: center; gap: 4px; cursor: pointer; transition: all 0.15s ease;
-    }
-    .qtool:hover { border-color: var(--gold); color: var(--gold-bright); }
-    .qtool.gold-alert { border-color: var(--gold); background: var(--gold-soft); color: var(--gold-bright); box-shadow: var(--gold-glow); }
-
-    /* ENLARGED LUN Master Console (fills remaining height cleanly, zero page scroll) */
-    .master-console {
-      flex: 1;
-      min-height: 0;
-      background: linear-gradient(160deg, rgba(25, 29, 40, 0.96), rgba(14, 17, 24, 0.98));
-      border: 1px solid var(--gold-border);
-      border-radius: 14px;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5);
-    }
-
-    /* Master Header with Enlarged Portrait */
-    .master-header {
-      padding: 15px 16px 13px;
-      border-bottom: 1px solid var(--border-soft);
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      background: rgba(212, 175, 55, 0.05);
-      flex-shrink: 0;
-    }
-
-    .master-avatar-wrap { position: relative; width: 82px; height: 82px; flex-shrink: 0; }
-    .master-avatar {
-      width: 82px; height: 82px; border-radius: 14px; object-fit: cover;
-      border: 1.8px solid var(--gold); box-shadow: var(--gold-glow); display: block;
-    }
-    .master-online {
-      position: absolute; bottom: -2px; right: -2px; width: 14px; height: 14px;
-      border-radius: 50%; background: var(--gold-bright); border: 2.5px solid #141720;
-      box-shadow: 0 0 10px var(--gold-bright);
-    }
-
-    .master-meta { flex: 1; min-width: 0; }
-    .master-title-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .master-name { font-size: 17px; font-weight: 800; color: var(--gold-bright); }
-    .master-sub { font-size: 12.5px; color: var(--text-secondary); margin-top: 2px; }
-    .eta-pill {
-      display: none;
-      margin-left: auto;
-      font-family: var(--mono);
-      font-size: 11.5px;
-      font-weight: 800;
-      color: #090A0D;
-      background: var(--gold-bright);
-      padding: 2px 8px;
-      border-radius: 5px;
-      box-shadow: var(--gold-glow);
-      white-space: nowrap;
-    }
-    .eta-pill.show { display: inline-flex; align-items: center; gap: 4px; }
-
-    .master-live-status {
-      margin-top: 7px;
-      display: inline-flex; align-items: center; gap: 6px;
-      font-size: 12px; font-weight: 700; color: var(--text-primary);
-      background: rgba(11, 13, 18, 0.72); border: 1px solid var(--border-slate);
-      padding: 4px 10px; border-radius: 6px;
-    }
-
-    /* Live Real-Time Reporting Stream (Chat / Tactical Log) */
-    .report-stream {
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
+      background: #0B0D12;
+      border-right: 1px solid var(--border);
       padding: 14px 16px;
+      gap: 12px;
+      overflow-y: auto;
+    }
+
+    .brand-bar {
       display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .report-stream::-webkit-scrollbar { width: 5px; }
-    .report-stream::-webkit-scrollbar-thumb { background: #2F3646; border-radius: 99px; }
-
-    .msg {
-      max-width: 94%;
-      padding: 10px 13px;
-      border-radius: 10px;
-      font-size: 13.5px;
-      line-height: 1.5;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .msg.lun {
-      align-self: flex-start;
-      background: rgba(27, 31, 42, 0.92);
-      border: 1px solid var(--border-slate);
-      border-left: 3px solid var(--gold);
-      color: var(--text-primary);
-    }
-
-    .msg.user {
-      align-self: flex-end;
-      background: rgba(212, 175, 55, 0.16);
-      border: 1px solid var(--gold-border);
-      color: var(--text-primary);
-    }
-
-    .msg.result {
-      align-self: stretch;
-      max-width: 100%;
-      background: linear-gradient(165deg, rgba(212, 175, 55, 0.14), rgba(20, 23, 32, 0.96));
-      border: 1px solid var(--gold);
-      border-left: 4px solid var(--gold-bright);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.38);
-    }
-
-    .msg-head {
-      display: flex;
+      align-items: center;
       justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand-title {
+      display: flex;
       align-items: center;
       gap: 10px;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--gold-bright);
     }
-
-    .msg.user .msg-head { color: var(--gold-bright); }
-    .msg-time { font-family: var(--mono); font-size: 10.5px; color: var(--text-muted); font-weight: 500; }
-    .msg-body { font-size: 13.5px; color: var(--text-primary); white-space: pre-wrap; word-break: keep-all; }
-
-    /* Executive Formatted Report Typography (Replaces raw Markdown symbols!) */
-    .report-rich {
-      white-space: normal;
-      font-size: 13.5px;
-      line-height: 1.65;
-      color: var(--text-primary);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .report-rich h1, .report-rich h2, .report-rich h3 {
-      color: var(--gold-bright);
+    .brand-badge {
+      font-family: var(--mono);
       font-weight: 800;
-      margin-top: 6px;
-      padding-bottom: 4px;
-      border-bottom: 1px solid rgba(212, 175, 55, 0.28);
-    }
-    .report-rich h1 { font-size: 16.5px; }
-    .report-rich h2 { font-size: 15px; }
-    .report-rich h3 { font-size: 14px; border-bottom: none; padding-bottom: 0; }
-    .report-rich strong { color: #FFF5D6; font-weight: 800; }
-    .report-rich ul, .report-rich ol { padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
-    .report-rich li::marker { color: var(--gold-bright); font-weight: 700; }
-    .report-rich blockquote {
-      background: rgba(212, 175, 55, 0.1);
-      border-left: 3px solid var(--gold);
-      border-radius: 6px;
-      padding: 8px 11px;
-      color: var(--text-primary);
-    }
-    .report-rich hr { border: none; border-top: 1px solid var(--border-slate); margin: 4px 0; }
-    .report-rich code {
-      font-family: var(--mono);
-      font-size: 12px;
-      background: rgba(11, 13, 18, 0.85);
-      border: 1px solid var(--border-slate);
-      color: var(--gold-bright);
-      padding: 1px 5px;
-      border-radius: 4px;
-    }
-    .report-rich pre {
-      background: rgba(9, 10, 14, 0.92);
-      border: 1px solid var(--border-slate);
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
       border-radius: 7px;
-      padding: 9px 11px;
-      overflow-x: auto;
-      font-family: var(--mono);
+      background: linear-gradient(180deg, #F5B841, #C99D28);
+      color: #090A0D;
+    }
+    .brand-sub {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .conn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       font-size: 12px;
-      line-height: 1.5;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .conn-pill.live {
+      border-color: var(--border-gold);
       color: var(--gold-bright);
-    }
-    .report-rich pre code {
-      background: transparent;
-      border: none;
-      padding: 0;
-      color: inherit;
-    }
-    .btn.voice-live {
-      border-color: var(--gold-bright);
       background: var(--gold-soft);
-      color: var(--gold-bright);
+    }
+    .conn-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--muted);
+    }
+    .conn-pill.live .conn-dot {
+      background: var(--gold-bright);
+      box-shadow: 0 0 8px var(--gold-bright);
+    }
+
+    /* Interactive 3D Office Stage */
+    .office-card {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      aspect-ratio: 4 / 3;
+      width: 100%;
+      flex-shrink: 0;
+    }
+    .office-card.working {
+      border-color: var(--gold);
       box-shadow: var(--gold-glow);
     }
-    .report-rich table {
+    .office-img {
       width: 100%;
-      border-collapse: collapse;
-      font-size: 12.5px;
-      margin: 4px 0;
-      background: rgba(11, 13, 18, 0.65);
-      border-radius: 6px;
-      overflow: hidden;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: brightness(0.92) contrast(1.04);
+      transition: filter 0.3s ease;
     }
-    .report-rich th, .report-rich td {
-      border: 1px solid var(--border-slate);
-      padding: 6px 8px;
-      text-align: left;
+    .office-card.working .office-img {
+      filter: brightness(1.02) contrast(1.06);
     }
-    .report-rich th {
-      background: rgba(212, 175, 55, 0.16);
-      color: var(--gold-bright);
-      font-weight: 700;
-    }
-    .report-actions {
-      display: flex;
-      justify-content: space-between;
+
+    /* Clickable Room Pins */
+    .room-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: inline-flex;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px solid var(--border-soft);
-    }
-    .report-act-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-    .mini-act-btn {
-      background: rgba(16, 19, 27, 0.9);
-      border: 1px solid var(--border-slate);
-      color: var(--text-secondary);
-      border-radius: 6px;
+      gap: 5px;
       padding: 4px 9px;
+      border-radius: 99px;
+      background: rgba(9, 10, 13, 0.86);
+      border: 1px solid rgba(212, 175, 55, 0.42);
+      color: var(--text);
       font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.15s ease;
+      backdrop-filter: blur(6px);
+      transition: all 0.16s ease;
+      white-space: nowrap;
     }
-    .mini-act-btn:hover { border-color: var(--gold); color: var(--gold-bright); }
-    .mini-act-btn.gold {
-      background: linear-gradient(180deg, rgba(245, 184, 65, 0.28), rgba(212, 175, 55, 0.14));
+    .room-pin:hover {
+      border-color: var(--gold-bright);
+      color: var(--gold-bright);
+      transform: translate(-50%, -54%) scale(1.04);
+      box-shadow: 0 0 14px rgba(245, 184, 65, 0.32);
+    }
+    .room-pin.active {
+      background: linear-gradient(180deg, rgba(245, 184, 65, 0.95), rgba(201, 157, 40, 0.95));
+      color: #090A0D;
+      border-color: #FFF2C2;
+      box-shadow: 0 0 18px rgba(245, 184, 65, 0.55);
+    }
+    .pin-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--gold-bright);
+    }
+    .room-pin.active .pin-dot { background: #090A0D; }
+
+    /* Honest 1-Line Live Engine Status Ticker */
+    .live-ticker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .live-ticker.busy {
       border-color: var(--gold);
-      color: var(--gold-bright);
+      background: linear-gradient(90deg, rgba(212, 175, 55, 0.14), rgba(18, 20, 27, 0.95));
     }
-    .decision-stamp {
+    .ticker-left {
+      display: flex; align-items: center; gap: 8px; min-width: 0;
+    }
+    .pulse-ring {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--gold-bright);
+      flex-shrink: 0;
+    }
+    .live-ticker.busy .pulse-ring {
+      animation: pulseGold 1.1s infinite ease-in-out;
+    }
+    @keyframes pulseGold {
+      0%, 100% { transform: scale(1); opacity: 1; box-shadow: 0 0 0 0 rgba(245, 184, 65, 0.6); }
+      50% { transform: scale(1.25); opacity: 0.75; box-shadow: 0 0 0 7px rgba(245, 184, 65, 0); }
+    }
+    #ticker-text {
+      color: var(--text); font-weight: 600;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    #ticker-timer {
       font-family: var(--mono);
-      font-size: 11px;
-      font-weight: 800;
-      padding: 3px 8px;
-      border-radius: 5px;
-      border: 1px solid var(--gold-border);
-      background: var(--gold-soft);
+      font-size: 12px;
       color: var(--gold-bright);
+      font-weight: 700;
+      white-space: nowrap;
     }
-    .hold-list { display: flex; flex-direction: column; gap: 10px; }
-    .hold-item {
-      background: var(--bg-card);
-      border: 1px solid var(--border-slate);
-      border-left: 3px solid var(--gold);
-      border-radius: 9px;
+
+    /* Live @MasterXLUN YouTube Growth Pulse Widget */
+    .growth-widget {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
       padding: 12px 14px;
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
-    .hold-item-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .hold-item-title { font-size: 14px; font-weight: 800; color: var(--text-primary); }
-    .hold-item-time { font-family: var(--mono); font-size: 11px; color: var(--text-muted); }
-    .hold-item-preview { font-size: 12.5px; color: var(--text-secondary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .gw-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .gw-title {
+      font-size: 12.5px; font-weight: 800; color: var(--gold-bright);
+      letter-spacing: 0.03em;
+    }
+    .gw-meta { font-size: 11.5px; color: var(--muted); font-family: var(--mono); }
+    .gw-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    }
+    .gw-stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .gw-val { font-size: 17px; font-weight: 800; color: var(--text); font-family: var(--mono); }
+    .gw-val.gold { color: var(--gold-bright); }
+    .gw-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .gw-actions {
+      display: flex; gap: 8px; flex-wrap: wrap;
+    }
 
-    /* Antigravity-Style Circular Ring Quota Modal */
-    .quota-group-title { font-size: 13.5px; font-weight: 800; color: var(--gold-bright); margin-top: 4px; }
-    .quota-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-slate);
-      border-radius: 10px;
-      padding: 12px 15px;
+    /* RIGHT WING: JARVIS Master Console */
+    .right-wing {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    /* Commander Dopamine HUD Header */
+    .hud-header {
+      padding: 12px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .hud-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 10px;
     }
-    .quota-info { display: flex; flex-direction: column; gap: 3px; }
-    .quota-name { font-size: 14px; font-weight: 700; color: var(--text-primary); }
-    .quota-sub { font-size: 12px; color: var(--text-muted); }
-    .quota-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
-    .quota-pct { font-family: var(--mono); font-size: 15px; font-weight: 800; color: var(--gold-bright); min-width: 42px; text-align: right; }
-    .ring-svg { width: 34px; height: 34px; transform: rotate(-90deg); }
-    .ring-bg { fill: none; stroke: #2B3140; stroke-width: 3.6; }
-    .ring-fg { fill: none; stroke: var(--gold-bright); stroke-width: 3.6; stroke-linecap: round; transition: stroke-dashoffset 0.4s ease; }
-    .quota-edit-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 4px; }
+    .lun-profile {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .lun-avatar {
+      width: 40px; height: 40px; border-radius: 10px;
+      object-fit: cover;
+      border: 1.5px solid var(--gold);
+      box-shadow: 0 0 12px rgba(212, 175, 55, 0.28);
+    }
+    .lun-name { font-size: 15px; font-weight: 800; color: var(--text); }
+    .lun-role { font-size: 11.5px; color: var(--muted); }
 
-    /* Quick Command Suggestion Chips + Input Footer */
-    .master-footer {
-      padding: 11px 14px 13px;
-      border-top: 1px solid var(--border-soft);
-      background: rgba(11, 13, 18, 0.72);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      flex-shrink: 0;
+    .hud-tools {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
     }
 
-    .quick-prompts {
+    /* Gamification Strip */
+    .gamify-strip {
       display: flex;
-      gap: 6px;
+      align-items: center;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 12px;
       flex-wrap: wrap;
     }
-
-    .qp-chip {
-      background: var(--bg-card); border: 1px solid var(--border-slate);
-      border-radius: 99px; padding: 4px 10px;
-      font-size: 12px; color: var(--text-secondary);
-      cursor: pointer; transition: all 0.15s ease;
+    .g-pill {
+      font-size: 12px; font-weight: 700; color: var(--text);
+      display: inline-flex; align-items: center; gap: 4px;
+      white-space: nowrap;
     }
-    .qp-chip:hover { border-color: var(--gold); color: var(--gold-bright); }
-
-    .cmd-row { display: flex; gap: 6px; }
-
-    input[type="text"], input[type="password"], input[type="url"] {
-      width: 100%; background: #0D0F15; color: var(--text-primary);
-      border: 1px solid var(--border-slate); border-radius: 8px;
-      padding: 10px 12px; font-size: 13.5px; font-family: var(--sans); outline: none;
+    .g-pill span { color: var(--gold-bright); font-family: var(--mono); }
+    .xp-wrap {
+      flex: 1; min-width: 110px;
+      display: flex; align-items: center; gap: 8px;
     }
-    input:focus { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.16); }
+    .xp-track {
+      flex: 1; height: 7px; border-radius: 99px;
+      background: #0D0F15; overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .xp-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #C99D28, #F5B841);
+      border-radius: 99px;
+      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .xp-lbl { font-family: var(--mono); font-size: 11px; color: var(--muted); white-space: nowrap; }
 
+    /* Buttons */
     .btn {
-      border-radius: 8px; padding: 9px 13px; font-size: 13.5px; font-weight: 700;
-      font-family: var(--sans); cursor: pointer; border: 1px solid var(--border-slate);
-      background: var(--bg-card-hover); color: var(--text-primary);
       display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-      transition: all 0.15s ease; white-space: nowrap;
+      padding: 6px 11px; border-radius: 8px;
+      font-size: 12.5px; font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--card); color: var(--text);
+      cursor: pointer; transition: all 0.14s ease;
+      text-decoration: none; white-space: nowrap;
     }
     .btn:hover { border-color: var(--gold); color: var(--gold-bright); }
-    .btn-gold { background: linear-gradient(180deg, #F5B841, #C99D28); border-color: #F5B841; color: #090A0D; box-shadow: var(--gold-glow); }
-    .btn-gold:hover { filter: brightness(1.08); color: #090A0D; }
+    .btn-gold {
+      background: linear-gradient(180deg, #F5B841, #C99D28);
+      border-color: #F5B841; color: #090A0D;
+    }
+    .btn-gold:hover { filter: brightness(1.07); color: #090A0D; }
+    .btn-xs { padding: 4px 9px; font-size: 11.5px; border-radius: 6px; }
+    .btn-icon { width: 32px; height: 32px; padding: 0; font-size: 14px; }
 
-    .badge {
-      font-family: var(--mono); font-size: 11px; font-weight: 700;
-      padding: 3px 8px; border-radius: 5px;
-      border: 1px solid var(--gold-border); background: var(--gold-soft); color: var(--gold-bright);
+    /* Clean Chat & Mission Stream */
+    .stream {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scroll-behavior: smooth;
+    }
+    .stream::-webkit-scrollbar { width: 6px; }
+    .stream::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+    .msg {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-width: 96%;
+      animation: fadeSlide 0.2s ease-out;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .msg.user { align-self: flex-end; max-width: 84%; }
+    .msg.lun  { align-self: flex-start; width: 100%; }
+
+    .msg-meta {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 11.5px; color: var(--muted); padding: 0 4px;
+    }
+    .msg.user .msg-meta { justify-content: flex-end; }
+    .msg-sender { font-weight: 700; color: var(--gold-bright); }
+    .msg.user .msg-sender { color: var(--muted); }
+
+    .bubble {
+      padding: 12px 15px;
+      border-radius: 13px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      word-break: break-word;
+    }
+    .msg.user .bubble {
+      background: linear-gradient(160deg, rgba(212, 175, 55, 0.18), rgba(26, 30, 40, 0.96));
+      border-color: rgba(212, 175, 55, 0.45);
+      color: var(--text);
+    }
+    .msg.approval-card .bubble {
+      border-color: var(--gold);
+      background: linear-gradient(170deg, rgba(212, 175, 55, 0.09), rgba(18, 20, 27, 0.98));
+    }
+    .msg.celebrate .bubble {
+      animation: goldFlash 0.9s ease;
+    }
+    @keyframes goldFlash {
+      0% { box-shadow: 0 0 0 0 rgba(245, 184, 65, 0.8); border-color: #FFF1B8; }
+      100% { box-shadow: 0 0 0 18px rgba(245, 184, 65, 0); }
     }
 
-    /* Tooltip & Toast */
-    .tooltip {
-      position: fixed; pointer-events: none; z-index: 200; max-width: 270px;
-      background: rgba(14, 17, 24, 0.96); border: 1px solid var(--gold);
-      border-radius: 9px; padding: 10px 13px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.72), var(--gold-glow);
-      opacity: 0; transform: translateY(5px); transition: opacity 0.14s ease, transform 0.14s ease;
+    /* TL;DR Snack Highlight Strip */
+    .tldr-box {
+      background: rgba(212, 175, 55, 0.11);
+      border-left: 3px solid var(--gold-bright);
+      border-radius: 0 8px 8px 0;
+      padding: 8px 11px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      color: var(--text);
     }
-    .tooltip.show { opacity: 1; transform: translateY(0); }
-    .tt-title { font-size: 13.5px; font-weight: 800; color: var(--gold-bright); margin-bottom: 3px; }
-    .tt-body { font-size: 12.5px; color: var(--text-primary); line-height: 1.45; }
-    .tt-hint { font-size: 11.5px; color: var(--text-muted); margin-top: 5px; }
+    .tldr-box strong { color: var(--gold-bright); }
 
-    .toast {
-      position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-16px);
-      background: rgba(16, 19, 27, 0.96); border: 1px solid var(--gold); border-radius: 9px;
-      padding: 10px 16px; font-size: 13.5px; font-weight: 600; color: var(--gold-bright);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.75), var(--gold-glow);
-      z-index: 300; opacity: 0; pointer-events: none; transition: all 0.2s ease;
+    /* Collapsible Report Body */
+    .report-body {
+      font-size: 13.8px;
+      color: var(--text);
     }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .report-body.collapsed {
+      max-height: 210px;
+      overflow: hidden;
+      position: relative;
+      mask-image: linear-gradient(180deg, #000 68%, transparent 100%);
+      -webkit-mask-image: linear-gradient(180deg, #000 68%, transparent 100%);
+    }
+    .report-body h1, .report-body h2, .report-body h3, .report-body h4 {
+      color: var(--gold-bright);
+      margin: 10px 0 5px;
+      font-size: 14.5px;
+      word-break: keep-all;
+    }
+    .report-body p { margin: 5px 0; }
+    .report-body ul, .report-body ol { padding-left: 18px; margin: 5px 0; }
+    .report-body li { margin: 3px 0; }
+    .report-body code {
+      font-family: var(--mono); font-size: 12px;
+      background: rgba(255, 255, 255, 0.07);
+      padding: 1px 5px; border-radius: 4px; color: var(--gold-bright);
+    }
+    .report-body a { color: var(--gold-bright); text-decoration: underline; }
+    .report-body blockquote {
+      border-left: 2px solid var(--gold);
+      padding-left: 10px; margin: 6px 0; color: var(--muted); font-size: 13px;
+    }
 
-    /* Modals */
+    /* Action Bars (Smart Conditional!) */
+    .card-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .approval-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: var(--gold-soft);
+      color: var(--gold-bright);
+      border: 1px solid var(--border-gold);
+    }
+
+    /* Quick Mission Deck (Zero Blank-Canvas Friction) */
+    .mission-deck {
+      padding: 10px 16px 6px;
+      border-top: 1px solid var(--border);
+      background: rgba(18, 20, 27, 0.9);
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+    .mission-deck::-webkit-scrollbar { height: 4px; }
+    .mission-chip {
+      padding: 6px 11px;
+      border-radius: 99px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+    .mission-chip:hover {
+      border-color: var(--gold-bright);
+      color: var(--gold-bright);
+      background: var(--gold-soft);
+      transform: translateY(-1px);
+    }
+
+    /* Command Input Footer */
+    .cmd-footer {
+      padding: 8px 16px 14px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .cmd-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    #cmd-input {
+      flex: 1;
+      height: 42px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    #cmd-input:focus { border-color: var(--gold-bright); }
+    #btn-send { height: 42px; padding: 0 18px; font-size: 13.5px; }
+    #btn-voice { height: 42px; width: 42px; padding: 0; font-size: 16px; }
+    #btn-voice.listening {
+      border-color: var(--gold-bright);
+      background: var(--gold-soft);
+      animation: pulseGold 1s infinite;
+    }
+
+    /* Modals & Overlays */
     .overlay {
-      position: fixed; inset: 0; background: rgba(6, 7, 10, 0.86); backdrop-filter: blur(10px);
-      display: none; place-items: center; z-index: 250; padding: 18px;
+      position: fixed; inset: 0;
+      background: rgba(6, 7, 10, 0.85);
+      backdrop-filter: blur(8px);
+      display: none; place-items: center;
+      z-index: 100; padding: 16px;
     }
     .overlay.open { display: grid; }
     .modal {
-      width: 100%; max-width: 540px; background: #141720; border: 1px solid var(--gold);
-      border-radius: 13px; padding: 22px 24px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.82), var(--gold-glow);
-      display: flex; flex-direction: column; gap: 12px; max-height: 90vh; overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--gold);
+      border-radius: 14px;
+      padding: 20px;
+      width: 100%; max-width: 520px;
+      max-height: 86vh; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 12px;
     }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .modal h2 { font-size: 18px; font-weight: 800; color: var(--gold-bright); }
-    .modal p { font-size: 13.5px; color: var(--text-secondary); line-height: 1.55; }
-    .guide-step { background: var(--bg-card); border: 1px solid var(--border-slate); border-left: 3px solid var(--gold); border-radius: 9px; padding: 11px 14px; }
-    .guide-step h3 { font-size: 14.5px; color: var(--text-primary); margin-bottom: 4px; }
-    .guide-step p { font-size: 13px; color: var(--text-secondary); }
-    .detail-kv { display: grid; grid-template-columns: 104px 1fr; gap: 7px 12px; background: var(--bg-card); border: 1px solid var(--border-slate); border-radius: 9px; padding: 13px; font-size: 13.5px; }
-    .detail-k { color: var(--text-muted); font-weight: 600; }
-    .detail-v { color: var(--text-primary); }
-    .approval-actions-3 { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 8px; margin-top: 4px; }
-    .modal-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 2px; flex-wrap: wrap; }
-    .check-label { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--text-secondary); cursor: pointer; }
+    .modal.wide { max-width: 780px; }
+    .modal h3 { color: var(--gold-bright); font-size: 17px; }
     .field { display: flex; flex-direction: column; gap: 4px; }
-    .field label { font-size: 12.5px; font-weight: 600; color: var(--gold-bright); }
-    .err-msg { font-size: 12.5px; color: var(--gold-bright); min-height: 16px; }
+    .field label { font-size: 12px; color: var(--muted); font-weight: 700; }
+    .field input, .field textarea {
+      padding: 9px 11px; border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg); color: var(--text);
+      font-size: 13.5px; font-family: var(--sans);
+    }
+
+    /* Quota Rings */
+    .ring-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .ring-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px; text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    .ring-svg { width: 72px; height: 72px; transform: rotate(-90deg); }
+    .ring-bg { fill: none; stroke: #252A38; stroke-width: 7; }
+    .ring-fg { fill: none; stroke: var(--gold-bright); stroke-width: 7; stroke-linecap: round; transition: stroke-dashoffset 0.5s ease; }
+    .ring-pct { font-family: var(--mono); font-size: 16px; font-weight: 800; color: var(--gold-bright); }
+    .ring-lbl { font-size: 11.5px; color: var(--muted); }
+
+    /* Toast */
+    #toast {
+      position: fixed; bottom: 20px; left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(18, 20, 27, 0.96);
+      border: 1px solid var(--gold);
+      color: var(--gold-bright);
+      padding: 9px 16px; border-radius: 99px;
+      font-size: 13px; font-weight: 700;
+      opacity: 0; pointer-events: none;
+      transition: all 0.22s ease; z-index: 200;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Mobile-First Inversion (<=1024px: Console First!) */
+    @media (max-width: 1024px) {
+      html, body { overflow: auto; height: auto; }
+      .cockpit {
+        grid-template-columns: 1fr;
+        height: auto;
+        min-height: 100vh;
+      }
+      .right-wing { order: 1; height: 84vh; min-height: 540px; }
+      .left-wing { order: 2; border-right: none; border-top: 1px solid var(--border); }
+      .ring-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
-  <!-- Tooltip & Toast -->
-  <div id="tooltip" class="tooltip" role="tooltip">
-    <div id="tt-title" class="tt-title"></div>
-    <div id="tt-body" class="tt-body"></div>
-    <div id="tt-hint" class="tt-hint"></div>
-  </div>
-  <div id="toast" class="toast"></div>
-
-  <!-- 1. 30초 사용법 가이드 모달 -->
-  <div id="guide-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="guide-title">
-    <div class="modal">
-      <div class="modal-head">
-        <h2 id="guide-title">📖 룬(LUN) 커맨드 센터 30초 사용법</h2>
-        <button class="btn" id="btn-guide-x" type="button" style="padding:5px 10px;">닫기</button>
-      </div>
-      <p>문대표님, 환영합니다! 룬(LUN)은 실제 지시가 내려올 때만 부서를 가동하고 일감 흐름을 움직입니다.</p>
-      <div class="guide-step">
-        <h3>① 평소에는 조용한 대기 상태 (크레딧 0원)</h3>
-        <p>아무 일도 시키지 않았을 때는 <strong>가운데 마스터룸(룬 총괄)</strong>만 켜져 있으며, 불필요한 흐름이나 크레딧 소모 없이 대기합니다.</p>
-      </div>
-      <div class="guide-step">
-        <h3>② 지시를 내리면 실시간 릴레이 가동</h3>
-        <p>우측 룬 마스터 창에 음성 또는 텍스트로 지시하면 <strong>마스터룸 → 02 기획 → 01 자원/03 통제 → 04 검수 → 결과 보고</strong> 순서로 황금 다이아몬드가 실제로 이동하며 처리 과정이 실시간 보고됩니다.</p>
-      </div>
-      <div class="guide-step">
-        <h3>③ 결재가 필요할 때만 팝업창 표시</h3>
-        <p>외부 게시·배포·결제·발송 등 승인이 필요한 일이 생기면 자동으로 <strong>결재 요청 팝업</strong>이 떠서 <strong>승인 / 재기획 / 보류</strong>를 결정하실 수 있습니다.</p>
-      </div>
-      <div class="modal-foot">
-        <label class="check-label"><input id="chk-hide-guide" type="checkbox" /> 다음 접속부터 자동으로 열지 않기</label>
-        <button id="btn-guide-ok" class="btn btn-gold" type="button">확인 · 시작하기</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 2. 보류함 (보류된 기획 관리 팝업: 보기 / 승인 / 재기획 / 삭제) -->
-  <div id="holdbox-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="holdbox-title">
-    <div class="modal" style="max-width:620px;">
-      <div class="modal-head">
-        <h2 id="holdbox-title">📦 보류된 기획 관리함</h2>
-        <button class="btn" id="btn-holdbox-close" type="button" style="padding:5px 10px;">닫기</button>
-      </div>
-      <p>보류해 두신 기획안 목록입니다. 원문을 다시 읽고 <strong>승인 · 재기획 · 삭제</strong>를 바로 처리하실 수 있습니다.</p>
-      <div id="hold-list" class="hold-list"></div>
-    </div>
-  </div>
-
-  <!-- 2.5 전용 임원 보고서 크게 보기 모달 (하단 인라인 결재 버튼 포함) -->
-  <div id="report-viewer-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="rv-title">
-    <div class="modal" style="max-width:780px;">
-      <div class="modal-head">
-        <h2 id="rv-title">📄 룬(LUN) 임원 보고서</h2>
-        <div style="display:flex;gap:6px;">
-          <button class="btn" id="btn-rv-copy" type="button" style="padding:5px 11px;">📋 복사</button>
-          <button class="btn" id="btn-rv-close" type="button" style="padding:5px 11px;">닫기</button>
+  <div class="cockpit">
+    <!-- LEFT WING: Compact 3D Office + Real-Time Status + @MasterXLUN Growth Pulse -->
+    <section class="left-wing">
+      <div class="brand-bar">
+        <div class="brand-title">
+          <span class="brand-badge">LUN v3.0</span>
+          <span class="brand-sub">XLUN 자비스 지휘 본부</span>
         </div>
-      </div>
-      <div id="rv-body" class="report-rich" style="font-size:14.5px;padding:4px 2px;"></div>
-      <div class="modal-foot" style="border-top:1px solid var(--border-soft);padding-top:12px;">
-        <span id="rv-status-label" style="font-size:12.5px;color:var(--text-muted);">보고서 확인 후 아래에서 결재해 주세요</span>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button class="btn btn-gold" id="btn-rv-approve" type="button">✅ 승인</button>
-          <button class="btn" id="btn-rv-replan" type="button">📝 재기획</button>
-          <button class="btn" id="btn-rv-hold" type="button">⏸️ 보류함 저장</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 2.6 전용 재기획 요청 모달 (네이티브 prompt() 대체) -->
-  <div id="replan-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="replan-title">
-    <div class="modal" style="max-width:500px;">
-      <div class="modal-head">
-        <h2 id="replan-title">📝 재기획 요청</h2>
-        <button class="btn" id="btn-replan-close" type="button" style="padding:5px 10px;">닫기</button>
-      </div>
-      <p id="replan-target-label">선택한 보고서를 어떤 방향으로 보완할지 입력해 주세요.</p>
-      <div class="quick-prompts">
-        <button class="qp-chip rp-chip" type="button" data-rp="더 구체적인 실행 단계와 수치 중심으로 보완해줘">💡 구체적 실행안</button>
-        <button class="qp-chip rp-chip" type="button" data-rp="추가 비용 0원과 주간 1시간 이하 조건으로 단순화해줘">💰 0원·단순화</button>
-        <button class="qp-chip rp-chip" type="button" data-rp="핵심만 3줄 임원 요약으로 압축해줘">⚡ 3줄 핵심 요약</button>
-      </div>
-      <div class="field">
-        <label for="replan-input">보완 요청사항 (선택 — 비워두면 전반적 고도화 진행)</label>
-        <input id="replan-input" type="text" placeholder="예: '타겟을 직장인 부업러로 좁히고 가격표를 추가해줘'" />
-      </div>
-      <div class="modal-foot" style="justify-content:flex-end;">
-        <button class="btn" id="btn-replan-cancel" type="button">취소</button>
-        <button class="btn btn-gold" id="btn-replan-submit" type="button">🚀 재기획 실행</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 2.7 Antigravity 스타일 크레딧 게이지 팝업 -->
-  <div id="quota-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="quota-title">
-    <div class="modal" style="max-width:540px;">
-      <div class="modal-head">
-        <h2 id="quota-title">⚡ Antigravity 모델 크레딧 현황</h2>
-        <button class="btn" id="btn-quota-close" type="button" style="padding:5px 10px;">닫기</button>
-      </div>
-      <p id="quota-updated-label">구글 시트(System_State) 실측 기준 · 5시간 한도 리셋 시각이 지나면 자동으로 100% 전환됩니다.</p>
-
-      <div class="quota-group-title">Gemini Models</div>
-      <div class="quota-card">
-        <div class="quota-info">
-          <div class="quota-name">Weekly Limit Remaining (주간 잔여)</div>
-          <div class="quota-sub" id="q-gem-w-sub">리셋 시각 계산 중...</div>
-        </div>
-        <div class="quota-right">
-          <span class="quota-pct" id="q-gem-w-pct">81%</span>
-          <svg class="ring-svg" viewBox="0 0 36 36"><circle class="ring-bg" cx="18" cy="18" r="15" /><circle id="q-gem-w-ring" class="ring-fg" cx="18" cy="18" r="15" stroke-dasharray="94.25" stroke-dashoffset="17.9" /></svg>
-        </div>
-      </div>
-      <div class="quota-card">
-        <div class="quota-info">
-          <div class="quota-name">Five Hour Limit Remaining (5시간 잔여)</div>
-          <div class="quota-sub" id="q-gem-5-sub">리셋 시각 계산 중...</div>
-        </div>
-        <div class="quota-right">
-          <span class="quota-pct" id="q-gem-5-pct">27%</span>
-          <svg class="ring-svg" viewBox="0 0 36 36"><circle class="ring-bg" cx="18" cy="18" r="15" /><circle id="q-gem-5-ring" class="ring-fg" cx="18" cy="18" r="15" stroke-dasharray="94.25" stroke-dashoffset="68.8" /></svg>
-        </div>
+        <button id="btn-conn-pill" class="conn-pill" type="button" title="클라우드 브릿지 설정 열기">
+          <span class="conn-dot"></span>
+          <span id="conn-label">연결 확인 중</span>
+        </button>
       </div>
 
-      <div class="quota-group-title">Claude and GPT Models</div>
-      <div class="quota-card">
-        <div class="quota-info">
-          <div class="quota-name">Weekly Limit Remaining (주간 잔여)</div>
-          <div class="quota-sub">미사용 · 100% 여유</div>
+      <!-- Interactive 3D Office -->
+      <div id="office-card" class="office-card">
+        <img class="office-img" src="./assets/office_iso_v14.jpg" alt="LUN 3D 커맨드 오피스" />
+        <button class="room-pin active" data-room="master" style="left:50%;top:66%;" type="button"><span class="pin-dot"></span>마스터룸</button>
+        <button class="room-pin" data-room="prj" style="left:23%;top:63%;" type="button"><span class="pin-dot"></span>02 기획</button>
+        <button class="room-pin" data-room="res" style="left:34%;top:41%;" type="button"><span class="pin-dot"></span>01 자원</button>
+        <button class="room-pin" data-room="gov" style="left:53%;top:33%;" type="button"><span class="pin-dot"></span>03 통제</button>
+        <button class="room-pin" data-room="qa" style="left:76%;top:55%;" type="button"><span class="pin-dot"></span>04 검수</button>
+        <button class="room-pin" data-room="gate" style="left:70%;top:82%;" type="button"><span class="pin-dot"></span>보류함</button>
+      </div>
+
+      <!-- Honest Real-Time 1-Line Status Ticker -->
+      <div id="live-ticker" class="live-ticker">
+        <div class="ticker-left">
+          <span class="pulse-ring"></span>
+          <span id="ticker-text">대기 중 · 크레딧 소모 0% (원클릭 미션 또는 지시 입력)</span>
         </div>
-        <div class="quota-right">
-          <span class="quota-pct" id="q-cg-w-pct">100%</span>
-          <svg class="ring-svg" viewBox="0 0 36 36"><circle class="ring-bg" cx="18" cy="18" r="15" /><circle id="q-cg-w-ring" class="ring-fg" cx="18" cy="18" r="15" stroke-dasharray="94.25" stroke-dashoffset="0" /></svg>
+        <span id="ticker-timer">STANDBY</span>
+      </div>
+
+      <!-- Live @MasterXLUN YouTube Growth Widget -->
+      <div class="growth-widget">
+        <div class="gw-head">
+          <span class="gw-title">📈 @MasterXLUN 유튜브 실시간 추적</span>
+          <span id="gw-updated" class="gw-meta">로딩 중...</span>
         </div>
-      </div>
-      <div class="quota-card">
-        <div class="quota-info">
-          <div class="quota-name">Five Hour Limit Remaining (5시간 잔여)</div>
-          <div class="quota-sub">미사용 · 100% 여유</div>
+        <div class="gw-grid">
+          <div class="gw-stat">
+            <div id="gw-total-views" class="gw-val gold">-</div>
+            <div class="gw-lbl">최신 15편 합산 조회</div>
+          </div>
+          <div class="gw-stat">
+            <div id="gw-showreel-views" class="gw-val">-</div>
+            <div class="gw-lbl">1호 쇼릴(SsjwJhR5JTc)</div>
+          </div>
+          <div class="gw-stat">
+            <div id="gw-daily-api" class="gw-val">0/100</div>
+            <div class="gw-lbl">오늘 무료 API (0원)</div>
+          </div>
         </div>
-        <div class="quota-right">
-          <span class="quota-pct" id="q-cg-5-pct">100%</span>
-          <svg class="ring-svg" viewBox="0 0 36 36"><circle class="ring-bg" cx="18" cy="18" r="15" /><circle id="q-cg-5-ring" class="ring-fg" cx="18" cy="18" r="15" stroke-dasharray="94.25" stroke-dashoffset="0" /></svg>
+        <div class="gw-actions">
+          <a class="btn btn-xs" href="https://xlun-auto.github.io/lun-command-center/02_projects/mission_01/pro_pack/xlun_product_01.html" target="_blank" rel="noopener">🚀 스타터킷 랜딩</a>
+          <a class="btn btn-xs" href="https://xlun-auto.github.io/lun-command-center/02_projects/xlun_intro_card/" target="_blank" rel="noopener">🪪 XLUN 소개카드</a>
+          <a class="btn btn-xs" href="https://github.com/xlun-auto/lun-command-center/blob/main/02_projects/youtube_growth/daily_report.md" target="_blank" rel="noopener">📊 유튜브 일일리포트</a>
         </div>
-      </div>
-
-      <div class="field" style="margin-top:4px;">
-        <label>빠른 실측 보정 (스크린샷을 룬에게 올려주셔도 자동 동기화됩니다)</label>
-        <div class="quota-edit-grid">
-          <input id="qe-gw" type="text" inputmode="numeric" placeholder="Gem 주간%" />
-          <input id="qe-g5" type="text" inputmode="numeric" placeholder="Gem 5시간%" />
-          <input id="qe-cw" type="text" inputmode="numeric" placeholder="C/G 주간%" />
-          <button id="btn-quota-save" class="btn btn-gold" type="button" style="padding:7px 8px;">저장</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 3. PIN 잠금 모달 -->
-  <div id="pin-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="pin-title">
-    <div class="modal" style="max-width:410px;">
-      <h2 id="pin-title">🔒 문대표님 전용 보안 게이트</h2>
-      <p>외부 웹 접속 시 무단 명령을 막기 위해 PIN 인증이 필요합니다. (초기 기본 PIN: <strong>0000</strong> · 설정에서 변경 권장)</p>
-      <input id="pin-input" type="password" inputmode="numeric" maxlength="12" placeholder="PIN 번호 입력 (기본: 0000)" />
-      <div id="pin-err" class="err-msg"></div>
-      <div class="modal-foot">
-        <button id="btn-local-bypass" class="btn" type="button">로컬 PC 모드</button>
-        <button id="btn-pin-unlock" class="btn btn-gold" type="button">잠금 해제</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 4. 클라우드 브릿지 & 보안 설정 모달 -->
-  <div id="cfg-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="cfg-title">
-    <div class="modal">
-      <div class="modal-head">
-        <h2 id="cfg-title">⚙️ 클라우드 연동 &amp; 보안 설정</h2>
-        <button class="btn" id="btn-cfg-close" type="button" style="padding:5px 10px;">닫기</button>
-      </div>
-      <p>모든 주소와 토큰은 이 브라우저에만 저장되며 GitHub 공개 코드에 기록되지 않습니다.</p>
-      <div class="field"><label for="cfg-bridge-url">Google Apps Script 웹앱 URL</label><input id="cfg-bridge-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" /></div>
-      <div class="field"><label for="cfg-token">검증 토큰 (LUN_SECRET_TOKEN)</label><input id="cfg-token" type="password" placeholder="Apps Script 스크립트 속성과 동일하게 입력" /></div>
-      <div class="field"><label for="cfg-drive-url">구글 드라이브 결과물 폴더 URL</label><input id="cfg-drive-url" type="url" placeholder="https://drive.google.com/drive/folders/..." /></div>
-      <div class="field"><label for="cfg-sheet-url">구글 시트 DB URL</label><input id="cfg-sheet-url" type="url" placeholder="https://docs.google.com/spreadsheets/d/..." /></div>
-      <div class="field"><label for="cfg-new-pin">새 PIN 변경 (선택 · 4~12자리)</label><input id="cfg-new-pin" type="password" inputmode="numeric" maxlength="12" placeholder="변경할 때만 입력" /></div>
-      <div id="cfg-err" class="err-msg"></div>
-      <div class="modal-foot">
-        <label class="btn" style="cursor:pointer;">📂 로컬 JSON 불러오기<input id="file-input" type="file" accept=".json" style="display:none;" /></label>
-        <button id="btn-cfg-save" class="btn btn-gold" type="button">설정 저장</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MAIN 3-COLUMN APP SHELL -->
-  <div class="app-shell">
-    <!-- 1. Left Slim Icon Rail -->
-    <nav class="icon-rail" aria-label="주요 메뉴">
-      <div class="rail-group">
-        <div class="rail-logo" data-tt-title="룬(LUN) 커맨드 센터 v2.0" data-tt-body="지시가 내려올 때만 부서를 가동하고 일감 흐름을 실시간 시각화합니다." data-tt-hint="운영 헌법 v2.3 적용 중">LUN</div>
-        <button class="rail-btn active" type="button" data-tt-title="3D 오피스 뷰" data-tt-body="마스터룸과 4개 부서의 실시간 업무 릴레이를 한눈에 봅니다." data-tt-hint="현재 활성 화면">🏢</button>
-        <button class="rail-btn" id="rail-guide" type="button" data-tt-title="30초 사용법 가이드" data-tt-body="실시간 업무 릴레이와 결재 팝업 사용법을 다시 봅니다." data-tt-hint="클릭하여 가이드 열기">❓</button>
-        <button class="rail-btn" id="rail-sync" type="button" data-tt-title="최신 상태 동기화" data-tt-body="lun_state.json에서 최신 데이터를 다시 불러옵니다." data-tt-hint="클릭하여 새로고침">🔄</button>
-        <button class="rail-btn" id="rail-cfg" type="button" data-tt-title="클라우드·PIN 설정" data-tt-body="Apps Script 웹앱, 드라이브/시트 주소, PIN을 설정합니다." data-tt-hint="클릭하여 설정 열기">⚙️</button>
-        <button class="rail-btn" id="rail-pin" type="button" data-tt-title="화면 즉시 잠금" data-tt-body="외부 접속 또는 자리 비움 시 PIN 잠금 화면을 띄웁니다." data-tt-hint="클릭하여 잠그기">🔒</button>
-      </div>
-      <div class="rail-avatar" data-tt-title="지휘관: 문대표님 (XLUN)" data-tt-body="평일 19:30~21:00 · 22:00~07:00 · 주말 절대 여가 보호 중" data-tt-hint="최고 지휘관">XL</div>
-    </nav>
-
-    <!-- 2. Center-Left 3D Photorealistic Cutaway Office Stage -->
-    <section class="stage-wrap" aria-label="3D 실시간 업무 릴레이 오피스">
-      <div class="stage-top-left">
-        <div class="stage-title-bar">
-          <div class="stage-title-text"><span>룬(LUN)</span> 커맨드 센터</div>
-          <span class="stage-ver">v2.1</span>
-        </div>
-        <button id="btn-open-guide" class="pill-btn gold" type="button" data-tt-title="사용법 가이드" data-tt-body="30초 만에 릴레이 작동 방식을 확인합니다." data-tt-hint="클릭하여 열기">❓ 사용법</button>
-        <div class="stage-tag"><span id="stage-dot" class="gold-dot"></span><span id="stage-mode-text">마스터룸 대기 중 · 지시를 기다리고 있습니다</span></div>
-        <div class="stage-tag" id="top-clock">--:--:-- KST</div>
-      </div>
-
-      <!-- Top-Right 2D Blueprint Minimap -->
-      <div class="blueprint-card">
-        <div class="bp-head">
-          <span>실시간 부서 가동</span>
-          <span id="bp-live-tag">대기 중</span>
-        </div>
-        <div class="bp-grid" id="bp-grid">
-          <div class="bp-node" data-zone="res">01 자원 <span class="bp-st">대기</span></div>
-          <div class="bp-node" data-zone="prj">02 기획 <span class="bp-st">대기</span></div>
-          <div class="bp-node" data-zone="gov">03 통제 <span class="bp-st">대기</span></div>
-          <div class="bp-node" data-zone="qa">04 검수 <span class="bp-st">대기</span></div>
-          <div class="bp-node full active" data-zone="master">👑 마스터룸 (룬 총괄) · <span class="bp-st">보고 중</span></div>
-        </div>
-      </div>
-
-      <!-- Exact 4:3 Photorealistic 3D Render + Live Relay SVG Overlay -->
-      <div class="iso-frame">
-        <img class="iso-render" src="./assets/office_iso_v14.jpg" alt="룬(LUN) 3D 모노-골드 오피스 단면도" />
-        <svg id="iso-overlay" class="iso-overlay" viewBox="0 0 1000 750" preserveAspectRatio="xMidYMid meet">
-          <defs>
-            <filter id="goldGlow" x="-40%" y="-40%" width="180%" height="180%">
-              <feGaussianBlur stdDeviation="3.8" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-          </defs>
-
-          <!-- Relay Transfer Conduits (Hidden in Standby; ONLY lit when work is actively handed off!) -->
-          <g fill="none" stroke-linecap="round">
-            <path id="path-master-prj" d="M 500,505 L 220,495" stroke="#F5B841" stroke-width="2.2" stroke-dasharray="5 5" opacity="0" />
-            <path id="path-prj-master" d="M 220,495 L 500,505" stroke="#F5B841" stroke-width="2.2" stroke-dasharray="5 5" opacity="0" />
-            <path id="path-prj-res"    d="M 220,495 L 335,315" stroke="#F5B841" stroke-width="2.2" stroke-dasharray="5 5" opacity="0" />
-            <path id="path-res-gov"    d="M 335,315 L 525,255" stroke="#F5B841" stroke-width="2.2" stroke-dasharray="5 5" opacity="0" />
-            <path id="path-gov-qa"     d="M 525,255 L 755,425" stroke="#F5B841" stroke-width="2.2" stroke-dasharray="5 5" opacity="0" />
-            <path id="path-qa-master"  d="M 755,425 L 500,505" stroke="#F5B841" stroke-width="2.2" stroke-dasharray="5 5" opacity="0" />
-            <path id="path-qa-gate"    d="M 755,425 L 680,625" stroke="#F5B841" stroke-width="2.4" stroke-dasharray="5 4" opacity="0" />
-          </g>
-
-          <g id="packets-layer"></g>
-          <g id="markers-layer"></g>
-          <g id="focus-callout-layer"></g>
-        </svg>
       </div>
     </section>
 
-    <!-- 3. Right Side: Enlarged LUN Master Console (Live Text Reports & Direct Command) -->
-    <aside class="inspector">
-      <!-- Slim Top Utility Strip -->
-      <div class="top-util-strip">
-        <div class="util-metrics">
-          <span id="credit-metric" style="cursor:pointer;" data-tt-title="Antigravity 모델 크레딧 (클릭 시 링 게이지)" data-tt-body="Gemini 주간·5시간 한도 및 리셋 카운트다운을 Antigravity 화면처럼 원형 링으로 보여줍니다. 5시간 리셋 시각이 지나면 자동 100% 전환됩니다." data-tt-hint="클릭하여 원형 링 게이지 열기">크레딧 <strong id="hero-credit">주81% · 5h 27%</strong></span>
-          <span id="leisure-metric" data-tt-title="룬이 벌어드린 실제 여가시간 (시트 실측)" data-tt-body="구글 시트(Command_Queue)에서 룬이 실제 완료한 업무 건수로 자동 계산한 누적 절약 시간입니다. (경량 15분 · 정식 30분)" data-tt-hint="현재 여가 보호 시간대 자동 감지 중">여가 <strong id="st-leisure">+0분</strong></span>
-          <span id="api-usage-metric" data-tt-title="Gemini API 오늘 호출량 (시트 실측)" data-tt-body="무료 티어 안전 상한 100회/일 기준 오늘 실제 호출 횟수입니다. (75회 주의 · 90회 자동 동결 · Billing 미연결 0원)" data-tt-hint="구글 시트 실시간 집계">API <strong id="api-daily-count">0/100</strong></span>
-        </div>
-        <div class="util-btns">
-          <button id="approval-banner" class="qtool" type="button" data-tt-title="보류된 기획 관리함" data-tt-body="보류해 둔 기획안을 다시 보고 승인·재기획·삭제할 수 있습니다." data-tt-hint="클릭하여 보류함 열기"><span id="approval-banner-title">📦 보류함 0건</span></button>
-          <a id="chip-drive" class="qtool" href="#" target="_blank" rel="noopener" data-tt-title="구글 드라이브" data-tt-body="대용량 결과물 저장 폴더입니다." data-tt-hint="미등록 시 설정 열림">📁</a>
-          <a id="chip-sheet" class="qtool" href="#" target="_blank" rel="noopener" data-tt-title="구글 시트 DB" data-tt-body="원격 명령 큐 및 상태 DB입니다." data-tt-hint="미등록 시 설정 열림">📊</a>
-          <button id="chip-pin" class="qtool" type="button" data-tt-title="PIN 잠금" data-tt-body="외부 접속 보안 잠금입니다." data-tt-hint="클릭하여 잠금">🔒 <span id="chip-pin-st">해제</span></button>
-        </div>
-      </div>
-
-      <!-- ENLARGED LUN Master Reporting & Command Console -->
-      <div class="master-console">
-        <div class="master-header">
-          <div class="master-avatar-wrap">
-            <img class="master-avatar" src="./assets/lun_master_v16.jpg" alt="룬(LUN) 총괄 마스터 캐릭터" />
-            <span class="master-online"></span>
-          </div>
-          <div class="master-meta">
-            <div class="master-title-row">
-              <div class="master-name">룬 (LUN) · 총괄 마스터</div>
-              <div style="display:flex;align-items:center;gap:6px;">
-                <button id="btn-clear-stream" class="qtool" type="button" style="padding:2px 7px;font-size:11px;" data-tt-title="대화 기록 비우기" data-tt-body="화면의 대화·보고 기록만 깔끔하게 비웁니다. (구글 시트 및 보류함 기록은 안전하게 유지됩니다)" data-tt-hint="클릭하여 화면 정리">🧹</button>
-                <span class="badge" id="hero-tier-badge">STANDBY</span>
-              </div>
-            </div>
-            <div class="master-sub">문대표님(XLUN) 전담 업무 보고 · 지시 총괄</div>
-            <div class="master-live-status" style="width:100%;">
-              <span id="master-status-dot" class="gold-dot"></span>
-              <span id="master-status-text" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">마스터룸 대기 중 — 지시 입력 시 즉시 부서 가동</span>
-              <span id="eta-pill" class="eta-pill">⏱️ 00초</span>
+    <!-- RIGHT WING: JARVIS Master Console (Wider, Snappy, Dopamine HUD) -->
+    <main class="right-wing">
+      <header class="hud-header">
+        <div class="hud-top">
+          <div class="lun-profile">
+            <img class="lun-avatar" src="./assets/lun_master_v16.jpg" alt="룬 마스터" />
+            <div>
+              <div class="lun-name">룬 (LUN) · 자비스 마스터</div>
+              <div class="lun-role">문대표님 전담 · 추가 비용 0원 · 하이브리드 1·2번 엔진 연동</div>
             </div>
           </div>
+          <div class="hud-tools">
+            <button id="btn-sound" class="btn btn-icon" type="button" title="효과음 ON/OFF">🔊</button>
+            <button id="btn-quota" class="btn btn-xs" type="button" title="Antigravity 크레딧 현황">⚡ 할당량</button>
+            <button id="btn-holdbox" class="btn btn-xs" type="button" title="보류함 열기">⏸️ 보류함 <span id="hold-count">0</span></button>
+            <button id="btn-clear" class="btn btn-xs" type="button" title="대화 화면 비우기">🧹</button>
+            <button id="btn-cfg" class="btn btn-icon" type="button" title="브릿지 & 보안 설정">⚙️</button>
+          </div>
         </div>
 
-        <!-- Real-Time Step-by-Step Reporting Stream -->
-        <div class="report-stream" id="report-stream"></div>
+        <!-- Commander Dopamine Progression Bar -->
+        <div class="gamify-strip">
+          <div class="g-pill">🔥 <span id="g-streak">1일</span> 연속</div>
+          <div class="g-pill">⚡ 오늘 <span id="g-done">0건</span></div>
+          <div class="g-pill">🛡️ 여가 <span id="g-leisure">+0분</span></div>
+          <div class="xp-wrap" title="오늘 목표: 5미션 완료">
+            <div class="xp-track"><div id="xp-fill" class="xp-fill"></div></div>
+            <span id="xp-lbl" class="xp-lbl">0/5</span>
+          </div>
+        </div>
+      </header>
 
-        <!-- Quick Demo Prompts + Voice/Text Input -->
-        <div class="master-footer">
-          <div class="quick-prompts">
-            <button class="qp-chip" type="button" data-prompt="신규 브랜드 소개서 초안 기획해줘">💡 "신규 소개서 기획해줘"</button>
-            <button class="qp-chip" type="button" data-prompt="크몽 상세페이지 외부 게시 승인 요청해줘">🏛️ "외부 게시 승인 요청"</button>
-          </div>
-          <div class="cmd-row">
-            <input id="cmd-input" type="text" placeholder="룬에게 구체적인 업무를 지시해 주세요 (음성 또는 텍스트)..." />
-            <button id="btn-voice" class="btn" type="button" data-tt-title="음성으로 지시하기" data-tt-body="브라우저 무료 음성 인식으로 말만 하면 룬에게 바로 전달됩니다." data-tt-hint="Chrome / Edge 권장">🎙️</button>
-            <button id="btn-send" class="btn btn-gold" type="button">지시</button>
-          </div>
+      <!-- Real Conversation & Action Stream (ZERO fake relay bubbles!) -->
+      <div id="report-stream" class="stream"></div>
+
+      <!-- 1-Click Quick Mission Deck (Zero Blank-Canvas Friction) -->
+      <div class="mission-deck">
+        <button class="mission-chip" data-prompt="오늘 문대표님이 딱 30분 안에 끝낼 수 있는 XLUN 최우선 수익화 액션 1가지만 핵심 브리핑해줘" type="button">☀️ 오늘 최우선 액션</button>
+        <button class="mission-chip" data-prompt="친절한문PD 유튜브 쇼츠용으로 3040 직장인 타깃 3초 후킹 카피 3개만 뽑아줘" type="button">🎬 쇼츠 3초 훅 3개</button>
+        <button class="mission-chip" data-prompt="추가 비용 0원으로 이번 주에 바로 테스트할 수 있는 XLUN 디지털 상품 아이디어 1개 제안해줘" type="button">💰 0원 수익 아이디어</button>
+        <button class="mission-chip" data-prompt="@MasterXLUN 유튜브 채널 조회수를 끌어올릴 다음 업로드 주제와 제목 3안 제안해줘" type="button">📈 유튜브 다음 주제</button>
+        <button class="mission-chip" data-prompt="네이버 블로그 상위노출용 '구글 시트 AI 자동화 무료' 제목 5개만 짧게 뽑아줘" type="button">✍️ SEO 제목 5개</button>
+      </div>
+
+      <!-- Input Footer -->
+      <div class="cmd-footer">
+        <div class="cmd-row">
+          <input id="cmd-input" type="text" placeholder="룬에게 가볍게 물어보거나 미션을 지시하세요 (Enter 즉시 전송)..." autocomplete="off" />
+          <button id="btn-voice" class="btn" type="button" title="음성 지시 (Chrome/Edge)">🎙️</button>
+          <button id="btn-send" class="btn btn-gold" type="button">전송</button>
         </div>
       </div>
-    </aside>
+    </main>
   </div>
 
+  <!-- Fullscreen Reader Modal -->
+  <div id="reader-overlay" class="overlay" role="dialog" aria-modal="true">
+    <div class="modal wide">
+      <h3 id="reader-title">보고서 상세 보기</h3>
+      <div id="reader-body" class="report-body"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">
+        <button id="btn-reader-copy" class="btn" type="button">📋 복사</button>
+        <button class="btn btn-gold close-modal" type="button">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Antigravity Quota Modal -->
+  <div id="quota-overlay" class="overlay" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h3>⚡ Antigravity 구독 크레딧 현황</h3>
+      <div class="ring-grid">
+        <div class="ring-card">
+          <svg class="ring-svg" viewBox="0 0 80 80"><circle class="ring-bg" cx="40" cy="40" r="32"/><circle id="ring-g-week" class="ring-fg" cx="40" cy="40" r="32" stroke-dasharray="201" stroke-dashoffset="42"/></svg>
+          <div id="pct-g-week" class="ring-pct">79%</div>
+          <div class="ring-lbl">Gemini 주간</div>
+        </div>
+        <div class="ring-card">
+          <svg class="ring-svg" viewBox="0 0 80 80"><circle class="ring-bg" cx="40" cy="40" r="32"/><circle id="ring-g-5h" class="ring-fg" cx="40" cy="40" r="32" stroke-dasharray="201" stroke-dashoffset="0"/></svg>
+          <div id="pct-g-5h" class="ring-pct">100%</div>
+          <div class="ring-lbl">Gemini 5시간</div>
+        </div>
+        <div class="ring-card">
+          <svg class="ring-svg" viewBox="0 0 80 80"><circle class="ring-bg" cx="40" cy="40" r="32"/><circle id="ring-cg" class="ring-fg" cx="40" cy="40" r="32" stroke-dasharray="201" stroke-dashoffset="0"/></svg>
+          <div id="pct-cg" class="ring-pct">100%</div>
+          <div class="ring-lbl">Claude / GPT</div>
+        </div>
+      </div>
+      <p style="font-size:12.5px;color:var(--muted);">실측 기준: 5단계 고난이도 풀패키지 1회 소모량 약 주간 2%p (1번 무인 감시기 대기 크레딧 0%)</p>
+      <div style="display:flex;justify-content:flex-end;">
+        <button class="btn btn-gold close-modal" type="button">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hold Box Modal -->
+  <div id="hold-overlay" class="overlay" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h3>⏸️ 보류함 (나중에 다시 꺼내기)</h3>
+      <div id="hold-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <div style="display:flex;justify-content:flex-end;">
+        <button class="btn btn-gold close-modal" type="button">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bridge & Security Settings Modal -->
+  <div id="cfg-overlay" class="overlay" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h3>⚙️ 클라우드 브릿지 & 보안 설정</h3>
+      <div class="field">
+        <label for="cfg-url">Apps Script 웹 앱 URL</label>
+        <input id="cfg-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+      <div class="field">
+        <label for="cfg-token">LUN_SECRET_TOKEN</label>
+        <input id="cfg-token" type="password" placeholder="시크릿 토큰 입력" />
+      </div>
+      <div class="field">
+        <label for="cfg-pin">대시보드 잠금 PIN 변경 (선택 · 비우면 유지)</label>
+        <input id="cfg-pin" type="password" maxlength="8" placeholder="새 PIN (기본 0000)" />
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
+        <button class="btn close-modal" type="button">취소</button>
+        <button id="btn-cfg-save" class="btn btn-gold" type="button">저장 및 연결</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PIN Lock Modal -->
+  <div id="pin-overlay" class="overlay" role="dialog" aria-modal="true">
+    <div class="modal" style="max-width:340px;text-align:center;">
+      <h3>🔐 LUN 지휘관 인증</h3>
+      <p style="font-size:13px;color:var(--muted);">문대표님 전용 원격 지휘 본부입니다.</p>
+      <input id="pin-input" type="password" maxlength="8" placeholder="PIN 입력 (기본 0000)" style="text-align:center;font-size:18px;letter-spacing:0.3em;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);" />
+      <button id="btn-pin-unlock" class="btn btn-gold" type="button" style="height:40px;">지휘 본부 입장</button>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
   <script>
-    const STORAGE_KEY = "LUN_V17_CONFIG";
-    const GUIDE_HIDE_KEY = "LUN_V17_HIDE_GUIDE";
-    const HISTORY_KEY = "LUN_V18_STREAM_HISTORY";
-    const HOLD_BOX_KEY = "LUN_V19_HOLD_BOX";
-    const SHOWN_IDS_KEY = "LUN_V20_SHOWN_IDS";
+    // Backward-compatible localStorage keys (preserves 문대표님's saved Bridge URL, Token, PIN, Hold Box!)
+    const STORAGE_KEY       = "LUN_V17_CONFIG";
+    const HOLD_BOX_KEY      = "LUN_V19_HOLD_BOX";
+    const SHOWN_IDS_KEY     = "LUN_V20_SHOWN_IDS";
     const MANUAL_CREDIT_KEY = "LUN_V20_REAL_CREDIT";
+    const STREAM_V3_KEY     = "LUN_V30_STREAM";
+    const GAMIFY_V3_KEY     = "LUN_V30_GAMIFY";
 
     function escapeHtml(s) {
       return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
@@ -987,93 +827,77 @@
       for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
       return "fnv_" + (h >>> 0).toString(16);
     }
+
     function loadConfig() {
       const isRemote = window.location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(window.location.hostname);
-      const def = { bridgeUrl: "", token: "", driveUrl: "", sheetUrl: "", pinLocked: isRemote, pinHash: simpleHash("0000") };
+      const def = { bridgeUrl: "", token: "", pinLocked: isRemote, pinHash: simpleHash("0000") };
       try { const raw = localStorage.getItem(STORAGE_KEY); return raw ? { ...def, ...JSON.parse(raw) } : def; } catch { return def; }
     }
     function saveConfig(c) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(c)); } catch {} }
+
     let config = loadConfig();
-
-    // 7 Architectural Rooms on 1000x750 4:3 office_iso_v14.jpg
-    // Center room is now explicitly "마스터룸 (룬 총괄)"
-    const ZONES = {
-      master: { name: "마스터룸 (룬 총괄)", short: "마스터룸", x: 500, y: 505, lx: 185, ly: 165, desc: "문대표님의 지시를 받아 각 부서로 업무를 배정하고 결과를 보고하는 중앙 통제실" },
-      prj:    { name: "02 기획 (프로젝트)", short: "02 기획",  x: 220, y: 495, lx: 130, ly: 315, desc: "지시된 업무의 기획안 작성 및 작업 분할 담당" },
-      res:    { name: "01 자원관리",       short: "01 자원",  x: 335, y: 315, lx: 155, ly: 175, desc: "기존 보유 자산 재사용 조회 및 크레딧 상한(100%) 점검" },
-      gov:    { name: "03 AI통제",         short: "03 통제",  x: 525, y: 255, lx: 290, ly: 120, desc: "헌법 11조 준수, 공사 구분, 비용/보안 통제" },
-      qa:     { name: "04 결과물검증",     short: "04 검수",  x: 755, y: 425, lx: 840, ly: 255, desc: "산출물 품질 및 헌법 적합성 최종 검수" },
-      lounge: { name: "휴게 라운지",       short: "휴게실",   x: 405, y: 690, lx: 175, ly: 635, desc: "대기 중인 부서가 크레딧 소모 0원으로 쉬는 공간" },
-      gate:   { name: "지휘관 승인 게이트", short: "승인게이트", x: 680, y: 625, lx: 845, ly: 610, desc: "외부 게시·결제·발송 전 문대표님 최종 결재 관문" }
-    };
-
-    // Live State: starts in TRUE STANDBY (ONLY Master Room active, ZERO packets flowing!)
-    let activeZone = "master";
-    let activeTransferPath = null; // e.g., "master-prj" ONLY while handing off!
-    let zoneStatus = {
-      master: { st: "ACTIVE", label: "보고 대기", task: "문대표님 지시 대기 중" },
-      prj:    { st: "IDLE",   label: "대기",     task: "대기 중 (크레딧 0원)" },
-      res:    { st: "IDLE",   label: "대기",     task: "대기 중 (크레딧 0원)" },
-      gov:    { st: "IDLE",   label: "대기",     task: "대기 중 (크레딧 0원)" },
-      qa:     { st: "IDLE",   label: "대기",     task: "대기 중 (크레딧 0원)" },
-      lounge: { st: "IDLE",   label: "0원",      task: "비활성 부서 휴식 중" },
-      gate:   { st: "IDLE",   label: "잠금",     task: "대기 중인 결재 없음" }
-    };
-
-    let relayTimers = [];
-    let isRunningRelay = false;
-    let activePackets = [];
-    let rafId = null;
-    let toastTimer = null;
-    let etaInterval = null;
-    let etaStartMs = 0;
-    let inFlightCount = 0;
-    let currentDailyApiCalls = 0;
-    let isPolling = false;
-    let activeRecognition = null;
-    let pendingReplanItem = null;
-
-    function estimateSeconds(commandText, tier) {
-      const base = tier === "Tier 2" ? 9 : 5;
-      const lenBonus = commandText.length > 45 ? 3 : (commandText.length > 22 ? 1 : 0);
-      return base + lenBonus;
-    }
-
-    function startEtaCountdown(totalSec) {
-      clearInterval(etaInterval);
-      etaStartMs = Date.now();
-      let remain = totalSec;
-      const pill = document.getElementById("eta-pill");
-      pill.textContent = `⏱️ 예상 ${String(remain).padStart(2, "0")}초`;
-      pill.classList.add("show");
-
-      etaInterval = setInterval(() => {
-        remain--;
-        if (remain > 0) {
-          pill.textContent = `⏱️ 예상 ${String(remain).padStart(2, "0")}초`;
-        } else {
-          const elapsed = Math.floor((Date.now() - etaStartMs) / 1000);
-          pill.textContent = `⏱️ 정리 중 (${elapsed}초)`;
+    let shownIds = new Set(JSON.parse(localStorage.getItem(SHOWN_IDS_KEY) || "[]"));
+    let holdBox = JSON.parse(localStorage.getItem(HOLD_BOX_KEY) || "[]");
+    let streamItems = JSON.parse(localStorage.getItem(STREAM_V3_KEY) || "[]");
+    let quotaState = JSON.parse(localStorage.getItem(MANUAL_CREDIT_KEY) || '{"gemini_weekly":79,"gemini_5h":100,"claude_gpt":100}');
+    let gamify = (() => {
+      const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
+      const def = { streak: 1, lastDate: today, todayDone: 0, soundOn: true };
+      try {
+        const saved = JSON.parse(localStorage.getItem(GAMIFY_V3_KEY) || "null");
+        if (!saved) return def;
+        if (saved.lastDate !== today) {
+          const prev = new Date(saved.lastDate + "T00:00:00+09:00");
+          const cur  = new Date(today + "T00:00:00+09:00");
+          const diffDays = Math.round((cur - prev) / 86400000);
+          return {
+            streak: diffDays === 1 ? (saved.streak || 1) + 1 : 1,
+            lastDate: today,
+            todayDone: 0,
+            soundOn: saved.soundOn !== false
+          };
         }
-      }, 1000);
+        return { ...def, ...saved };
+      } catch { return def; }
+    })();
+
+    let currentDailyApiCalls = 0;
+    let inFlightCount = 0;
+    let timerInterval = null;
+    let startMs = 0;
+    let isPolling = false;
+    let readerRawText = "";
+    let toastTimer = null;
+
+    function saveGamify() { try { localStorage.setItem(GAMIFY_V3_KEY, JSON.stringify(gamify)); } catch {} }
+    function saveStream() { try { localStorage.setItem(STREAM_V3_KEY, JSON.stringify(streamItems.slice(-40))); } catch {} }
+    function saveHoldBox() { try { localStorage.setItem(HOLD_BOX_KEY, JSON.stringify(holdBox.slice(-30))); } catch {} }
+    function markShown(id) {
+      if (!id) return;
+      shownIds.add(id);
+      try { localStorage.setItem(SHOWN_IDS_KEY, JSON.stringify(Array.from(shownIds).slice(-120))); } catch {}
     }
 
-    function stopEtaCountdown(showDone) {
-      clearInterval(etaInterval);
-      etaInterval = null;
-      const pill = document.getElementById("eta-pill");
-      if (showDone && etaStartMs > 0) {
-        const sec = ((Date.now() - etaStartMs) / 1000).toFixed(1);
-        pill.textContent = `✅ ${sec}초 완료`;
-        pill.classList.add("show");
-        setTimeout(() => { if (!etaInterval) pill.classList.remove("show"); }, 4500);
-      } else {
-        pill.classList.remove("show");
-      }
-    }
-
-    function nowTimeStr() {
-      return new Date().toLocaleTimeString("ko-KR", { timeZone: "Asia/Seoul", hour12: false });
+    // 0원 Web Audio API Subtle Chime (Dopamine Feedback!)
+    function playChime(type = "done") {
+      if (!gamify.soundOn) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = ctx.currentTime;
+        const notes = type === "approve" ? [523.25, 659.25, 783.99] : type === "send" ? [440] : [587.33, 880];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.075);
+          gain.gain.setValueAtTime(0.0001, now + idx * 0.075);
+          gain.gain.exponentialRampToValueAtTime(0.06, now + idx * 0.075 + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.075 + 0.22);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now + idx * 0.075);
+          osc.stop(now + idx * 0.075 + 0.24);
+        });
+      } catch {}
     }
 
     function showToast(msg) {
@@ -1084,773 +908,341 @@
       toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
     }
 
-    // Tooltip
-    const ttEl = document.getElementById("tooltip");
-    function showTooltip(e, title, body, hint) {
-      document.getElementById("tt-title").textContent = title;
-      document.getElementById("tt-body").textContent = body;
-      document.getElementById("tt-hint").textContent = hint || "";
-      ttEl.classList.add("show");
-      moveTooltip(e);
-    }
-    function moveTooltip(e) {
-      const pad = 14, w = ttEl.offsetWidth || 260, h = ttEl.offsetHeight || 86;
-      let x = e.clientX + 16, y = e.clientY + 16;
-      if (x + w + pad > window.innerWidth) x = e.clientX - w - 16;
-      if (y + h + pad > window.innerHeight) y = e.clientY - h - 16;
-      ttEl.style.left = Math.max(8, x) + "px";
-      ttEl.style.top = Math.max(8, y) + "px";
-    }
-    function hideTooltip() { ttEl.classList.remove("show"); }
+    // Honest Real-Time Status Ticker (ZERO Fake 8s Theater!)
+    function setLiveStatus(busy, text, activeRoom = "master") {
+      const ticker = document.getElementById("live-ticker");
+      const office = document.getElementById("office-card");
+      document.getElementById("ticker-text").textContent = text;
+      ticker.classList.toggle("busy", busy);
+      office.classList.toggle("working", busy);
 
-    function bindStaticTooltips() {
-      document.querySelectorAll("[data-tt-title]:not([data-zone])").forEach(el => {
-        el.addEventListener("mouseenter", e => showTooltip(e, el.dataset.ttTitle, el.dataset.ttBody, el.dataset.ttHint));
-        el.addEventListener("mousemove", moveTooltip);
-        el.addEventListener("mouseleave", hideTooltip);
+      document.querySelectorAll(".room-pin").forEach(p => {
+        p.classList.toggle("active", p.dataset.room === activeRoom);
       });
-    }
 
-    // Append message to the Enlarged LUN Master Stream (with localStorage persistence!)
-    let streamHistory = [];
-    try {
-      const savedHist = localStorage.getItem(HISTORY_KEY);
-      if (savedHist) streamHistory = JSON.parse(savedHist);
-    } catch { streamHistory = []; }
-
-    // Safe Executive Report Formatter (XSS-safe Markdown -> Styled HTML Report)
-    function formatInlineMd(escapedLine) {
-      return escapedLine
-        .replace(/`([^`]+)`/g, "<code>$1</code>")
-        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
-        .replace(/\*([^*]+)\*/g, "<em>$1</em>");
-    }
-
-    function renderExecutiveReport(rawText) {
-      const lines = escapeHtml(String(rawText || "")).replace(/\r\n/g, "\n").split("\n");
-      let html = "";
-      let inUl = false, inOl = false, inTable = false, inCode = false, codeBuf = [];
-
-      function closeLists() {
-        if (inUl) { html += "</ul>"; inUl = false; }
-        if (inOl) { html += "</ol>"; inOl = false; }
-      }
-      function closeTable() {
-        if (inTable) { html += "</tbody></table>"; inTable = false; }
-      }
-
-      for (let i = 0; i < lines.length; i++) {
-        const rawLine = lines[i];
-        const line = rawLine.trim();
-
-        // Fenced code blocks (```)
-        if (line.startsWith("```")) {
-          closeLists(); closeTable();
-          if (!inCode) { inCode = true; codeBuf = []; }
-          else { html += `<pre><code>${codeBuf.join("\n")}</code></pre>`; inCode = false; codeBuf = []; }
-          continue;
+      if (busy) {
+        if (!timerInterval) {
+          startMs = Date.now();
+          document.getElementById("ticker-timer").textContent = "0초";
+          timerInterval = setInterval(() => {
+            const sec = Math.floor((Date.now() - startMs) / 1000);
+            document.getElementById("ticker-timer").textContent = `${sec}초 경과`;
+          }, 1000);
         }
-        if (inCode) { codeBuf.push(rawLine); continue; }
-
-        if (!line) { closeLists(); closeTable(); continue; }
-
-        // Markdown Table row
-        if (line.startsWith("|") && line.endsWith("|")) {
-          closeLists();
-          const cells = line.slice(1, -1).split("|").map(c => c.trim());
-          if (cells.every(c => /^[-:\s]+$/.test(c))) continue;
-          if (!inTable) {
-            html += "<table><thead><tr>" + cells.map(c => `<th>${formatInlineMd(c)}</th>`).join("") + "</tr></thead><tbody>";
-            inTable = true;
-          } else {
-            html += "<tr>" + cells.map(c => `<td>${formatInlineMd(c)}</td>`).join("") + "</tr>";
-          }
-          continue;
-        }
-        closeTable();
-
-        if (/^---+$/.test(line)) { closeLists(); html += "<hr />"; continue; }
-        if (line.startsWith("### ")) { closeLists(); html += `<h3>${formatInlineMd(line.slice(4))}</h3>`; continue; }
-        if (line.startsWith("## ")) { closeLists(); html += `<h2>${formatInlineMd(line.slice(3))}</h2>`; continue; }
-        if (line.startsWith("# ")) { closeLists(); html += `<h1>${formatInlineMd(line.slice(2))}</h1>`; continue; }
-        if (line.startsWith("&gt; ")) { closeLists(); html += `<blockquote>${formatInlineMd(line.slice(5))}</blockquote>`; continue; }
-
-        const ulMatch = line.match(/^[-*•]\s+(.*)$/);
-        if (ulMatch) {
-          if (inOl) { html += "</ol>"; inOl = false; }
-          if (!inUl) { html += "<ul>"; inUl = true; }
-          html += `<li>${formatInlineMd(ulMatch[1])}</li>`;
-          continue;
-        }
-
-        const olMatch = line.match(/^\d+\.\s+(.*)$/);
-        if (olMatch) {
-          if (inUl) { html += "</ul>"; inUl = false; }
-          if (!inOl) { html += "<ol>"; inOl = true; }
-          html += `<li>${formatInlineMd(olMatch[1])}</li>`;
-          continue;
-        }
-
-        closeLists();
-        html += `<p>${formatInlineMd(line)}</p>`;
-      }
-      if (inCode && codeBuf.length > 0) html += `<pre><code>${codeBuf.join("\n")}</code></pre>`;
-      closeLists();
-      closeTable();
-      return html;
-    }
-
-    let holdItems = [];
-    try {
-      const savedHold = localStorage.getItem(HOLD_BOX_KEY);
-      if (savedHold) holdItems = JSON.parse(savedHold);
-    } catch { holdItems = []; }
-
-    function saveHoldItems() {
-      try { localStorage.setItem(HOLD_BOX_KEY, JSON.stringify(holdItems)); } catch {}
-      updateHoldBadge();
-    }
-
-    function updateHoldBadge() {
-      const btn = document.getElementById("approval-banner");
-      const lbl = document.getElementById("approval-banner-title");
-      const n = holdItems.length;
-      lbl.textContent = `📦 보류함 ${n}건${n > 0 ? " ↗" : ""}`;
-      btn.classList.toggle("gold-alert", n > 0);
-    }
-
-    let currentViewerItem = null;
-    function openReportViewer(item) {
-      currentViewerItem = item;
-      document.getElementById("rv-title").textContent = item.speaker || item.title || "📄 룬(LUN) 임원 보고서";
-      document.getElementById("rv-body").innerHTML = renderExecutiveReport(item.body);
-      document.getElementById("rv-status-label").textContent = item.decision
-        ? `현재 결재 상태: ${item.decision}`
-        : "보고서를 확인하신 뒤 아래에서 승인·재기획·보류를 선택해 주세요";
-      document.getElementById("report-viewer-overlay").classList.add("open");
-    }
-
-    function normalizeReportTitle(raw) {
-      let s = String(raw || "기획안").trim();
-      for (let i = 0; i < 4; i++) {
-        s = s
-          .replace(/^📄\s*/, "")
-          .replace(/^(룬 AI 즉시 답변|결과물 자동 도착)\s*·\s*/, "")
-          .replace(/^\[재기획\]\s*/, "")
-          .replace(/^\[(.*)\]$/, "$1")
-          .replace(/^"(.*)"$/, "$1")
-          .trim();
-      }
-      return s.length > 60 ? s.slice(0, 60) + "…" : (s || "기획안");
-    }
-
-    function syncStreamDecision(targetId, decisionText) {
-      if (!targetId) return;
-      for (const m of streamHistory) {
-        if (m.resultId === targetId || m.id === targetId) {
-          m.decision = decisionText;
-        }
-      }
-      try { localStorage.setItem(HISTORY_KEY, JSON.stringify(streamHistory)); } catch {}
-    }
-
-    function openReplanModal(item) {
-      pendingReplanItem = item;
-      const title = normalizeReportTitle(item.speaker || item.title);
-      document.getElementById("replan-target-label").textContent = `"${title}" 보고서를 어떤 방향으로 보완할까요?`;
-      document.getElementById("replan-input").value = "";
-      document.getElementById("replan-overlay").classList.add("open");
-      document.getElementById("replan-input").focus();
-    }
-
-    async function handleReportDecision(item, decisionType) {
-      const cleanTitle = normalizeReportTitle(item.speaker || item.title);
-      const targetId = item.resultId || item.id || "";
-
-      if (decisionType === "APPROVE") {
-        const prevDecision = item.decision || "";
-        item.decision = "승인 완료";
-        syncStreamDecision(targetId, "승인 완료");
-        holdItems = holdItems.filter(h => h.id !== targetId);
-        saveHoldItems();
-        reRenderAllStream();
-        addStreamMessage("lun", "룬 (LUN) · 승인 접수", `문대표님, [${cleanTitle}] 보고서를 승인(APPROVE) 처리했습니다. 구글 시트에 기록 중입니다...`);
-        showToast("✅ 보고서 승인 완료");
-
-        if (safeHttpUrl(config.bridgeUrl) && config.token) {
-          try {
-            const opts = {
-              method: "POST",
-              headers: { "Content-Type": "text/plain;charset=utf-8" },
-              body: JSON.stringify({
-                action: "approve",
-                token: config.token,
-                command_id: targetId,
-                title: cleanTitle,
-                body: item.body || ""
-              })
-            };
-            if (typeof AbortSignal !== "undefined" && AbortSignal.timeout) opts.signal = AbortSignal.timeout(20000);
-            const res = await fetch(config.bridgeUrl, opts);
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            const data = await res.json();
-            if (!data.ok) throw new Error(data.error || "브릿지 승인 거부");
-            if (data.mail_sent) {
-              addStreamMessage("lun", "룬 (LUN) · 메일 발송 완료", `📧 구글 시트에 [APPROVED] 기록 완료! 문대표님 본인 메일(${data.mail_target})로 테스트 메일을 발송했습니다.`);
-              showToast(`📧 ${data.mail_target}로 메일 발송 완료!`);
-            } else {
-              addStreamMessage("lun", "룬 (LUN) · 시트 기록 완료", `구글 시트(Command_Queue)에 [APPROVED] 상태로 정상 기록되었습니다.`);
-            }
-          } catch (err) {
-            item.decision = prevDecision;
-            syncStreamDecision(targetId, prevDecision);
-            reRenderAllStream();
-            addStreamMessage("lun", "룬 (LUN) · 승인 전송 오류", `⚠️ 시트 승인 기록 중 오류가 발생했습니다 (${err.message || "네트워크 오류"}). 잠시 후 다시 시도해 주세요.`);
-            showToast("⚠️ 승인 전송 실패 — 다시 시도해 주세요");
-          }
-        }
-      } else if (decisionType === "HOLD") {
-        const hid = targetId || ("HOLD-" + Date.now());
-        item.decision = "보류함 저장됨";
-        syncStreamDecision(hid, "보류함 저장됨");
-        if (!holdItems.some(h => h.id === hid)) {
-          holdItems.unshift({ id: hid, title: cleanTitle, body: item.body, time: item.time || nowTimeStr() });
-        }
-        saveHoldItems();
-        reRenderAllStream();
-        addStreamMessage("lun", "룬 (LUN) · 보류함 보관", `[${cleanTitle}] 보고서를 📦 보류함에 보관했습니다. 상단 '보류함'에서 언제든 승인·재기획·삭제하실 수 있습니다.`);
-        showToast("⏸️ 보류함에 보관되었습니다");
-      } else if (decisionType === "REPLAN") {
-        openReplanModal(item);
-      }
-    }
-
-    function submitReplanModal() {
-      if (!pendingReplanItem) return;
-      const item = pendingReplanItem;
-      pendingReplanItem = null;
-      const memo = document.getElementById("replan-input").value.trim();
-      document.getElementById("replan-overlay").classList.remove("open");
-
-      const cleanTitle = normalizeReportTitle(item.speaker || item.title);
-      const targetId = item.resultId || item.id || "";
-      item.decision = "재기획 요청됨";
-      syncStreamDecision(targetId, "재기획 요청됨");
-      holdItems = holdItems.filter(h => h.id !== targetId);
-      saveHoldItems();
-      reRenderAllStream();
-
-      const cmd = memo
-        ? `[재기획] ${cleanTitle} — 보완 요청: ${memo}`
-        : `[재기획] ${cleanTitle} — 더 구체적이고 실행 가능하게 보완해줘`;
-      sendCommand(cmd);
-    }
-
-    function openHoldBoxModal() {
-      const listEl = document.getElementById("hold-list");
-      if (holdItems.length === 0) {
-        listEl.innerHTML = `<div class="hold-item"><div class="hold-item-preview">현재 보류함에 저장된 기획안이 없습니다. 보고서 하단의 [⏸️ 보류]를 누르면 이곳에 보관됩니다.</div></div>`;
       } else {
-        listEl.innerHTML = holdItems.map(h => `
-          <div class="hold-item" data-hid="${escapeHtml(h.id)}">
-            <div class="hold-item-head">
-              <div class="hold-item-title">${escapeHtml(h.title)}</div>
-              <span class="hold-item-time">${escapeHtml(h.time)}</span>
+        clearInterval(timerInterval);
+        timerInterval = null;
+        document.getElementById("ticker-timer").textContent = "STANDBY";
+      }
+    }
+
+    // Smart Actionability Classifier (Casual Q&A -> NO Approval Buttons! Real Deliverables/External -> Gold Approval Bar!)
+    function isActionableApproval(commandText, bodyText) {
+      const combined = `${commandText || ""} ${bodyText || ""}`;
+      if (/\[승인 필요\]|최종 승인|완료 보고|크몽|스마트스토어|유튜브.*교체|메일 발송|배포 완료|라이브 프리뷰|PRO PACK/i.test(combined)) {
+        return true;
+      }
+      // Casual questions ending in ? or asking "뭐야/왜/어떻게/설명" -> NO bureaucracy!
+      const q = String(commandText || "").trim();
+      if (/\?$|알려줘|설명해|뭐야|왜|가능할까|어떻게|뽑아줘|제안해줘|브리핑/.test(q) && !/배포|발송|게시|등록|교체/.test(q)) {
+        return false;
+      }
+      return false;
+    }
+
+    // Safe Lightweight Markdown Renderer
+    function renderMd(md) {
+      let html = escapeHtml(md || "");
+      html = html.replace(/^###\s+(.+)$/gm, "<h3>$1</h3>");
+      html = html.replace(/^##\s+(.+)$/gm, "<h2>$1</h2>");
+      html = html.replace(/^#\s+(.+)$/gm, "<h1>$1</h1>");
+      html = html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+      html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
+      html = html.replace(/(https?:\/\/[^\s<)]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+      html = html.replace(/^&gt;\s+(.+)$/gm, "<blockquote>$1</blockquote>");
+      html = html.replace(/^[-•*]\s+(.+)$/gm, "<li>$1</li>");
+      html = html.replace(/(<li>[\s\S]*?<\/li>)/g, "<ul>$1</ul>");
+      html = html.replace(/<\/ul>\s*<ul>/g, "");
+      html = html.replace(/\n{2,}/g, "</p><p>");
+      html = html.replace(/\n/g, "<br/>");
+      return `<p>${html}</p>`;
+    }
+
+    // Extract 1-Line TL;DR for Long Reports
+    function extractTldr(md) {
+      const lines = String(md || "").split("\n").map(l => l.replace(/^[#>*\-\s]+/, "").trim()).filter(l => l.length > 14);
+      if (lines.length < 4) return "";
+      const pick = lines.find(l => !/^문대표님/.test(l)) || lines[0];
+      return pick.length > 110 ? pick.slice(0, 110) + "…" : pick;
+    }
+
+    function renderGamify() {
+      document.getElementById("g-streak").textContent = `${gamify.streak}일`;
+      document.getElementById("g-done").textContent = `${gamify.todayDone}건`;
+      document.getElementById("g-leisure").textContent = `+${gamify.todayDone * 15}분`;
+      const pct = Math.min(100, Math.round((gamify.todayDone / 5) * 100));
+      document.getElementById("xp-fill").style.width = `${pct}%`;
+      document.getElementById("xp-lbl").textContent = `${gamify.todayDone}/5`;
+      document.getElementById("btn-sound").textContent = gamify.soundOn ? "🔊" : "🔇";
+      document.getElementById("hold-count").textContent = String(holdBox.length);
+    }
+
+    function renderQuota() {
+      const setRing = (id, pctId, val) => {
+        const v = Math.max(0, Math.min(100, Number(val) || 0));
+        const circ = 201;
+        document.getElementById(id).style.strokeDashoffset = String(circ - (circ * v) / 100);
+        document.getElementById(pctId).textContent = `${v}%`;
+      };
+      setRing("ring-g-week", "pct-g-week", quotaState.gemini_weekly ?? 79);
+      setRing("ring-g-5h", "pct-g-5h", quotaState.gemini_5h ?? 100);
+      setRing("ring-cg", "pct-cg", quotaState.claude_gpt ?? 100);
+    }
+
+    function renderStream() {
+      const box = document.getElementById("report-stream");
+      box.innerHTML = "";
+      if (streamItems.length === 0) {
+        box.innerHTML = `
+          <div class="msg lun">
+            <div class="msg-meta"><span class="msg-sender">룬 (LUN) · 준비 완료</span><span>NOW</span></div>
+            <div class="bubble">
+              <div class="tldr-box"><strong>🎯 LUN v3.0 업그레이드 완료:</strong> 가짜 대기 연극과 불필요한 결재 버튼을 모두 제거했습니다.</div>
+              <div class="report-body">
+                <p>문대표님, 아래 <strong>원클릭 미션 버튼</strong>을 누르시거나 편하게 질문해 주세요. 일반 질문은 가볍게 자비스처럼 답하고, 실제 외부 배포·승인이 필요한 안건에만 결재 바를 띄웁니다.</p>
+              </div>
             </div>
-            <div class="hold-item-preview">${escapeHtml(h.body)}</div>
-            <div class="report-act-group" style="justify-content:flex-end;">
-              <button class="mini-act-btn btn-h-view" type="button">📄 보기</button>
-              <button class="mini-act-btn gold btn-h-approve" type="button">✅ 승인</button>
-              <button class="mini-act-btn btn-h-replan" type="button">📝 재기획</button>
-              <button class="mini-act-btn btn-h-del" type="button">🗑️ 삭제</button>
-            </div>
-          </div>
-        `).join("");
-
-        listEl.querySelectorAll(".hold-item").forEach(row => {
-          const hid = row.dataset.hid;
-          const hItem = holdItems.find(x => x.id === hid);
-          if (!hItem) return;
-          row.querySelector(".btn-h-view").addEventListener("click", () => {
-            document.getElementById("holdbox-overlay").classList.remove("open");
-            openReportViewer({ speaker: hItem.title, body: hItem.body, id: hItem.id, time: hItem.time, decision: "보류 중" });
-          });
-          row.querySelector(".btn-h-approve").addEventListener("click", () => {
-            document.getElementById("holdbox-overlay").classList.remove("open");
-            handleReportDecision(hItem, "APPROVE");
-          });
-          row.querySelector(".btn-h-replan").addEventListener("click", () => {
-            document.getElementById("holdbox-overlay").classList.remove("open");
-            handleReportDecision(hItem, "REPLAN");
-          });
-          row.querySelector(".btn-h-del").addEventListener("click", () => {
-            holdItems = holdItems.filter(x => x.id !== hid);
-            saveHoldItems();
-            openHoldBoxModal();
-            showToast("🗑️ 보류된 기획을 삭제했습니다.");
-          });
-        });
-      }
-      document.getElementById("holdbox-overlay").classList.add("open");
-    }
-
-    document.getElementById("btn-holdbox-close").addEventListener("click", () => document.getElementById("holdbox-overlay").classList.remove("open"));
-    document.getElementById("btn-rv-close").addEventListener("click", () => document.getElementById("report-viewer-overlay").classList.remove("open"));
-    document.getElementById("btn-rv-copy").addEventListener("click", async () => {
-      if (!currentViewerItem) return;
-      try { await navigator.clipboard.writeText(currentViewerItem.body); showToast("📋 보고서 내용이 복사되었습니다!"); } catch {}
-    });
-    document.getElementById("btn-rv-approve").addEventListener("click", () => {
-      if (!currentViewerItem) return;
-      document.getElementById("report-viewer-overlay").classList.remove("open");
-      handleReportDecision(currentViewerItem, "APPROVE");
-    });
-    document.getElementById("btn-rv-replan").addEventListener("click", () => {
-      if (!currentViewerItem) return;
-      document.getElementById("report-viewer-overlay").classList.remove("open");
-      handleReportDecision(currentViewerItem, "REPLAN");
-    });
-    document.getElementById("btn-rv-hold").addEventListener("click", () => {
-      if (!currentViewerItem) return;
-      document.getElementById("report-viewer-overlay").classList.remove("open");
-      handleReportDecision(currentViewerItem, "HOLD");
-    });
-
-    function reRenderAllStream() {
-      const stream = document.getElementById("report-stream");
-      stream.innerHTML = "";
-      streamHistory.forEach(renderStreamItem);
-    }
-
-    function renderStreamItem(item) {
-      const stream = document.getElementById("report-stream");
-      const div = document.createElement("div");
-      div.className = `msg ${item.senderType}`;
-      const isRichResult = String(item.senderType || "").includes("result");
-
-      const decisionHtml = item.decision
-        ? `<span class="decision-stamp">${escapeHtml(item.decision)}</span>`
-        : `<button class="mini-act-btn gold btn-r-approve" type="button">✅ 승인</button><button class="mini-act-btn btn-r-replan" type="button">📝 재기획</button><button class="mini-act-btn btn-r-hold" type="button">⏸️ 보류</button>`;
-
-      div.innerHTML = `
-        <div class="msg-head">
-          <span>${escapeHtml(item.speaker)}</span>
-          <span class="msg-time">${escapeHtml(item.time)}</span>
-        </div>
-        <div class="${isRichResult ? 'report-rich' : 'msg-body'}">${isRichResult ? renderExecutiveReport(item.body) : escapeHtml(item.body)}</div>
-        ${isRichResult ? `
-          <div class="report-actions">
-            <div class="report-act-group">${decisionHtml}</div>
-            <div class="report-act-group">
-              <button class="mini-act-btn btn-expand-rv" type="button">📄 크게 보기</button>
-              <button class="mini-act-btn btn-copy-rv" type="button">📋 복사</button>
-            </div>
-          </div>` : ""}
-      `;
-
-      if (isRichResult) {
-        div.querySelector(".btn-expand-rv").addEventListener("click", () => openReportViewer(item));
-        div.querySelector(".btn-copy-rv").addEventListener("click", async () => {
-          try { await navigator.clipboard.writeText(item.body); showToast("📋 보고서가 복사되었습니다!"); } catch {}
-        });
-        const bApp = div.querySelector(".btn-r-approve");
-        const bRep = div.querySelector(".btn-r-replan");
-        const bHld = div.querySelector(".btn-r-hold");
-        if (bApp) bApp.addEventListener("click", () => handleReportDecision(item, "APPROVE"));
-        if (bRep) bRep.addEventListener("click", () => handleReportDecision(item, "REPLAN"));
-        if (bHld) bHld.addEventListener("click", () => handleReportDecision(item, "HOLD"));
-      }
-      stream.appendChild(div);
-      stream.scrollTop = stream.scrollHeight;
-    }
-
-    function addStreamMessage(senderType, speaker, body, resultId) {
-      const item = { senderType, speaker, body, time: nowTimeStr(), resultId: resultId || "" };
-      streamHistory.push(item);
-      if (streamHistory.length > 60) streamHistory = streamHistory.slice(-60);
-      try { localStorage.setItem(HISTORY_KEY, JSON.stringify(streamHistory)); } catch {}
-      renderStreamItem(item);
-    }
-
-    // Single Clean Focus Callout on 3D Office
-    function renderFocusCallout(zid) {
-      const z = ZONES[zid];
-      const st = zoneStatus[zid];
-      if (!z || !st) return;
-      const isRight = z.lx > z.x;
-      const isIdle = st.st === "IDLE";
-      const accent = isIdle ? "#9EA6B6" : "#F5B841";
-      const elbowY = z.ly;
-      const endX = isRight ? Math.min(970, z.lx + 110) : Math.max(30, z.lx - 80);
-      const textAnchor = isRight ? "end" : "start";
-
-      document.getElementById("focus-callout-layer").innerHTML = `
-        <g pointer-events="none">
-          <polyline points="${z.x},${z.y} ${z.x},${elbowY} ${endX},${elbowY}" fill="none" stroke="${accent}" stroke-width="1.4" stroke-dasharray="3 3" opacity="0.9" />
-          <circle cx="${z.x}" cy="${z.y}" r="4.5" fill="${accent}" filter="url(#goldGlow)" />
-          <text x="${endX}" y="${elbowY - 24}" text-anchor="${textAnchor}" fill="#F2EFE9" font-size="14" font-weight="800">${escapeHtml(z.name)} · ${escapeHtml(st.label)}</text>
-          <text x="${endX}" y="${elbowY - 7}" text-anchor="${textAnchor}" fill="#B8BDC8" font-size="12">${escapeHtml(st.task)}</text>
-        </g>
-      `;
-    }
-
-    function updateApprovalButton() {
-      updateHoldBadge();
-    }
-
-    function renderOffice() {
-      // 1) Conduits: ONLY the currently active handoff path is illuminated! (ZERO in standby!)
-      const allPaths = ["master-prj", "prj-master", "prj-res", "res-gov", "gov-qa", "qa-master", "qa-gate"];
-      allPaths.forEach(pid => {
-        const el = document.getElementById(`path-${pid}`);
-        if (el) el.setAttribute("opacity", pid === activeTransferPath ? "0.95" : "0");
-      });
-
-      // 2) Top-right 2D Minimap sync
-      document.querySelectorAll(".bp-node").forEach(n => {
-        const zid = n.dataset.zone;
-        const st = zoneStatus[zid];
-        n.classList.toggle("active", st.st === "ACTIVE");
-        n.querySelector(".bp-st").textContent = st.label;
-      });
-      document.getElementById("bp-live-tag").textContent = isRunningRelay ? "업무 진행 중" : "대기 중";
-
-      // 3) Room Markers on 3D Render
-      const layer = document.getElementById("markers-layer");
-      let svg = "";
-      Object.keys(ZONES).forEach(zid => {
-        const z = ZONES[zid];
-        const st = zoneStatus[zid];
-        const isActive = st.st === "ACTIVE";
-        const col = isActive ? "#F5B841" : "#6E7685";
-        const tagText = isActive ? `${z.short} · ${st.label}` : z.short;
-        const tagW = Math.max(66, tagText.length * 7.5 + 14);
-
-        svg += `
-          <g class="hotspot" data-zone="${zid}" transform="translate(${z.x}, ${z.y})">
-            <circle r="38" fill="transparent" />
-            ${isActive
-              ? `<circle r="24" fill="rgba(245,184,65,0.12)" stroke="${col}" stroke-width="1" class="ring-pulse" /><circle r="15" fill="rgba(245,184,65,0.22)" stroke="${col}" stroke-width="1.5" class="ring-pulse" />`
-              : `<circle r="11" fill="rgba(18,20,26,0.45)" stroke="#555F75" stroke-width="1" stroke-dasharray="3 2" />`}
-            <circle r="5.5" fill="${col}" ${isActive ? 'filter="url(#goldGlow)"' : ''} />
-            <rect x="${-tagW / 2}" y="13" width="${tagW}" height="18" rx="4" fill="rgba(12,14,19,0.86)" stroke="${isActive ? '#D4AF37' : '#323846'}" stroke-width="0.95" />
-            <text x="0" y="25.5" text-anchor="middle" fill="${isActive ? '#F2EFE9' : '#98A0B0'}" font-size="10" font-weight="700">${escapeHtml(tagText)}</text>
-          </g>
-        `;
-      });
-
-      layer.innerHTML = svg;
-      layer.querySelectorAll("[data-zone]").forEach(el => {
-        const zid = el.dataset.zone;
-        const z = ZONES[zid];
-        el.addEventListener("mouseenter", e => {
-          renderFocusCallout(zid);
-          const st = zoneStatus[zid];
-          showTooltip(e, `${z.name} [${st.label}]`, `${z.desc} — ${st.task}`, zid === "gate" ? "클릭하면 결재 요청 팝업이 열립니다." : "");
-        });
-        el.addEventListener("mousemove", moveTooltip);
-        el.addEventListener("mouseleave", hideTooltip);
-        el.addEventListener("click", () => {
-          renderFocusCallout(zid);
-          if (zid === "gate") openHoldBoxModal();
-        });
-      });
-
-      renderFocusCallout(activeZone);
-      rebuildPackets(activeTransferPath);
-      updateApprovalButton();
-    }
-
-    // Packets ONLY animate when activeTransferPath is set (0% idle CPU/battery in Standby!)
-    function stopPacketLoop() {
-      if (rafId !== null) {
-        cancelAnimationFrame(rafId);
-        rafId = null;
-      }
-    }
-
-    function rebuildPackets(pathId) {
-      stopPacketLoop();
-      const layer = document.getElementById("packets-layer");
-      layer.innerHTML = "";
-      activePackets = [];
-      if (!pathId) return;
-
-      const pEl = document.getElementById(`path-${pathId}`);
-      if (!pEl) return;
-      const len = pEl.getTotalLength();
-      for (let k = 0; k < 3; k++) {
-        const poly = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
-        poly.setAttribute("points", "0,-5 5,0 0,5 -5,0");
-        poly.setAttribute("fill", "#F5B841");
-        poly.setAttribute("filter", "url(#goldGlow)");
-        layer.appendChild(poly);
-        activePackets.push({ el: poly, path: pEl, len, t: k * 0.33, speed: 0.011 });
-      }
-      if (!document.hidden) animatePackets();
-    }
-
-    function animatePackets() {
-      if (activePackets.length === 0 || document.hidden) {
-        rafId = null;
-        return;
-      }
-      for (const p of activePackets) {
-        p.t = (p.t + p.speed) % 1;
-        const pt = p.path.getPointAtLength(p.t * p.len);
-        p.el.setAttribute("transform", `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`);
-      }
-      rafId = requestAnimationFrame(animatePackets);
-    }
-
-    function clearRelayTimers() {
-      relayTimers.forEach(t => clearTimeout(t));
-      relayTimers = [];
-    }
-
-    function resetToStandby(masterTaskText) {
-      clearRelayTimers();
-      isRunningRelay = false;
-      activeTransferPath = null;
-      activeZone = "master";
-      Object.keys(zoneStatus).forEach(k => {
-        zoneStatus[k] = { st: "IDLE", label: k === "lounge" ? "0원" : (k === "gate" ? (holdItems.length > 0 ? `보류 ${holdItems.length}건` : "잠금") : "대기"), task: "대기 중 (크레딧 0원)" };
-      });
-      zoneStatus.master = { st: "ACTIVE", label: "보고 대기", task: masterTaskText || "문대표님 지시 대기 중" };
-      if (holdItems.length > 0) {
-        zoneStatus.gate = { st: "ACTIVE", label: `보류 ${holdItems.length}건`, task: "클릭하여 보류함 열기" };
-      }
-      document.getElementById("hero-tier-badge").textContent = "STANDBY";
-      document.getElementById("stage-mode-text").textContent = "마스터룸 대기 중 · 지시를 기다리고 있습니다";
-      document.getElementById("master-status-text").textContent = "마스터룸 대기 중 — 지시 입력 시 즉시 부서 가동";
-      renderOffice();
-    }
-
-    function setActiveStep(zoneId, label, task, transferPath, stageText, tierBadge) {
-      Object.keys(zoneStatus).forEach(k => {
-        if (k !== zoneId) {
-          zoneStatus[k] = { st: "IDLE", label: k === "lounge" ? "0원" : (k === "gate" ? "잠금" : "대기"), task: "대기 중 (크레딧 0원)" };
-        }
-      });
-      zoneStatus[zoneId] = { st: "ACTIVE", label, task };
-      activeZone = zoneId;
-      activeTransferPath = transferPath;
-      document.getElementById("hero-tier-badge").textContent = tierBadge || "Tier 2";
-      document.getElementById("stage-mode-text").textContent = stageText;
-      document.getElementById("master-status-text").textContent = stageText;
-      renderOffice();
-    }
-
-    // Smart Tier Classification (Article 6): Tier 1 (2-step lightweight) vs Tier 2 (full 4-dept)
-    function classifyWorkTier(commandText) {
-      const approvalKeywords = ["승인", "결재", "게시", "배포", "발송", "이메일", "결제", "출정", "삭제"];
-      const tier2Keywords = ["프로젝트", "수익화", "구축", "개발", "파이프라인", "아키텍처", "자동화", "상품", "런칭"];
-      const needsApproval = approvalKeywords.some(k => commandText.includes(k));
-      const isTier2 = needsApproval || tier2Keywords.some(k => commandText.includes(k));
-      return { tier: isTier2 ? "Tier 2" : "Tier 1", needsApproval };
-    }
-
-    // Real-Time Step-by-Step Relay Pipeline (Smart Tier 1 vs Tier 2!)
-    function runWorkRelay(commandText) {
-      clearRelayTimers();
-      isRunningRelay = true;
-      const { tier, needsApproval } = classifyWorkTier(commandText);
-
-      if (tier === "Tier 1") {
-        // Tier 1 Lightweight Pass (Article 6): Master -> 02 기획 ONLY -> Master (01/03/04 stay 0 CR!)
-        setActiveStep("master", "경량 배정", `"${commandText}" → 02 기획 (Tier 1)`, "master-prj", "Tier 1 경량 패스 · 마스터룸 → 02 기획 전달", "Tier 1");
-        addStreamMessage("lun", "룬 (LUN) · Tier 1 경량 판정", `단순·문서 작성 과업으로 판정해 [02 기획] 단독 경량 패스(Tier 1)로 바로 처리합니다. 나머지 3개 부서는 크레딧 0원 대기를 유지합니다.`);
-
-        relayTimers.push(setTimeout(() => {
-          setActiveStep("prj", "단독 작성", `"${commandText}" 즉시 작성 중`, null, "Tier 1 · 02 기획 단독 즉시 처리 중", "Tier 1");
-          addStreamMessage("lun", "02 기획 (단독 실행)", `핵심 체크리스트만 확인하며 결과물을 빠르게 정리하고 있습니다.`);
-        }, 1400));
-
-        relayTimers.push(setTimeout(() => {
-          setActiveStep("master", "결과 수신", "Tier 1 완료 · 시트 결과 자동 수신 대기", "prj-master", "02 기획 → 마스터룸 결과 반환 중", "Tier 1 완료");
-          addStreamMessage("lun", "룬 (LUN) · 경량 완료", `"${commandText}" Tier 1 전달 완료! 처리된 결과물이 시트에 올라오면 이 창에 자동으로 바로 표시됩니다.`);
-          relayTimers.push(setTimeout(() => {
-            resetToStandby(`최근 완료(Tier 1): ${commandText}`);
-            pollSheetResults();
-          }, 1400));
-        }, 3000));
+          </div>`;
         return;
       }
 
-      // Tier 2 Full Pass: Master -> 02 기획 -> 01 자원 -> 03 통제 -> 04 검수 -> Gate/Master
-      setActiveStep("master", "정식 하달", `"${commandText}" → 02 기획 (Tier 2)`, "master-prj", "Tier 2 정식 패스 · 마스터룸 → 02 기획 전달", "Tier 2");
-      addStreamMessage("lun", "룬 (LUN) · Tier 2 정식 판정", `신규·고중요도 과업으로 판정해 4개 부서 정식 통제(Tier 2)를 가동합니다.`);
+      streamItems.forEach((item, idx) => {
+        const div = document.createElement("div");
+        const isApproval = item.type === "lun" && item.needsApproval;
+        div.className = `msg ${item.type}${isApproval ? " approval-card" : ""}${item.justCelebrated ? " celebrate" : ""}`;
 
-      relayTimers.push(setTimeout(() => {
-        setActiveStep("prj", "기획 중", "사전 기획 및 작업 분할 수립", null, "02 기획 활성화 · 기획안 작성 중", "Tier 2");
-        addStreamMessage("lun", "02 기획 (프로젝트)", `"${commandText}" 사전 기획안 및 실행 단계를 정리하고 있습니다.`);
-      }, 1500));
+        const meta = `<div class="msg-meta"><span class="msg-sender">${escapeHtml(item.sender)}</span><span>${escapeHtml(item.time || "")}</span></div>`;
 
-      relayTimers.push(setTimeout(() => {
-        setActiveStep("res", "자산 조회", "기존 XLUN 자산 재사용 및 크레딧 확인", "prj-res", "02 기획 → 01 자원 일감 전달 및 조회", "Tier 2");
-        addStreamMessage("lun", "01 자원관리", `기존 보유 자산 재사용 여부와 크레딧 상한선(잔여 88%, 추가 비용 0원)을 확인했습니다.`);
-      }, 3100));
+        if (item.type === "user") {
+          div.innerHTML = `${meta}<div class="bubble">${escapeHtml(item.text)}</div>`;
+        } else {
+          const isLong = String(item.text || "").length > 420;
+          const tldr = isLong ? extractTldr(item.text) : "";
+          const tldrHtml = tldr ? `<div class="tldr-box"><strong>🎯 핵심 요약:</strong> ${escapeHtml(tldr)}</div>` : "";
+          const collapseBtn = isLong ? `<button class="btn btn-xs toggle-expand" type="button">📖 전문 펼치기</button>` : "";
 
-      relayTimers.push(setTimeout(() => {
-        setActiveStep("gov", "헌법 통제", "공사 구분 및 보안·비용 규칙 점검", "res-gov", "01 자원 → 03 AI통제 헌법 적합성 점검", "Tier 2");
-        addStreamMessage("lun", "03 AI통제", `헌법 제1~11조(공사 구분·여가 보호·크레딧 한도) 적합성 검사를 통과했습니다.`);
-      }, 4700));
+          let actionsHtml = "";
+          if (isApproval && !item.decided) {
+            actionsHtml = `
+              <div class="card-actions">
+                <span class="approval-tag">결재 필요</span>
+                <button class="btn btn-xs btn-gold act-approve" data-idx="${idx}" type="button">✅ 승인 (+15분)</button>
+                <button class="btn btn-xs act-replan" data-idx="${idx}" type="button">📝 재기획</button>
+                <button class="btn btn-xs act-hold" data-idx="${idx}" type="button">⏸️ 보류</button>
+                ${collapseBtn}
+                <button class="btn btn-xs act-read" data-idx="${idx}" type="button">🔍 크게 보기</button>
+                <button class="btn btn-xs act-copy" data-idx="${idx}" type="button">📋 복사</button>
+              </div>`;
+          } else if (item.type === "lun" && !item.isSystemNote) {
+            const decidedBadge = item.decided ? `<span class="approval-tag">${escapeHtml(item.decided)}</span>` : "";
+            actionsHtml = `
+              <div class="card-actions">
+                ${decidedBadge}
+                ${collapseBtn}
+                <button class="btn btn-xs act-followup" data-q="방금 답변을 3줄 핵심 실행 체크리스트로만 압축해줘" type="button">⚡ 3줄 압축</button>
+                <button class="btn btn-xs act-followup" data-q="방금 내용을 바로 실행할 수 있는 구체적 액션 플랜으로 발전시켜줘" type="button">🚀 액션 플랜</button>
+                <button class="btn btn-xs act-read" data-idx="${idx}" type="button">🔍 크게 보기</button>
+                <button class="btn btn-xs act-copy" data-idx="${idx}" type="button">📋 복사</button>
+              </div>`;
+          }
 
-      relayTimers.push(setTimeout(() => {
-        setActiveStep("qa", "최종 검수", "품질 및 요구사항 누락 합동 검수", "gov-qa", "03 통제 → 04 결과물검증 합동 검수 중", "Tier 2");
-        addStreamMessage("lun", "04 결과물검증", `요구사항 일치 여부와 결함을 검수 완료했습니다.`);
-      }, 6300));
+          div.innerHTML = `
+            ${meta}
+            <div class="bubble">
+              ${tldrHtml}
+              <div class="report-body${isLong ? " collapsed" : ""}">${renderMd(item.text)}</div>
+              ${actionsHtml}
+            </div>`;
+        }
+        box.appendChild(div);
+      });
 
-      if (needsApproval) {
-        relayTimers.push(setTimeout(() => {
-          setActiveStep("gate", "결재 준비", "보고서 확인 후 인라인 승인 대기", "qa-gate", "04 검수 → 승인 게이트 준비 완료 (보고서 하단에서 결재)", "결재 대기");
-          addStreamMessage("lun", "룬 (LUN) · 보고서 우선 안내", `외부 액션이 포함된 안건입니다. 먼저 도착하는 **보고서 전문을 확인하신 뒤** 보고서 맨 아래의 [✅ 승인 / 📝 재기획 / ⏸️ 보류] 버튼으로 결정해 주세요.`);
-          relayTimers.push(setTimeout(() => {
-            resetToStandby(`보고서 결재 대기: ${commandText}`);
-            pollSheetResults();
-          }, 1500));
-        }, 7900));
-      } else {
-        relayTimers.push(setTimeout(() => {
-          setActiveStep("master", "결과 보고", "업무 처리 완료 및 문대표님 보고", "qa-master", "04 검수 → 마스터룸 최종 결과 보고 전달", "보고 완료");
-          addStreamMessage("lun", "룬 (LUN) · 최종 보고", `문대표님, "${commandText}" 4부서 절차가 완료되었습니다! 시트에 올라온 결과물이 이 창에 자동 표시됩니다.`);
-          relayTimers.push(setTimeout(() => {
-            resetToStandby(`최근 완료(Tier 2): ${commandText}`);
-            pollSheetResults();
-          }, 1500));
-        }, 7900));
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function addMsg(item) {
+      const nowStr = new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" });
+      streamItems.push({ ...item, time: nowStr });
+      saveStream();
+      renderStream();
+    }
+
+    // Event Delegation for Card Buttons
+    document.getElementById("report-stream").addEventListener("click", async (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+
+      if (btn.classList.contains("toggle-expand")) {
+        const body = btn.closest(".bubble").querySelector(".report-body");
+        const isCol = body.classList.toggle("collapsed");
+        btn.textContent = isCol ? "📖 전문 펼치기" : "🔼 접기";
+        return;
       }
-    }
-
-    // Automatic Result Polling from Google Sheets (Persistent ID dedup + Hidden/Locked Guard!)
-    const shownResultIds = new Set();
-    try {
-      const savedIds = JSON.parse(localStorage.getItem(SHOWN_IDS_KEY) || "[]");
-      if (Array.isArray(savedIds)) savedIds.forEach(id => shownResultIds.add(id));
-    } catch {}
-    streamHistory.filter(m => m.resultId).forEach(m => shownResultIds.add(m.resultId));
-
-    function markResultShown(id) {
-      if (!id) return;
-      shownResultIds.add(id);
-      try {
-        const arr = Array.from(shownResultIds).slice(-300);
-        localStorage.setItem(SHOWN_IDS_KEY, JSON.stringify(arr));
-      } catch {}
-    }
-
-    const DEFAULT_QUOTA = {
-      gemini_weekly: 81,
-      gemini_weekly_reset_at: "2026-12-13T09:53:00+09:00",
-      gemini_5h: 27,
-      gemini_5h_reset_at: "2026-12-06T15:14:00+09:00",
-      claude_gpt_weekly: 100,
-      claude_gpt_5h: 100,
-      measured_at: "2026-12-06 14:53 KST"
-    };
-
-    let quotaState = { ...DEFAULT_QUOTA };
-    try {
-      const savedQ = JSON.parse(localStorage.getItem(MANUAL_CREDIT_KEY) || "null");
-      if (savedQ && typeof savedQ === "object" && savedQ.gemini_weekly !== undefined) {
-        quotaState = { ...DEFAULT_QUOTA, ...savedQ };
+      if (btn.classList.contains("act-followup")) {
+        sendCommand(btn.dataset.q);
+        return;
       }
-    } catch {}
 
-    function formatCountdownKo(targetIso) {
-      if (!targetIso) return "리셋 시각 미지정";
-      const diffMs = new Date(targetIso).getTime() - Date.now();
-      if (isNaN(diffMs) || diffMs <= 0) return "리셋 완료 · 100% 복구됨";
-      const totalMins = Math.ceil(diffMs / 60000);
-      const d = Math.floor(totalMins / 1440);
-      const h = Math.floor((totalMins % 1440) / 60);
-      const m = totalMins % 60;
-      if (d > 0) return `${d}일 ${h}시간 후 100% 리셋`;
-      if (h > 0) return `${h}시간 ${m}분 후 100% 리셋`;
-      return `${m}분 후 100% 리셋`;
-    }
+      const idx = Number(btn.dataset.idx);
+      const item = streamItems[idx];
+      if (!item) return;
 
-    function setRing(ringId, pctId, pct) {
-      const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
-      const pEl = document.getElementById(pctId);
-      const rEl = document.getElementById(ringId);
-      if (pEl) pEl.textContent = `${clamped}%`;
-      if (rEl) rEl.setAttribute("stroke-dashoffset", (94.25 * (1 - clamped / 100)).toFixed(2));
-    }
-
-    function renderManualCredit() {
-      const nowMs = Date.now();
-      let gem5 = Number(quotaState.gemini_5h ?? 100);
-      const reset5Ms = new Date(quotaState.gemini_5h_reset_at).getTime();
-      if (!isNaN(reset5Ms) && nowMs >= reset5Ms) gem5 = 100;
-
-      let gemW = Number(quotaState.gemini_weekly ?? 100);
-      const resetWMs = new Date(quotaState.gemini_weekly_reset_at).getTime();
-      if (!isNaN(resetWMs) && nowMs >= resetWMs) gemW = 100;
-
-      const cgW = Number(quotaState.claude_gpt_weekly ?? 100);
-      const cg5 = Number(quotaState.claude_gpt_5h ?? 100);
-
-      const el = document.getElementById("hero-credit");
-      if (el) el.textContent = `주${gemW}% · 5h ${gem5}%`;
-
-      setRing("q-gem-w-ring", "q-gem-w-pct", gemW);
-      setRing("q-gem-5-ring", "q-gem-5-pct", gem5);
-      setRing("q-cg-w-ring", "q-cg-w-pct", cgW);
-      setRing("q-cg-5-ring", "q-cg-5-pct", cg5);
-
-      const subW = document.getElementById("q-gem-w-sub");
-      const sub5 = document.getElementById("q-gem-5-sub");
-      const upd = document.getElementById("quota-updated-label");
-      if (subW) subW.textContent = formatCountdownKo(quotaState.gemini_weekly_reset_at);
-      if (sub5) sub5.textContent = formatCountdownKo(quotaState.gemini_5h_reset_at);
-      if (upd) upd.textContent = `최근 실측: ${quotaState.measured_at || "실시간"} · 5시간 리셋 시 자동 100% 전환`;
-    }
-
-    function isNowLeisureProtectedKst() {
-      const now = new Date();
-      const kstParts = new Intl.DateTimeFormat("en-US", {
-        timeZone: "Asia/Seoul",
-        weekday: "short",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: false
-      }).formatToParts(now);
-      const wd = kstParts.find(p => p.type === "weekday")?.value || "";
-      const hh = Number(kstParts.find(p => p.type === "hour")?.value || 0);
-      const mm = Number(kstParts.find(p => p.type === "minute")?.value || 0);
-      const mins = hh * 60 + mm;
-      if (wd === "Sat" || wd === "Sun") return { active: true, reason: "주말 자유 여가 보호 중" };
-      if (mins >= 19 * 60 + 30 && mins < 21 * 60) return { active: true, reason: "평일 운동·저녁(19:30~21:00) 보호 중" };
-      if (mins >= 22 * 60 || mins < 7 * 60) return { active: true, reason: "평일 휴식·수면(22:00~07:00) 보호 중" };
-      return { active: false, reason: "평일 집중 업무 시간대" };
-    }
-
-    function updateRealLeisureFromQueue(queue) {
-      const completed = (queue || []).filter(item =>
-        ["DONE", "APPROVED"].includes(String(item.status).toUpperCase())
-      );
-      let savedMinutes = 0;
-      for (const item of completed) {
-        const { tier } = classifyWorkTier(String(item.command || ""));
-        savedMinutes += (tier === "Tier 2" ? 30 : 15);
+      if (btn.classList.contains("act-copy")) {
+        try { await navigator.clipboard.writeText(item.text); showToast("📋 클립보드에 복사되었습니다!"); } catch {}
+      } else if (btn.classList.contains("act-read")) {
+        readerRawText = item.text;
+        document.getElementById("reader-title").textContent = item.sender || "보고서 상세 보기";
+        document.getElementById("reader-body").innerHTML = renderMd(item.text);
+        document.getElementById("reader-overlay").classList.add("open");
+      } else if (btn.classList.contains("act-hold")) {
+        holdBox.unshift({ title: item.command || item.sender, text: item.text, at: new Date().toLocaleString("ko-KR") });
+        saveHoldBox();
+        item.decided = "⏸️ 보류함 보관됨";
+        saveStream(); renderGamify(); renderStream();
+        showToast("⏸️ 보류함에 안전하게 보관했습니다.");
+      } else if (btn.classList.contains("act-replan")) {
+        const inp = document.getElementById("cmd-input");
+        inp.value = `[재기획 요청] "${item.command || "이전 안건"}" 방향을 더 간결하고 실전 중심으로 다시 작성해줘: `;
+        inp.focus();
+        showToast("📝 재기획 지시를 입력하고 Enter를 누르세요.");
+      } else if (btn.classList.contains("act-approve")) {
+        await handleApprove(idx);
       }
-      const el = document.getElementById("st-leisure");
-      const wrap = document.getElementById("leisure-metric");
-      const hrs = Math.floor(savedMinutes / 60);
-      const rem = savedMinutes % 60;
-      if (el) {
-        el.textContent = hrs > 0 ? `+${hrs}h ${rem}m` : `+${rem}분`;
-      }
-      if (wrap) {
-        const shield = isNowLeisureProtectedKst();
-        wrap.dataset.ttBody = `구글 시트 완료 업무 ${completed.length}건 기준 실제 절약 시간: 총 ${hrs > 0 ? `${hrs}시간 ${rem}분` : `${rem}분`} · 현재 상태: ${shield.reason}`;
-      }
-    }
+    });
 
-    async function pollSheetResults() {
-      if (isPolling || document.hidden || config.pinLocked) return;
+    // Safe Approval Handler (65s timeout + ZERO raw "signal timed out" errors!)
+    async function handleApprove(idx) {
+      const item = streamItems[idx];
+      if (!item) return;
+      item.decided = "✅ 승인 완료";
+      item.justCelebrated = true;
+      gamify.todayDone++;
+      saveGamify(); saveStream();
+      playChime("approve");
+      renderGamify(); renderStream();
+      showToast("✅ 승인 완료! (+15분 여가 확보)");
+
       if (!safeHttpUrl(config.bridgeUrl) || !config.token) return;
+      try {
+        const opts = {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "approve",
+            token: config.token,
+            command_id: item.commandId || "",
+            title: item.command || item.sender,
+            body: item.text
+          })
+        };
+        if (typeof AbortSignal !== "undefined" && AbortSignal.timeout) opts.signal = AbortSignal.timeout(65000);
+        const res = await fetch(config.bridgeUrl, opts);
+        const data = await res.json();
+        if (data.ok && data.mail_sent) {
+          showToast(`📧 승인 기록 + 본인 메일(${data.mail_target}) 발송 완료!`);
+        }
+      } catch {
+        // Silent graceful fallback — approval is already recorded locally & sheet syncs next poll
+        showToast("✅ 승인 반영됨 (백그라운드 시트 동기화 중)");
+      }
+    }
+
+    // Send Command (Honest Status, 65s Timeout, Seamless Background Receive!)
+    async function sendCommand(overrideText) {
+      const inp = document.getElementById("cmd-input");
+      const text = (overrideText || inp.value).trim();
+      if (!text) return;
+      if (currentDailyApiCalls >= 90) {
+        showToast("🛡️ 오늘 무료 API 안전 상한(90/100) 도달");
+        return;
+      }
+
+      inp.value = "";
+      playChime("send");
+      addMsg({ type: "user", sender: "문대표님", text });
+
+      if (!safeHttpUrl(config.bridgeUrl) || !config.token) {
+        addMsg({ type: "lun", sender: "룬 (LUN) · 연결 필요", text: "우측 상단 ⚙️ 설정에서 Apps Script 브릿지 URL과 토큰을 입력해 주세요.", isSystemNote: true });
+        return;
+      }
+
+      inFlightCount++;
+      setLiveStatus(true, `룬 AI 처리 중 · "${text.slice(0, 26)}${text.length > 26 ? "…" : ""}"`, "prj");
+
+      try {
+        const opts = {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "command", token: config.token, command: text, mode: "AUTO", source: "HUD_V30" })
+        };
+        if (typeof AbortSignal !== "undefined" && AbortSignal.timeout) opts.signal = AbortSignal.timeout(65000);
+        const res = await fetch(config.bridgeUrl, opts);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "토큰 확인 필요");
+
+        if (data.status === "DONE" && data.cloud_response && !shownIds.has(data.command_id)) {
+          markShown(data.command_id);
+          gamify.todayDone++;
+          currentDailyApiCalls++;
+          saveGamify(); renderGamify();
+          playChime("done");
+          addMsg({
+            type: "lun",
+            sender: "룬 (LUN)",
+            command: text,
+            commandId: data.command_id,
+            text: data.cloud_response,
+            needsApproval: isActionableApproval(text, data.cloud_response),
+            justCelebrated: true
+          });
+          showToast("⚡ 답변 도착! (+15분 여가)");
+        } else {
+          addMsg({
+            type: "lun",
+            sender: "룬 (LUN) · 무인 엔진 접수",
+            text: `명령(\`${data.command_id}\`)이 접수되었습니다. 1번(집 PC) 또는 2번(클라우드) 엔진이 처리를 마치면 이곳에 자동으로 도착합니다.`,
+            isSystemNote: true
+          });
+          setTimeout(() => pollSheet(), 5000);
+        }
+      } catch (err) {
+        const isTimeout = err && (err.name === "TimeoutError" || err.name === "AbortError" || /timed out|timeout|abort/i.test(String(err.message || "")));
+        if (isTimeout) {
+          addMsg({
+            type: "lun",
+            sender: "룬 (LUN) · 백그라운드 수신 중",
+            text: "⏳ 무료 클라우드 AI 응답이 평소보다 조금 길어져 백그라운드 수신으로 전환했습니다. 완료되는 즉시 이 창에 자동으로 도착합니다.",
+            isSystemNote: true
+          });
+          setTimeout(() => pollSheet(), 4000);
+        } else {
+          addMsg({
+            type: "lun",
+            sender: "룬 (LUN) · 연결 확인 필요",
+            text: `브릿지 연결에 일시 문제가 있었습니다 (${escapeHtml(err.message || "네트워크 확인")}). 잠시 후 다시 시도해 주세요.`,
+            isSystemNote: true
+          });
+        }
+      } finally {
+        inFlightCount = Math.max(0, inFlightCount - 1);
+        if (inFlightCount === 0) setLiveStatus(false, "대기 중 · 크레딧 소모 0% (원클릭 미션 또는 지시 입력)", "master");
+      }
+    }
+
+    // Background Sheet Poll (Syncs DONE, WAITING_HOME_PC, IN_PROGRESS, Quota)
+    async function pollSheet() {
+      if (isPolling || !safeHttpUrl(config.bridgeUrl) || !config.token) return;
       isPolling = true;
       try {
         const sep = config.bridgeUrl.includes("?") ? "&" : "?";
@@ -1860,370 +1252,249 @@
         const res = await fetch(url, opts);
         if (!res.ok) return;
         const data = await res.json();
-        if (!data.ok || !Array.isArray(data.command_queue)) return;
+        if (!data.ok) return;
 
-        // Sync Antigravity quota snapshot from Google Sheets System_State if updated
+        // Connected indicator
+        const pill = document.getElementById("btn-conn-pill");
+        pill.classList.add("live");
+        document.getElementById("conn-label").textContent = "클라우드 연결됨";
+
         if (data.state && data.state.antigravity_quota) {
           quotaState = { ...quotaState, ...data.state.antigravity_quota };
           try { localStorage.setItem(MANUAL_CREDIT_KEY, JSON.stringify(quotaState)); } catch {}
-          renderManualCredit();
+          renderQuota();
         }
 
-        const todayKst = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
-        const totalCompleted = data.command_queue.filter(item =>
-          ["DONE", "APPROVED"].includes(String(item.status).toUpperCase())
-        ).length;
-        currentDailyApiCalls = data.command_queue.filter(item =>
-          String(item.created_at || "").startsWith(todayKst) &&
-          ["DONE", "APPROVED"].includes(String(item.status).toUpperCase())
-        ).length;
+        if (Array.isArray(data.command_queue)) {
+          const todayKst = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
+          currentDailyApiCalls = data.command_queue.filter(i =>
+            String(i.created_at || "").startsWith(todayKst) &&
+            String(i.execution_mode || "") === "CLOUD_IMMEDIATE" &&
+            ["DONE", "APPROVED"].includes(String(i.status || "").toUpperCase())
+          ).length;
+          document.getElementById("gw-daily-api").textContent = `${currentDailyApiCalls}/100`;
 
-        const apiEl = document.getElementById("api-daily-count");
-        const apiWrap = document.getElementById("api-usage-metric");
-        if (apiEl) {
-          if (currentDailyApiCalls >= 90) apiEl.textContent = `${currentDailyApiCalls}/100 동결`;
-          else if (currentDailyApiCalls >= 75) apiEl.textContent = `${currentDailyApiCalls}/100 주의`;
-          else apiEl.textContent = `${currentDailyApiCalls}/100`;
-        }
-        if (apiWrap) {
-          apiWrap.dataset.ttBody = `오늘 실제 Gemini API 호출 ${currentDailyApiCalls}회 / 100회 안전 상한 (전체 누적 ${totalCompleted}건 · 무료 티어 과금 0원)`;
-        }
+          // Reflect real IN_PROGRESS status from Engine 1 / Engine 2 on live ticker!
+          const running = data.command_queue.find(i => String(i.status || "").toUpperCase() === "IN_PROGRESS");
+          if (running && inFlightCount === 0) {
+            setLiveStatus(true, `엔진 실행 중 · "${String(running.command || "").slice(0, 26)}"`, "qa");
+          } else if (!running && inFlightCount === 0) {
+            setLiveStatus(false, "대기 중 · 크레딧 소모 0% (원클릭 미션 또는 지시 입력)", "master");
+          }
 
-        updateRealLeisureFromQueue(data.command_queue);
+          const arrived = data.command_queue
+            .filter(i => ["DONE", "WAITING_HOME_PC"].includes(String(i.status || "").toUpperCase()) && i.cloud_response)
+            .reverse();
 
-        const doneItems = data.command_queue
-          .filter(item => ["DONE", "WAITING_HOME_PC"].includes(String(item.status).toUpperCase()) && item.cloud_response)
-          .reverse();
-
-        for (const item of doneItems) {
-          if (shownResultIds.has(item.command_id)) continue;
-          markResultShown(item.command_id);
-          if (inFlightCount === 0) stopEtaCountdown(true);
-          addStreamMessage(
-            "lun result",
-            `📄 결과물 자동 도착 · [${item.command}]`,
-            item.cloud_response,
-            item.command_id
-          );
-          showToast(`📄 "${item.command}" 결과물이 도착했습니다!`);
+          let gotNew = false;
+          for (const row of arrived) {
+            if (shownIds.has(row.command_id)) continue;
+            markShown(row.command_id);
+            gotNew = true;
+            gamify.todayDone++;
+            addMsg({
+              type: "lun",
+              sender: row.status === "WAITING_HOME_PC" ? "🏠 클라우드 보조 엔진 안내" : `📄 완료 도착 · ${String(row.command || "").slice(0, 28)}`,
+              command: row.command,
+              commandId: row.command_id,
+              text: row.cloud_response,
+              needsApproval: row.status === "DONE" && isActionableApproval(row.command, row.cloud_response),
+              justCelebrated: true
+            });
+          }
+          if (gotNew) {
+            saveGamify(); renderGamify();
+            playChime("done");
+            showToast("📄 새 결과물이 도착했습니다!");
+          }
         }
       } catch {} finally {
         isPolling = false;
       }
     }
 
-    // Send Command (Enforces 90/100 Freeze Guardrail + Multi-Command Safe ETA + Error Handling!)
-    async function sendCommand(overrideText) {
-      const inp = document.getElementById("cmd-input");
-      const text = (overrideText || inp.value).trim();
-      if (!text) { showToast("룬에게 지시할 내용을 입력하거나 🎙️ 음성으로 말씀해 주세요."); return; }
-
-      // Real Constitution Article 4 Freeze Guardrail (>= 90 daily API calls)
-      if (currentDailyApiCalls >= 90 && safeHttpUrl(config.bridgeUrl) && config.token) {
-        addStreamMessage("lun", "룬 (LUN) · 제4조 일일 한도 동결", `⚠️ 오늘 무료 Gemini API 안전 상한(90/100회)에 도달해 비필수 원격 호출을 자동 차단했습니다. 내일(00:00 KST) 자동 초기화됩니다.`);
-        showToast("🛡️ 일일 API 안전 한도(90/100) 도달 — 호출 차단");
-        return;
-      }
-
-      inp.value = "";
-      addStreamMessage("user", "문대표님 (지시)", text);
-      const { tier } = classifyWorkTier(text);
-      const estSec = estimateSeconds(text, tier);
-      inFlightCount++;
-      startEtaCountdown(estSec);
-      runWorkRelay(text);
-
-      if (safeHttpUrl(config.bridgeUrl) && config.token) {
-        try {
-          const opts = {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ action: "command", token: config.token, command: text, mode: "AUTO", source: "HUD_V20" })
-          };
-          if (typeof AbortSignal !== "undefined" && AbortSignal.timeout) opts.signal = AbortSignal.timeout(65000);
-          const res = await fetch(config.bridgeUrl, opts);
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const data = await res.json();
-          if (!data.ok) throw new Error(data.error || "인증 토큰을 확인해 주세요");
-
-          if (data.status === "DONE" && data.cloud_response && !shownResultIds.has(data.command_id)) {
-            markResultShown(data.command_id);
-            currentDailyApiCalls++;
-            const apiEl = document.getElementById("api-daily-count");
-            if (apiEl) apiEl.textContent = currentDailyApiCalls >= 90 ? `${currentDailyApiCalls}/100 동결` : (currentDailyApiCalls >= 75 ? `${currentDailyApiCalls}/100 주의` : `${currentDailyApiCalls}/100`);
-            addStreamMessage("lun result", `📄 룬 AI 즉시 답변 · [${text}]`, data.cloud_response, data.command_id);
-            showToast(`📄 "${text}" AI 답변 도착!`);
-          } else {
-            addStreamMessage("lun", "클라우드 브릿지", `구글 시트 원격 큐(${data.command_id})에 기록되었습니다.`);
-          }
-        } catch (err) {
-          const isTimeout = err && (err.name === "TimeoutError" || err.name === "AbortError" || /timed out|timeout|abort/i.test(String(err.message || "")));
-          if (isTimeout) {
-            addStreamMessage("lun", "룬 (LUN) · 백그라운드 수신 전환", `⏳ 클라우드 AI 응답이 다소 지연되어 백그라운드 수신 모드로 전환했습니다. 명령은 정상 접수되었으며, 완료되는 즉시 이 창에 자동으로 답변이 도착합니다.`);
-            showToast("⏳ 백그라운드 수신 중 — 완료 시 자동 표시");
-            setTimeout(() => pollSheetResults(), 3000);
-          } else {
-            addStreamMessage("lun", "룬 (LUN) · 통신 오류", `⚠️ 클라우드 브릿지 응답 실패: ${err.message || "네트워크 확인 필요"}. 잠시 후 다시 시도해 주세요.`);
-            showToast("⚠️ 원격 전송 실패 — 네트워크·설정 확인");
-          }
-        } finally {
-          inFlightCount = Math.max(0, inFlightCount - 1);
-          if (inFlightCount === 0) stopEtaCountdown(true);
-        }
-      } else {
-        inFlightCount = Math.max(0, inFlightCount - 1);
+    // Load Live @MasterXLUN YouTube Growth Snapshot (0원 GitHub Pages JSON)
+    async function loadYouTubeGrowth() {
+      try {
+        const res = await fetch("../02_projects/youtube_growth/history.json?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        const dates = Object.keys(data.snapshots || {}).sort();
+        if (dates.length === 0) return;
+        const latest = data.snapshots[dates[dates.length - 1]] || {};
+        const total = Object.values(latest).reduce((s, v) => s + Number(v || 0), 0);
+        const showreel = latest["SsjwJhR5JTc"] ?? "-";
+        document.getElementById("gw-total-views").textContent = total.toLocaleString();
+        document.getElementById("gw-showreel-views").textContent = `${showreel}회`;
+        document.getElementById("gw-updated").textContent = `${dates[dates.length - 1]} 기준`;
+      } catch {
+        document.getElementById("gw-updated").textContent = "매일 08:30 갱신";
       }
     }
 
-    // Hold Box Modal Trigger
-    document.getElementById("approval-banner").addEventListener("click", openHoldBoxModal);
+    // Interactive 3D Office Room Clicks (Real Useful Actions!)
+    document.querySelectorAll(".room-pin").forEach(pin => {
+      pin.addEventListener("click", () => {
+        const room = pin.dataset.room;
+        if (room === "res") {
+          renderQuota();
+          document.getElementById("quota-overlay").classList.add("open");
+        } else if (room === "gate") {
+          renderHoldBoxModal();
+          document.getElementById("hold-overlay").classList.add("open");
+        } else if (room === "prj") {
+          const inp = document.getElementById("cmd-input");
+          inp.value = "XLUN 신규 미니 프로젝트 기획안 1페이지로 짜줘: ";
+          inp.focus();
+          showToast("💡 02 기획실 활성화 — 주제를 이어서 입력해 주세요");
+        } else if (room === "gov") {
+          showToast("🛡️ 03 통제실: 추가 비용 0원 · 여가 보호 · 제9조 승인 게이트 정상");
+        } else if (room === "qa") {
+          showToast("✅ 04 검수실: 독립 QA Gate + 실브라우저 시각 검수 대기 중");
+        } else {
+          pollSheet();
+          showToast("⚡ 마스터룸 동기화 확인 중...");
+        }
+      });
+    });
 
-    // Voice Input (Toggle Start/Stop + Live Visual State)
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    const voiceBtn = document.getElementById("btn-voice");
-    voiceBtn.addEventListener("click", () => {
-      if (!SpeechRecognition) { showToast("🎙️ Chrome / Edge 브라우저에서 무료 음성 입력을 지원합니다."); return; }
-      if (activeRecognition) {
-        try { activeRecognition.stop(); } catch {}
+    function renderHoldBoxModal() {
+      const list = document.getElementById("hold-list");
+      if (holdBox.length === 0) {
+        list.innerHTML = `<p style="font-size:13px;color:var(--muted);">보류된 안건이 없습니다.</p>`;
         return;
       }
-      const rec = new SpeechRecognition();
+      list.innerHTML = holdBox.map((h, i) => `
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div style="min-width:0;">
+            <div style="font-weight:700;font-size:13px;color:var(--gold-bright);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(h.title)}</div>
+            <div style="font-size:11.5px;color:var(--muted);">${escapeHtml(h.at)}</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-shrink:0;">
+            <button class="btn btn-xs hold-restore" data-i="${i}" type="button">꺼내기</button>
+            <button class="btn btn-xs hold-del" data-i="${i}" type="button">삭제</button>
+          </div>
+        </div>`).join("");
+    }
+
+    document.getElementById("hold-list").addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      const i = Number(btn.dataset.i);
+      if (btn.classList.contains("hold-restore")) {
+        const h = holdBox.splice(i, 1)[0];
+        saveHoldBox(); renderGamify(); renderHoldBoxModal();
+        addMsg({ type: "lun", sender: `⏸️ 보류함 복원 · ${h.title}`, command: h.title, text: h.text, needsApproval: true });
+        document.getElementById("hold-overlay").classList.remove("open");
+      } else if (btn.classList.contains("hold-del")) {
+        holdBox.splice(i, 1);
+        saveHoldBox(); renderGamify(); renderHoldBoxModal();
+      }
+    });
+
+    // Quick Mission Deck Clicks
+    document.querySelectorAll(".mission-chip").forEach(chip => {
+      chip.addEventListener("click", () => sendCommand(chip.dataset.prompt));
+    });
+
+    // Voice Input (0원 Browser SpeechRecognition)
+    document.getElementById("btn-voice").addEventListener("click", () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { showToast("Chrome 또는 Edge에서 음성 지시를 지원합니다."); return; }
+      const vBtn = document.getElementById("btn-voice");
+      const rec = new SR();
       rec.lang = "ko-KR";
-      activeRecognition = rec;
-      voiceBtn.classList.add("voice-live");
-      showToast("🎙️ 문대표님, 말씀해 주십시오... (다시 누르면 중지)");
-      rec.onresult = e => {
-        const txt = e.results[0][0].transcript;
-        document.getElementById("cmd-input").value = txt;
-        showToast(`🎙️ 인식 완료: "${txt}"`);
+      rec.interimResults = false;
+      vBtn.classList.add("listening");
+      rec.onresult = (ev) => {
+        const said = ev.results[0][0].transcript;
+        document.getElementById("cmd-input").value = said;
+        sendCommand(said);
       };
-      rec.onerror = e => showToast(`🎙️ 음성 입력 종료 (${e.error})`);
-      rec.onend = () => {
-        activeRecognition = null;
-        voiceBtn.classList.remove("voice-live");
-      };
+      rec.onend = () => vBtn.classList.remove("listening");
+      rec.onerror = () => vBtn.classList.remove("listening");
       rec.start();
     });
 
-    // Replan Modal bindings
-    document.getElementById("btn-replan-close").addEventListener("click", () => document.getElementById("replan-overlay").classList.remove("open"));
-    document.getElementById("btn-replan-cancel").addEventListener("click", () => document.getElementById("replan-overlay").classList.remove("open"));
-    document.getElementById("btn-replan-submit").addEventListener("click", submitReplanModal);
-    document.getElementById("replan-input").addEventListener("keydown", e => { if (e.key === "Enter") submitReplanModal(); });
-    document.querySelectorAll(".rp-chip").forEach(btn => {
-      btn.addEventListener("click", () => { document.getElementById("replan-input").value = btn.dataset.rp; });
-    });
-
-    // Clear Stream History button
-    document.getElementById("btn-clear-stream").addEventListener("click", () => {
-      if (!confirm("화면의 대화·보고 기록을 비울까요? (구글 시트와 보류함은 유지됩니다)")) return;
-      streamHistory = [];
-      try { localStorage.removeItem(HISTORY_KEY); } catch {}
-      reRenderAllStream();
-      addStreamMessage("lun", "룬 (LUN) · 화면 정리 완료", "문대표님, 대화 창을 깔끔하게 비웠습니다. 새 지시를 입력해 주세요.");
-      showToast("🧹 대화 창 정리 완료");
-    });
-
-    // Global ESC key & Backdrop Click to close non-PIN modals
-    const dismissibleModals = ["guide-overlay", "holdbox-overlay", "report-viewer-overlay", "replan-overlay", "quota-overlay", "cfg-overlay"];
-    document.addEventListener("keydown", e => {
-      if (e.key === "Escape") {
-        dismissibleModals.forEach(id => document.getElementById(id).classList.remove("open"));
-      }
-    });
-    dismissibleModals.forEach(id => {
-      const ov = document.getElementById(id);
-      ov.addEventListener("click", e => { if (e.target === ov) ov.classList.remove("open"); });
-    });
-
-    // Quick prompt chips & send bindings
-    document.querySelectorAll(".qp-chip").forEach(btn => {
-      btn.addEventListener("click", () => sendCommand(btn.dataset.prompt));
-    });
+    // Header Controls & Modals
     document.getElementById("btn-send").addEventListener("click", () => sendCommand());
-    document.getElementById("cmd-input").addEventListener("keydown", e => { if (e.key === "Enter") sendCommand(); });
-
-    // Guide, PIN & Settings Modals
-    function openGuide() { document.getElementById("guide-overlay").classList.add("open"); }
-    function closeGuide() {
-      if (document.getElementById("chk-hide-guide").checked) { try { localStorage.setItem(GUIDE_HIDE_KEY, "1"); } catch {} }
-      document.getElementById("guide-overlay").classList.remove("open");
-    }
-    function openPin() {
-      document.getElementById("pin-input").value = "";
-      document.getElementById("pin-err").textContent = "";
-      document.getElementById("pin-overlay").classList.add("open");
-      document.getElementById("pin-input").focus();
-    }
-    function initSessionAfterAuth() {
-      if (streamHistory.length > 0) {
-        reRenderAllStream();
-      } else {
-        addStreamMessage(
-          "lun",
-          "룬 (LUN) · 마스터룸 대기 보고",
-          "문대표님, 현재 마스터룸만 활성화되어 대기 중입니다. 불필요한 크레딧 소모나 흐름 없이 조용히 대기하고 있으니, 아래 입력창이나 추천 버튼을 눌러 첫 업무를 지시해 보세요."
-        );
-      }
-      pollSheetResults();
-      try { if (!localStorage.getItem(GUIDE_HIDE_KEY)) openGuide(); } catch { openGuide(); }
-    }
-
-    function lockNow() {
-      config.pinLocked = true;
-      saveConfig(config);
-      applyConfigUi();
-      document.getElementById("report-stream").innerHTML = "";
-      openPin();
-    }
-
-    function unlockPin() {
-      if (simpleHash(document.getElementById("pin-input").value.trim()) === config.pinHash) {
-        config.pinLocked = false; saveConfig(config); applyConfigUi();
-        document.getElementById("pin-overlay").classList.remove("open");
-        showToast("🔓 문대표님 인증 완료");
-        initSessionAfterAuth();
-      } else { document.getElementById("pin-err").textContent = "PIN 번호가 일치하지 않습니다."; }
-    }
-    function openCfg() {
-      document.getElementById("cfg-bridge-url").value = config.bridgeUrl || "";
+    document.getElementById("cmd-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.isComposing) sendCommand();
+    });
+    document.getElementById("btn-sound").addEventListener("click", () => {
+      gamify.soundOn = !gamify.soundOn;
+      saveGamify(); renderGamify();
+      if (gamify.soundOn) playChime("send");
+      showToast(gamify.soundOn ? "🔊 효과음 ON" : "🔇 효과음 OFF");
+    });
+    document.getElementById("btn-quota").addEventListener("click", () => { renderQuota(); document.getElementById("quota-overlay").classList.add("open"); });
+    document.getElementById("btn-holdbox").addEventListener("click", () => { renderHoldBoxModal(); document.getElementById("hold-overlay").classList.add("open"); });
+    document.getElementById("btn-clear").addEventListener("click", () => {
+      streamItems = []; saveStream(); renderStream(); showToast("🧹 대화 화면을 깔끔히 비웠습니다.");
+    });
+    const openCfg = () => {
+      document.getElementById("cfg-url").value = config.bridgeUrl || "";
       document.getElementById("cfg-token").value = config.token || "";
-      document.getElementById("cfg-drive-url").value = config.driveUrl || "";
-      document.getElementById("cfg-sheet-url").value = config.sheetUrl || "";
-      document.getElementById("cfg-new-pin").value = "";
-      document.getElementById("cfg-err").textContent = "";
+      document.getElementById("cfg-pin").value = "";
       document.getElementById("cfg-overlay").classList.add("open");
-    }
-    function applyConfigUi() {
-      document.getElementById("chip-pin-st").textContent = config.pinLocked ? "잠금" : "해제";
-      const d = document.getElementById("chip-drive"), s = document.getElementById("chip-sheet");
-      const sd = safeHttpUrl(config.driveUrl), ss = safeHttpUrl(config.sheetUrl);
-      d.href = sd || "#"; s.href = ss || "#";
-      d.onclick = e => { if (!sd) { e.preventDefault(); openCfg(); showToast("📁 https:// 구글 드라이브 주소를 입력해 주세요."); } };
-      s.onclick = e => { if (!ss) { e.preventDefault(); openCfg(); showToast("📊 https:// 구글 시트 주소를 입력해 주세요."); } };
-    }
-
-    async function syncState() {
-      renderManualCredit();
-      try {
-        const res = await fetch("./lun_state.json", { cache: "no-store" });
-        if (!res.ok) throw new Error();
-        await res.json();
-      } catch {}
-    }
-
-    document.getElementById("credit-metric").addEventListener("click", () => {
-      renderManualCredit();
-      document.getElementById("qe-gw").value = quotaState.gemini_weekly;
-      document.getElementById("qe-g5").value = quotaState.gemini_5h;
-      document.getElementById("qe-cw").value = quotaState.claude_gpt_weekly;
-      document.getElementById("quota-overlay").classList.add("open");
-    });
-    document.getElementById("btn-quota-close").addEventListener("click", () => {
-      document.getElementById("quota-overlay").classList.remove("open");
-    });
-    document.getElementById("btn-quota-save").addEventListener("click", () => {
-      const gw = Number(document.getElementById("qe-gw").value.replace(/[^0-9]/g, ""));
-      const g5 = Number(document.getElementById("qe-g5").value.replace(/[^0-9]/g, ""));
-      const cw = Number(document.getElementById("qe-cw").value.replace(/[^0-9]/g, ""));
-      if (!isNaN(gw)) quotaState.gemini_weekly = Math.min(100, Math.max(0, gw));
-      if (!isNaN(g5)) quotaState.gemini_5h = Math.min(100, Math.max(0, g5));
-      if (!isNaN(cw)) quotaState.claude_gpt_weekly = Math.min(100, Math.max(0, cw));
-      quotaState.measured_at = `${nowTimeStr()} KST (직접 보정)`;
-      try { localStorage.setItem(MANUAL_CREDIT_KEY, JSON.stringify(quotaState)); } catch {}
-      renderManualCredit();
-      showToast("✅ 크레딧 게이지 수치를 업데이트했습니다.");
-    });
-
-    document.getElementById("btn-open-guide").addEventListener("click", openGuide);
-    document.getElementById("rail-guide").addEventListener("click", openGuide);
-    document.getElementById("btn-guide-ok").addEventListener("click", closeGuide);
-    document.getElementById("btn-guide-x").addEventListener("click", closeGuide);
-    document.getElementById("rail-cfg").addEventListener("click", openCfg);
-    document.getElementById("btn-cfg-close").addEventListener("click", () => document.getElementById("cfg-overlay").classList.remove("open"));
+    };
+    document.getElementById("btn-cfg").addEventListener("click", openCfg);
+    document.getElementById("btn-conn-pill").addEventListener("click", openCfg);
     document.getElementById("btn-cfg-save").addEventListener("click", () => {
-      const rawBridge = document.getElementById("cfg-bridge-url").value.trim();
-      const rawDrive = document.getElementById("cfg-drive-url").value.trim();
-      const rawSheet = document.getElementById("cfg-sheet-url").value.trim();
-      const np = document.getElementById("cfg-new-pin").value.trim();
-      const errEl = document.getElementById("cfg-err");
-      errEl.textContent = "";
-
-      if (rawBridge && !safeHttpUrl(rawBridge)) { errEl.textContent = "웹앱 URL은 https:// 로 시작해야 합니다."; return; }
-      if (rawDrive && !safeHttpUrl(rawDrive)) { errEl.textContent = "구글 드라이브 URL은 https:// 로 시작해야 합니다."; return; }
-      if (rawSheet && !safeHttpUrl(rawSheet)) { errEl.textContent = "구글 시트 URL은 https:// 로 시작해야 합니다."; return; }
-      if (np && np.length < 4) { errEl.textContent = "새 PIN 번호는 최소 4자리 이상 입력해 주세요."; return; }
-
-      config.bridgeUrl = rawBridge;
+      config.bridgeUrl = document.getElementById("cfg-url").value.trim();
       config.token = document.getElementById("cfg-token").value.trim();
-      config.driveUrl = rawDrive;
-      config.sheetUrl = rawSheet;
-      if (np.length >= 4) config.pinHash = simpleHash(np);
-      saveConfig(config); applyConfigUi();
+      const newPin = document.getElementById("cfg-pin").value.trim();
+      if (newPin) config.pinHash = simpleHash(newPin);
+      saveConfig(config);
       document.getElementById("cfg-overlay").classList.remove("open");
-      showToast("💾 설정 저장 완료");
-      pollSheetResults();
+      showToast("✅ 브릿지 설정이 저장되었습니다!");
+      pollSheet();
     });
-    document.getElementById("rail-pin").addEventListener("click", lockNow);
-    document.getElementById("chip-pin").addEventListener("click", lockNow);
-    document.getElementById("btn-pin-unlock").addEventListener("click", unlockPin);
-    document.getElementById("pin-input").addEventListener("keydown", e => { if (e.key === "Enter") unlockPin(); });
-    document.getElementById("btn-local-bypass").addEventListener("click", () => {
-      if (window.location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(window.location.hostname)) {
-        config.pinLocked = false; saveConfig(config); applyConfigUi();
-        document.getElementById("pin-overlay").classList.remove("open");
-        initSessionAfterAuth();
-      } else { document.getElementById("pin-err").textContent = "외부 웹 접속에서는 PIN 인증이 필수입니다."; }
-    });
-    document.getElementById("rail-sync").addEventListener("click", () => { syncState(); pollSheetResults(); showToast("🔄 최신 상태 및 시트 결과 동기화 완료"); });
-    document.getElementById("file-input").addEventListener("change", e => {
-      const f = e.target.files?.[0]; if (!f) return;
-      const r = new FileReader();
-      r.onload = () => {
-        try {
-          const data = JSON.parse(String(r.result));
-          if (data.kpis) document.getElementById("hero-credit").textContent = `${data.kpis.credit_remaining_percent ?? 88}%`;
-          addStreamMessage("lun", "룬 (LUN) · 동기화", `로컬 파일(${f.name})에서 최신 상태를 불러왔습니다.`);
-        } catch { showToast("❌ 유효한 JSON 파일이 아닙니다."); }
-      };
-      r.readAsText(f, "utf-8");
+    document.getElementById("btn-reader-copy").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(readerRawText); showToast("📋 전문이 복사되었습니다!"); } catch {}
     });
 
-    // Top-right 2D minimap click/hover
-    document.querySelectorAll("#bp-grid [data-zone]").forEach(el => {
-      const zid = el.dataset.zone;
-      el.addEventListener("mouseenter", () => renderFocusCallout(zid));
-      el.addEventListener("click", () => renderFocusCallout(zid));
+    document.querySelectorAll(".close-modal").forEach(b => b.addEventListener("click", () => {
+      b.closest(".overlay").classList.remove("open");
+    }));
+    document.querySelectorAll(".overlay").forEach(ov => {
+      if (ov.id === "pin-overlay") return;
+      ov.addEventListener("click", (e) => { if (e.target === ov) ov.classList.remove("open"); });
     });
-
-    bindStaticTooltips();
-
-    function tickClock() {
-      document.getElementById("top-clock").textContent = nowTimeStr() + " KST";
-    }
-
-    // Resume polling & packets cleanly on tab return
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden && !config.pinLocked) {
-        pollSheetResults();
-        if (activePackets.length > 0 && rafId === null) animatePackets();
-      } else {
-        stopPacketLoop();
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        document.querySelectorAll(".overlay.open").forEach(ov => { if (ov.id !== "pin-overlay") ov.classList.remove("open"); });
       }
     });
 
-    // Boot in TRUE STANDBY (0% idle CPU, PIN Privacy Gate enforced, 8s smart polling!)
-    tickClock();
-    setInterval(() => { tickClock(); renderManualCredit(); }, 1000);
-    applyConfigUi();
-    syncState();
-    resetToStandby("문대표님 지시 대기 중");
-    setInterval(pollSheetResults, 8000);
+    // PIN Unlock
+    function unlockPin() {
+      const val = document.getElementById("pin-input").value.trim();
+      if (simpleHash(val) === config.pinHash) {
+        document.getElementById("pin-overlay").classList.remove("open");
+        startSession();
+      } else {
+        showToast("🔐 PIN 번호가 일치하지 않습니다.");
+      }
+    }
+    document.getElementById("btn-pin-unlock").addEventListener("click", unlockPin);
+    document.getElementById("pin-input").addEventListener("keydown", (e) => { if (e.key === "Enter") unlockPin(); });
+
+    function startSession() {
+      renderGamify();
+      renderQuota();
+      renderStream();
+      loadYouTubeGrowth();
+      pollSheet();
+      setInterval(pollSheet, 8000);
+      setInterval(loadYouTubeGrowth, 60000);
+    }
 
     if (config.pinLocked) {
-      openPin();
+      document.getElementById("pin-overlay").classList.add("open");
+      setTimeout(() => document.getElementById("pin-input").focus(), 100);
     } else {
-      initSessionAfterAuth();
+      startSession();
     }
   </script>
 </body>

@@ -89,8 +89,14 @@ function Update-CommandStatus($cmdId, $status, $responseText) {
 
 function Start-AntigravityTask($task) {
   $cmdId   = [string]$task.command_id
-  $cmdText = [string]$task.command_text
+  $cmdText = if ($task.command) { [string]$task.command } else { [string]$task.command_text }
   $created = [string]$task.created_at
+  if (-not $cmdText.Trim()) {
+    Write-Log "SKIP: 빈 명령 무시 [$cmdId]"
+    $seenIds[$cmdId] = $true
+    Save-SeenIds
+    return
+  }
 
   Write-Log "DISPATCH: 새 실물 작업 감지 [$cmdId] -> $cmdText"
 

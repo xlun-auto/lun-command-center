@@ -111,7 +111,8 @@ async function main() {
 
   for (const task of data.tasks) {
     const cmdId = String(task.command_id || '');
-    const cmdText = String(task.command_text || '');
+    const cmdText = String(task.command || task.command_text || '').trim();
+    if (!cmdText) continue;
     const createdMs = parseKstOrIso(task.created_at);
     const ageSec = createdMs ? Math.floor((nowMs - createdMs) / 1000) : 999;
 
@@ -152,7 +153,18 @@ async function main() {
     const fileName = `${cmdId}.${ext}`;
     const filePath = path.join(outDir, fileName);
 
-    const generated = await callGemini(cmdText, isHtml);
+    let generated = '';
+    try {
+      generated = await callGemini(cmdText, isHtml);
+    } catch (err) {
+      console.error(`Cloud Worker Gemini failed [${cmdId}]:`, err.message);
+      await updateCommand(
+        cmdId,
+        'PENDING_LOCAL',
+        '⏳ [클라우드 보조 엔진(2번)] 무료 Gemini API 일시 혼잡으로 집 PC(1번 엔진) 대기열로 안전 복구했습니다.'
+      );
+      continue;
+    }
     fs.writeFileSync(filePath, generated, 'utf8');
     createdFiles++;
 
