@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>룬(LUN) 커맨드 센터 v1.8.2 — 지능형 Tier 분기 &amp; 결과 자동 보고</title>
+  <title>룬(LUN) 커맨드 센터 v1.8.3 — 지능형 Tier 분기 &amp; 결과 자동 보고</title>
   <style>
     :root {
       --bg-void: #0B0D12;
@@ -577,7 +577,7 @@
       <div class="stage-top-left">
         <div class="stage-title-bar">
           <div class="stage-title-text"><span>룬(LUN)</span> 커맨드 센터</div>
-          <span class="stage-ver">v1.8.2</span>
+          <span class="stage-ver">v1.8.3</span>
         </div>
         <button id="btn-open-guide" class="pill-btn gold" type="button" data-tt-title="사용법 가이드" data-tt-body="30초 만에 릴레이 작동 방식을 확인합니다." data-tt-hint="클릭하여 열기">❓ 사용법</button>
         <div class="stage-tag"><span id="stage-dot" class="gold-dot"></span><span id="stage-mode-text">마스터룸 대기 중 · 지시를 기다리고 있습니다</span></div>
@@ -979,7 +979,7 @@
     // Smart Tier Classification (Article 6): Tier 1 (2-step lightweight) vs Tier 2 (full 4-dept)
     function classifyWorkTier(commandText) {
       const approvalKeywords = ["승인", "결재", "게시", "배포", "발송", "이메일", "결제", "출정", "삭제"];
-      const tier2Keywords = ["프로젝트", "수익화", "구축", "개발", "파이프라인", "시스템", "아키텍처", "자동화", "상품", "런칭"];
+      const tier2Keywords = ["프로젝트", "수익화", "구축", "개발", "파이프라인", "아키텍처", "자동화", "상품", "런칭"];
       const needsApproval = approvalKeywords.some(k => commandText.includes(k));
       const isTier2 = needsApproval || tier2Keywords.some(k => commandText.includes(k));
       return { tier: isTier2 ? "Tier 2" : "Tier 1", needsApproval };
