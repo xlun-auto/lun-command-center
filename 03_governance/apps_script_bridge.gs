@@ -79,6 +79,31 @@ function testGeminiBridge() {
   return reply;
 }
 
+/**
+ * 캐시된 구형 OAuth 권한 초기화 (신규 권한 재승인 트리거용)
+ */
+function resetAuth() {
+  ScriptApp.invalidateAuth();
+}
+
+/**
+ * 문대표님 본인 메일(sgstarceo@gmail.com) 1건 테스트 발송 및 메일 권한 확인용
+ */
+function testSelfMail() {
+  const me = Session.getEffectiveUser().getEmail();
+  const subject = '[XLUN 시스템 테스트] 룬(LUN) 다이렉트 메일 정상 발신 확인';
+  const body =
+    '문대표님, 안녕하십니까. AI 오케스트레이터 룬(LUN)입니다.\n\n' +
+    '방금 승인하신 다이렉트 메일 발송 엔진 테스트 메일입니다.\n' +
+    '• 발송 시각: ' + nowIso_() + '\n' +
+    '• 수신 계정: ' + me + ' (본인 전용 안전 발송)\n' +
+    '• 추가 비용: 0원 (Google Apps Script 무료 쿼터)\n\n' +
+    '이 메일이 받은편지함에 정상 도착했다면 룬(LUN) 메일 발송 엔진 개통이 완료된 것입니다.';
+  MailApp.sendEmail(me, subject, body);
+  Logger.log('SELF_MAIL_SENT_TO: ' + me);
+  return me;
+}
+
 function ensureInitialized_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   if (!ss.getSheetByName(SHEET_NAMES.QUEUE) ||
@@ -145,6 +170,10 @@ function doPost(e) {
 
     if (action === 'command') {
       return handleCommandEnqueue_(body);
+    }
+
+    if (action === 'approve') {
+      return handleApprove_(body);
     }
 
     if (action === 'sync_out') {
@@ -275,6 +304,70 @@ function callGeminiFlash_(commandText) {
     }
   }
   return '';
+}
+
+/**
+ * 문대표님 보고서 [✅ 승인] 시트 실시간 기록 + 메일 발송 요청 시 본인 메일 안전 발송
+ */
+function handleApprove_(body) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const qSheet = ss.getSheetByName(SHEET_NAMES.QUEUE);
+  const now = nowIso_();
+  const cmdId = String(body.command_id || '');
+  const title = String(body.title || '승인된 안건');
+  const reportBody = String(body.body || '');
+
+  // 기존 행이 있으면 Status를 APPROVED로 갱신, 없으면 새 승인 로그 행 추가
+  let updated = false;
+  if (cmdId && qSheet.getLastRow() >= 2) {
+    const vals = qSheet.getRange(2, 1, qSheet.getLastRow() - 1, 8).getValues();
+    for (var i = 0; i < vals.length; i++) {
+      if (String(vals[i][0]) === cmdId) {
+        qSheet.getRange(i + 2, 6).setValue('APPROVED');
+        qSheet.getRange(i + 2, 8).setValue(now);
+        updated = true;
+        break;
+      }
+    }
+  }
+  if (!updated) {
+    const rand = Math.floor(100 + Math.random() * 900);
+    const appId = 'APP-' + Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyyMMdd-HHmmss') + '-' + rand;
+    qSheet.appendRow([appId, now, 'HUD_APPROVE', title, 'CLOUD_IMMEDIATE', 'APPROVED', reportBody.slice(0, 1000), now]);
+  }
+
+  // 제9조 안전장치: 메일 발송 관련 승인 시 오직 문대표님 본인 메일 계정으로만 발송
+  let mailSent = false;
+  let mailTarget = '';
+  const combined = title + ' ' + reportBody;
+  if (combined.indexOf('메일') !== -1 || combined.indexOf('발송') !== -1) {
+    try {
+      const me = Session.getEffectiveUser().getEmail();
+      if (me) {
+        MailApp.sendEmail(
+          me,
+          '[XLUN · 룬(LUN) 승인 발송] ' + title.slice(0, 60),
+          '문대표님께서 승인하신 보고서 내용입니다.\n\n' +
+          '• 승인 시각: ' + now + '\n' +
+          '• 수신 계정: ' + me + ' (본인 전용 안전 발송)\n\n' +
+          '----------------------------------------\n' +
+          reportBody
+        );
+        mailSent = true;
+        mailTarget = me;
+      }
+    } catch (e) {
+      Logger.log('MAIL_ERR: ' + String(e));
+    }
+  }
+
+  return jsonResponse_({
+    ok: true,
+    status: 'APPROVED',
+    mail_sent: mailSent,
+    mail_target: mailTarget,
+    approved_at: now,
+  });
 }
 
 /**

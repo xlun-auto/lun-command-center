@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>룬(LUN) 커맨드 센터 v1.9 — 보고서 인라인 결재 &amp; 보류함</title>
+  <title>룬(LUN) 커맨드 센터 v1.9.1 — 승인 시트 연동 &amp; 메일 발송</title>
   <style>
     :root {
       --bg-void: #0B0D12;
@@ -718,7 +718,7 @@
       <div class="stage-top-left">
         <div class="stage-title-bar">
           <div class="stage-title-text"><span>룬(LUN)</span> 커맨드 센터</div>
-          <span class="stage-ver">v1.9</span>
+          <span class="stage-ver">v1.9.1</span>
         </div>
         <button id="btn-open-guide" class="pill-btn gold" type="button" data-tt-title="사용법 가이드" data-tt-body="30초 만에 릴레이 작동 방식을 확인합니다." data-tt-hint="클릭하여 열기">❓ 사용법</button>
         <div class="stage-tag"><span id="stage-dot" class="gold-dot"></span><span id="stage-mode-text">마스터룸 대기 중 · 지시를 기다리고 있습니다</span></div>
@@ -1073,7 +1073,7 @@
       document.getElementById("report-viewer-overlay").classList.add("open");
     }
 
-    function handleReportDecision(item, decisionType) {
+    async function handleReportDecision(item, decisionType) {
       const cleanTitle = String(item.speaker || item.title || "기획안").replace(/^📄\s*/, "");
       if (decisionType === "APPROVE") {
         item.decision = "승인 완료";
@@ -1081,8 +1081,33 @@
         saveHoldItems();
         try { localStorage.setItem(HISTORY_KEY, JSON.stringify(streamHistory)); } catch {}
         reRenderAllStream();
-        addStreamMessage("lun", "룬 (LUN) · 승인 접수", `문대표님, [${cleanTitle}] 보고서를 승인(APPROVE) 처리했습니다.`);
+        addStreamMessage("lun", "룬 (LUN) · 승인 접수", `문대표님, [${cleanTitle}] 보고서를 승인(APPROVE) 처리했습니다. 구글 시트에 기록 중입니다...`);
         showToast("✅ 보고서 승인 완료");
+
+        if (safeHttpUrl(config.bridgeUrl) && config.token) {
+          try {
+            const res = await fetch(config.bridgeUrl, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({
+                action: "approve",
+                token: config.token,
+                command_id: item.resultId || item.id || "",
+                title: cleanTitle,
+                body: item.body || ""
+              })
+            });
+            const data = await res.json();
+            if (data.ok) {
+              if (data.mail_sent) {
+                addStreamMessage("lun", "룬 (LUN) · 메일 발송 완료", `📧 구글 시트에 [APPROVED] 기록 완료! 문대표님 본인 메일(${data.mail_target})로 테스트 메일을 발송했습니다.`);
+                showToast(`📧 ${data.mail_target}로 메일 발송 완료!`);
+              } else {
+                addStreamMessage("lun", "룬 (LUN) · 시트 기록 완료", `구글 시트(Command_Queue)에 [APPROVED] 상태로 정상 기록되었습니다.`);
+              }
+            }
+          } catch {}
+        }
       } else if (decisionType === "HOLD") {
         item.decision = "보류함 저장됨";
         const hid = item.resultId || item.id || ("HOLD-" + Date.now());
