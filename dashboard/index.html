@@ -887,6 +887,14 @@
       <div class="field"><label for="cfg-drive-url">구글 드라이브 결과물 폴더 URL</label><input id="cfg-drive-url" type="url" placeholder="https://drive.google.com/drive/folders/..." /></div>
       <div class="field"><label for="cfg-sheet-url">구글 시트 DB URL</label><input id="cfg-sheet-url" type="url" placeholder="https://docs.google.com/spreadsheets/d/..." /></div>
       <div class="field"><label for="cfg-new-pin">새 PIN 변경 (선택 · 4~12자리)</label><input id="cfg-new-pin" type="password" inputmode="numeric" maxlength="12" placeholder="변경할 때만 입력" /></div>
+      <div class="field">
+        <label>시뮬레이션 모드 테스트 (실전에서는 자동 판정)</label>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+          <button id="sim-tier2" class="btn btn-gold" type="button" style="font-size:12px;">⚡ 정상 Tier 2</button>
+          <button id="sim-tier1" class="btn" type="button" style="font-size:12px;">🪶 경량 Tier 1</button>
+          <button id="sim-block" class="btn" type="button" style="font-size:12px;">🛡️ 헌법 차단</button>
+        </div>
+      </div>
       <div class="modal-foot">
         <label class="btn" style="cursor:pointer;">📂 로컬 JSON 불러오기<input id="file-input" type="file" accept=".json" style="display:none;" /></label>
         <button id="btn-cfg-save" class="btn btn-gold" type="button">설정 저장</button>
@@ -962,20 +970,6 @@
           <g id="markers-layer"></g>
           <g id="focus-callout-layer"></g>
         </svg>
-      </div>
-
-      <!-- Bottom-Left Stacked Stat Chips (Reference Style) -->
-      <div class="stage-bottom-left">
-        <div class="mini-stat" data-tt-title="현재 일하는 부서" data-tt-body="황금 마커가 반짝이는 활성 부서 수입니다." data-tt-hint="Tier 1 전환 시 최소 인원만 가동됩니다"><span>⚡ 일하는 부서</span><strong id="cnt-active">4</strong></div>
-        <div class="mini-stat" data-tt-title="휴게 라운지 대기" data-tt-body="쉬고 있는 부서는 크레딧을 전혀 소모하지 않습니다." data-tt-hint="크레딧 소모 0원 유지"><span>☕ 휴식 (0원)</span><strong id="cnt-idle">1</strong></div>
-        <div class="mini-stat" id="mini-gate-btn" style="cursor:pointer;" data-tt-title="결재 대기 안건" data-tt-body="문대표님의 최종 승인이 필요한 안건 수입니다." data-tt-hint="클릭하면 결재 요청 팝업이 열립니다"><span>🏛️ 결재 대기</span><strong id="cnt-gate">1</strong></div>
-      </div>
-
-      <!-- Bottom-Center Floating 3-Mode Dock (Reference Style) -->
-      <div class="mode-dock" role="group" aria-label="시뮬레이션 모드 전환">
-        <button id="sim-tier2" class="dock-btn active" type="button" data-tt-title="정상 Tier 2 가동" data-tt-body="신규·수익 직결 프로젝트용 정식 협업 모드입니다." data-tt-hint="클릭하여 3D 오피스 가동 확인">⚡ 정상 Tier 2</button>
-        <button id="sim-tier1" class="dock-btn" type="button" data-tt-title="경량 Tier 1 절약" data-tt-body="단순·반복 작업 시 비필수 부서를 휴게 라운지(0원)로 보냅니다." data-tt-hint="클릭하여 크레딧 절약 체험">🪶 경량 Tier 1</button>
-        <button id="sim-block" class="dock-btn" type="button" data-tt-title="헌법 위배 차단" data-tt-body="미승인 유료 API나 외부 게시 시도를 감지해 승인 게이트를 봉쇄합니다." data-tt-hint="클릭하여 안전장치 확인">🛡️ 헌법 차단</button>
       </div>
     </section>
 
@@ -1218,20 +1212,16 @@
     function updateApprovalBanner() {
       const banner = document.getElementById("approval-banner");
       const titleEl = document.getElementById("approval-banner-title");
-      const cntGate = document.getElementById("cnt-gate");
 
       if (currentMode.id === "blocked") {
         banner.classList.add("gold-alert");
         titleEl.textContent = "🛡️ 차단 1건 ↗";
-        cntGate.textContent = "1";
       } else if (pendingApproval.active) {
         banner.classList.add("gold-alert");
         titleEl.textContent = "🏛️ 결재 1건 ↗";
-        cntGate.textContent = "1";
       } else {
         banner.classList.remove("gold-alert");
         titleEl.textContent = "🏛️ 결재 0건";
-        cntGate.textContent = "0";
       }
     }
 
@@ -1303,7 +1293,8 @@
       setLunSpeech(mode.lunSpeech);
 
       ["tier2", "tier1", "blocked"].forEach(k => {
-        document.getElementById(k === "blocked" ? "sim-block" : `sim-${k}`).classList.toggle("active", mode.id === k);
+        const el = document.getElementById(k === "blocked" ? "sim-block" : `sim-${k}`);
+        if (el) el.classList.toggle("btn-gold", mode.id === k);
       });
 
       // Conduits opacity
@@ -1374,8 +1365,6 @@
         `;
       });
 
-      document.getElementById("cnt-active").textContent = String(activeCnt);
-      document.getElementById("cnt-idle").textContent = String(idleCnt);
       updateApprovalBanner();
 
       markersLayer.innerHTML = mSvg;
@@ -1477,7 +1466,6 @@
     // Approval Modal Handlers (Approve / Replan / Hold)
     document.getElementById("btn-approval-close").addEventListener("click", () => document.getElementById("approval-overlay").classList.remove("open"));
     document.getElementById("approval-banner").addEventListener("click", () => openApprovalModal());
-    document.getElementById("mini-gate-btn").addEventListener("click", () => openApprovalModal());
 
     document.getElementById("btn-modal-approve").addEventListener("click", () => {
       if (currentMode.id === "blocked") {
@@ -1518,10 +1506,10 @@
       showToast("⏸️ 보류(HOLD) 처리 — 크레딧 절약 모드 전환");
     });
 
-    // Mode Dock
-    document.getElementById("sim-tier2").addEventListener("click", () => { renderMode(MODES.tier2); showToast("⚡ 정상 Tier 2 정식 협업 모드"); });
-    document.getElementById("sim-tier1").addEventListener("click", () => { renderMode(MODES.tier1); showToast("🪶 경량 Tier 1 절약 모드 (3개 부서 0원 휴식)"); });
-    document.getElementById("sim-block").addEventListener("click", () => { renderMode(MODES.blocked); showToast("🛡️ 헌법 위배 차단 — 승인 게이트 봉쇄"); });
+    // Simulation Test Buttons (inside Settings Modal)
+    document.getElementById("sim-tier2").addEventListener("click", () => { renderMode(MODES.tier2); document.getElementById("cfg-overlay").classList.remove("open"); showToast("⚡ 정상 Tier 2 정식 협업 모드"); });
+    document.getElementById("sim-tier1").addEventListener("click", () => { renderMode(MODES.tier1); document.getElementById("cfg-overlay").classList.remove("open"); showToast("🪶 경량 Tier 1 절약 모드 (3개 부서 0원 휴식)"); });
+    document.getElementById("sim-block").addEventListener("click", () => { renderMode(MODES.blocked); document.getElementById("cfg-overlay").classList.remove("open"); showToast("🛡️ 헌법 위배 차단 — 승인 게이트 봉쇄"); });
 
     // Modals & Config
     function openGuide() { document.getElementById("guide-overlay").classList.add("open"); }
