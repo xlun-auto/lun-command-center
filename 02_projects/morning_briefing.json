@@ -1,36 +1,36 @@
 {
-  "updated_at": "2026-12-10 19:16:31 KST",
-  "date": "2026-12-10",
+  "updated_at": "2026-12-11 20:28:53 KST",
+  "date": "2026-12-11",
   "overall_health": "ALL_GREEN",
   "checks": [
     {
       "name": "LUN 대시보드",
       "ok": true,
       "status": 200,
-      "ms": 202
+      "ms": 171
     },
     {
       "name": "스타터킷 랜딩",
       "ok": true,
       "status": 200,
-      "ms": 148
+      "ms": 71
     },
     {
       "name": "XLUN 소개카드",
       "ok": true,
       "status": 200,
-      "ms": 119
+      "ms": 103
     }
   ],
   "bridge": {
     "ok": true,
-    "ms": 2149,
+    "ms": 1883,
     "note": "LUN Bridge v1.1"
   },
   "youtube": {
-    "totalViews": 1932,
+    "totalViews": 1937,
     "showreelViews": 12,
-    "date": "2026-12-08"
+    "date": "2026-12-10"
   },
   "today_focus": "1호 쇼릴(SsjwJhR5JTc) 조회수 반등 확인 및 Mission #01 크몽 출시 검토"
 }
